@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Salt okur: 10 koşunun summary.csv/calibration.json dosyalarından birleşik tablolar üretir."""
 import csv,json,statistics as st,hashlib,pathlib,sys
-B=pathlib.Path('/home/numan/Desktop/HTS/docs/results'); S=B/'small-final'; out=S/'combined'; out.mkdir(exist_ok=True)
+S=pathlib.Path(__file__).resolve().parents[2]; B=S.parent; out=S/'combined'; out.mkdir(exist_ok=True)
 def rd(p): return {r['model']:r for r in csv.DictReader(open(p))}
 rows=[];cal=[];R={};K={}
 for s in 'AC':

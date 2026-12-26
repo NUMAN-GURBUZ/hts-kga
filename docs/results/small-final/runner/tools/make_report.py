@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FINAL_RESULTS.md üretir; bütün tablo sayıları kaynak CSV/JSON dosyalarından okunur."""
 import csv,json,pathlib,hashlib,statistics as st,re
-B=pathlib.Path('/home/numan/Desktop/HTS/docs/results'); S=B/'small-final'; M=('M0','M1','M2','M3'); D=range(101,106)
+S=pathlib.Path(__file__).resolve().parents[2]; B=S.parent; M=('M0','M1','M2','M3'); D=range(101,106)
 rd=lambda p:{r['model']:r for r in csv.DictReader(open(p))}
 sha=lambda p:hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 R={(s,d):rd(S/f'runs/{s}-s{d}/exp/{s}-summary.csv') for s in 'AC' for d in D}
@@ -57,6 +57,7 @@ for s in 'AC':
 pid=json.load(open(B/'pilot-seed42-r2/exp/A-calibration.json')); a42=json.load(open(B/'matrix20/runs/A-s42/exp/A-calibration.json'))
 pl=lambda d,m:n(d['models'][m]['selected_lambda'],3)
 b0=B/'pilot-seed42-r2/exp'
+OLD='0ad848764e940bdfbedf4097f6908e139d194feb4d04d590969606efc62ead8d'
 doc=f'''# Küçük final deney seti: sonuç raporu
 
 **Tarih:** 2026-12-26 · **Durum:** 10/10 koşu `VERIFIED`
@@ -72,7 +73,7 @@ Bu rapor kentsel (A) ve kırsal (C) senaryolarda dört konum modelini (M0–M3) 
 3. **Kırsal senaryoda M3'ün kapsaması hedefin biraz altında:** ortalama {n(st.mean(V('C','M3','coverage_90')),3)}; beş seed'in dördünde 0,90'ın altında. C–102'de M2 ve M3'ün güven aralıkları tümüyle 0,90'ın altında kaldı.
 4. **Alan kazancının çoğu TA'dan geliyor.** TA kullanan M1, M2'den çok daha dar alan verir. M3'ün radyo ağırlığını eklemesi M1'e göre alanı kentselde ortalama %17, kırsalda %23; medyan hatayı iki senaryoda da yaklaşık %21–22 azaltır.
 
-Sonuçlar simülasyon verisine dayanır; gerçek HTS kayıtlarındaki başarımı göstermez.
+Sonuçlar simülasyon verisine dayanır; gerçek HTS kayıtlarındaki başarımı göstermez. Simülatör ile tahmin motoru aynı radyo modelini paylaşır, TA gürültüsüzdür ve hücre envanteri hatasızdır; bu üç varsayım sonuçları iyimser yapar (§8.1).
 
 ## 2. Deney düzeni
 
@@ -105,7 +106,7 @@ Her koşuda dört model aynı olaylarla değerlendirildi. ▼/▲: güven aralı
 
 - M1, M2 ve M3'ün ortalama kapsaması 0,903; hedefe uygun.
 - A–105'te M3'ün güven aralığı 0,90'ın üstünde (▲), yani konturlar gereğinden biraz geniş. Bu koşu en yüksek M3 λ değerini aldı.
-- M2 tek başına kentselde zayıf: alanı M3'ünkinin yaklaşık 70 katı.
+- M2 tek başına kentselde zayıf: alanı M3'ünkinin yaklaşık 70 katı. %50'lik bölgesi de gerçekte yaklaşık %{n(100*st.mean(V('A','M2','coverage_50')),0)} kapsıyor, yani olasılıkları iyi kalibre değil (§8.2).
 
 ## 4. Senaryo C: kırsal
 
@@ -116,7 +117,7 @@ Her koşuda dört model aynı olaylarla değerlendirildi. ▼/▲: güven aralı
 {summ('C')}
 
 - **C–102'de M2 (0,851) ve M3 (0,864) hedefin altında kaldı** ve güven aralıkları 0,90'ı içermiyor. Kalibrasyon CAL'da hedefi tutmuştu (0,9001); düşük kapsama VAL abonelerinde ortaya çıktı.
-- M3'ün ortalama kapsaması (0,888) M1'inkinden (0,897) düşük. Alan kazancının bir kısmı bu düşük kapsamadan kaynaklanıyor olabilir.
+- M3'ün ortalama kapsaması (0,888) M1'inkinden (0,897) düşük. Alan kazancının bir kısmı bu düşük kapsamadan kaynaklanıyor olabilir. Fark en belirgin C–105'te: {n(100*(float(R['C',105]['M1']['coverage_90'])-float(R['C',105]['M3']['coverage_90'])),1)} puan (§8.2).
 - Alan ve hata kentseldekinden belirgin biçimde büyük. Aboneler kırsalda baz istasyonuna daha uzak: istasyon merkezli B0 taban çizgisinin medyan hatası 1.415–1.570 m, kentselde 332–389 m.
 
 ### A ve C karşılaştırması
@@ -172,17 +173,38 @@ Pilot ve A–42, 1000 abone ve 30 günlük, seed 42'li tek koşulardır. Sağdak
 - **Pilot A ile A–42 bağımsız iki kanıt değildir:** aynı seed'i ve aynı VAL olay sayısını kullanır, M0 ve M1 sonuçları aynıdır. λ değerleri ise farklıdır (M2 {pl(pid,'M2')} ve {pl(a42,'M2')}; M3 {pl(pid,'M3')} ve {pl(a42,'M3')}). Kalibrasyon alt örneklemi run_id'ye bağlı olduğundan koşudan koşuya değişir. Bu, M2 kapsamasını 0,898'den 0,885'e indirecek kadar etkilidir.
 - Pilot farklı bir kod sürümüyle çalıştı (`source_tree_sha256` `{pid['code_identity']['source_tree_sha256'][:12]}…`). A–42 ile small-final aynı sürümdedir.
 
-## 8. Uyarılar ve sınırlılıklar
+## 8. Sınırlılıklar
 
-1. **C–103 ilk denemede `FAILED` oldu, onayla kurtarıldı.** Yeni koşunun PostgreSQL istatistikleri olmadığından yavaş bir sorgu planı seçildi ve veri yükleme 120 saniyelik sınırı aştı. Hesap başlamamıştı. Runner'a `ANALYZE` adımı eklendi ve aynı run_id ile, yeniden simülasyon yapılmadan kalibrasyondan devam edildi. İlk denemenin kayıtları `runs/C-s103/attempt1/` altında.
-2. **İki runner sürümü kullanıldı.** C–101 ve C–102 v1, diğerleri v2 ile çalıştı. Fark `ANALYZE`, ek denetimler ve kurtarma kipidir; model, parametre ve tolerans aynıdır.
-3. **M3 monotonluk uyarısı 10 koşunun hepsinde var.** λ büyüdükçe kapsama bazı noktalarda hafifçe düşüyor. Hedef yine de mevcut kurala göre tutturuldu. Pilotta da aynı uyarı vardı.
-4. **Güven aralıkları λ belirsizliğini içermez.** VAL bootstrap'ı λ'yı sabit kabul eder; gerçek belirsizlik bir miktar daha büyüktür (§7.3).
-5. **Bütünlük kuralı 2 hiçbir koşuda ölçülemedi.** Bulgu sayısı 6–29, gereken en az 30. Bu setten kural 2 başarımı raporlanamaz. Kural 1, 3 ve 5 her koşuda geçti; kural 4 kapsam dışı (ADR-30).
-6. **Her koşuda 32–38 VAL olayı atlandı (yaklaşık %0,4).** Hepsi bilerek eklenen sahte hücre kayıtlarıdır ve dört modelde de aynıdır.
-7. **Senaryo başına beş seed ve 116–142 VAL abonesi var.** B ve D senaryoları (TA'sız) bu sette yok.
-8. **`config_hash` abone, gün ve seed'i içermez;** bu nedenle pilotla aynıdır. Koşuları ayırmak için run_id ve config SHA-256 kullanılmalıdır.
-9. **Çalışma ağacı commit edilmemiş değişiklikler içeriyor.** Git HEAD tek başına kodu tanımlamaz; geçerli kimlik `source_tree_sha256` değeridir.
+### 8.1 Sonuçları olduğundan iyi gösterebilecek varsayımlar
+
+Üçü de aynı yönde etki eder. Büyüklükleri ölçülmedi.
+
+1. **Simülatör ve tahmin motoru aynı radyo paketini (`internal/rf`) kullanıyor.** Simülatör rastgele gölgeleme ve görüş hattı (LOS) durumu ekler, ama yol kaybı ve anten formülleri iki tarafta aynıdır. M2 ve M3 bu yüzden iyimserdir; radyo bilgisinin katkısı gerçek veride daha küçük olabilir.
+2. **TA gürültüsüz.** Üretim ve tahmin aynı `pkg/ta` paketini kullanır, bu nedenle gerçek konum her zaman TA halkasının içindedir. Gerçek şebekede çok yollu yayılım ve zamanlama hatası vardır. M1 ve M3 bu yüzden iyimserdir.
+3. **Hücre envanteri hatasız varsayılıyor.** Tahmin motoru istasyon konumunu, azimutu ve gücü tam doğru bilir. Gerçek envanter hataları denenmedi.
+
+### 8.2 Kapsama ve kalibrasyon
+
+4. **Kırsalda M3 %90 hedefinin altında.** Ortalama kapsama {n(st.mean(V('C','M3','coverage_90')),3)}; beş seed'in {sum(x<.9 for x in V('C','M3','coverage_90'))} tanesinde 0,90'ın altında. C–102'de güven aralığı da hedefin altında ({ci(R['C',102]['M3'])}). On M3 koşusunun hepsi projenin K1 kabul bandındadır (0,85–0,95); bu, %90 hedefinin tam tutturulduğu anlamına gelmez.
+5. **C–105'te M3, M1'den {n(100*(float(R['C',105]['M1']['coverage_90'])-float(R['C',105]['M3']['coverage_90'])),1)} puan daha az kapsıyor.** Aynı aboneler üzerinde eşleştirilmiş farkın %95 aralığı −6,8 ile −0,2 puan (`FINAL_AUDIT.md` §2). On koşudan yalnız bunda aralık sıfırı içermiyor. Tek başına rastlantı olabilir, ama kırsaldaki alan kazancının bir kısmının düşük kapsamadan gelebileceği uyarısını güçlendirir.
+6. **M2'nin olasılıkları kentselde iyi kalibre değil.** %50'lik bölgesi gerçekte ortalama %{n(100*st.mean(V('A','M2','coverage_50')),0)} kapsıyor (kırsalda %{n(100*st.mean(V('C','M2','coverage_50')),0)}). λ yalnız %90 düzeyini ayarlar, dağılımın biçimini düzeltmez. M3'te aynı değer %{n(100*st.mean(V('A','M3','coverage_50')),0)} (A) ve %{n(100*st.mean(V('C','M3','coverage_50')),0)} (C).
+7. **Güven aralıkları λ belirsizliğini içermez.** VAL bootstrap'ı λ'yı sabit kabul eder; gerçek belirsizlik bir miktar daha büyüktür (§7.3).
+8. **M3 monotonluk uyarısı 10 koşunun hepsinde var.** λ büyüdükçe kapsama bazı noktalarda hafifçe düşüyor. Hedef yine de mevcut kurala göre tutturuldu. Pilotta da aynı uyarı vardı.
+
+### 8.3 Deney kapsamı
+
+9. **Senaryo başına beş seed, koşu başına yedi gün ve 116–142 VAL abonesi var.** Bu ölçek küçük kapsama farklarını ayırt etmeye yetmez, bu yüzden istatistiksel anlamlılık iddia edilmez. Yedi gün, daha uzun dönemli hareket düzenlerini de temsil etmez.
+10. **Olaylar bağımsız örnek değildir.** Aynı abone ve aynı (hücre, TA) çifti çok kez tekrar eder. Olay sayısı örneklem büyüklüğü gibi okunmamalıdır.
+11. **B ve D senaryoları (TA'sız) bu sette yok.** Sonuçlar dört senaryoya genellenemez.
+12. **Bütünlük kuralı 2 hiçbir koşuda ölçülemedi.** Bulgu sayısı 6–29, gereken en az 30. Bu setten kural 2 başarımı raporlanamaz. Kural 1, 3 ve 5 her koşuda geçti; kural 4 kapsam dışı (ADR-30).
+13. **Her koşuda 32–38 VAL olayı atlandı (yaklaşık %0,4).** Hepsi bilerek eklenen sahte hücre kayıtlarıdır ve dört modelde de aynıdır.
+
+### 8.4 Yürütme notları
+
+14. **C–103 ilk denemede `FAILED` oldu, onayla kurtarıldı.** Yeni koşunun PostgreSQL istatistikleri olmadığından yavaş bir sorgu planı seçildi ve veri yükleme 120 saniyelik sınırı aştı. Hesap başlamamıştı. Runner'a `ANALYZE` adımı eklendi ve aynı run_id ile, yeniden simülasyon yapılmadan kalibrasyondan devam edildi. İlk denemenin kayıtları `runs/C-s103/attempt1/` altında.
+15. **İki runner sürümü kullanıldı.** C–101 ve C–102 v1, diğerleri v2 ile çalıştı. Fark `ANALYZE`, ek denetimler ve kurtarma kipidir; model, parametre ve tolerans aynıdır.
+16. **`config_hash` abone, gün ve seed'i içermez;** bu nedenle pilotla aynıdır. Koşuları ayırmak için run_id ve config SHA-256 kullanılmalıdır.
+17. **Koşular, kod commit edilmeden önce yapıldı.** Koşu kayıtlarındaki Git HEAD bu yüzden kodu tanımlamaz; geçerli kimlik `source_tree_sha256` değeridir. Aynı kimliği veren kod sonradan `910c18f` commit'i olarak kaydedildi.
 
 ## 9. Doğrulama
 
@@ -201,7 +223,7 @@ Pilot ve A–42, 1000 abone ve 30 günlük, seed 42'li tek koşulardır. Sağdak
 ## 10. Kimlik ve SHA-256
 
 - **CodeIdentity (`source_tree_sha256`), 10 koşuda aynı:** `{K['A',101]['code_identity']['source_tree_sha256']}`
-- **Git HEAD / Go:** `{K['A',101]['git_sha']}` (değişiklikli çalışma ağacı) / {K['A',101]['code_identity']['go_version']}
+- **Git HEAD / Go:** `{K['A',101]['git_sha']}` (koşu anında, commit edilmemiş değişikliklerle; bkz. §8.4) / {K['A',101]['code_identity']['go_version']}
 - **`config_hash` A:** `{K['A',101]['config_hash']}`
 - **`config_hash` C:** `{K['C',101]['config_hash']}`
 - **Runner v1 / v2:** `{sha(S/'runs/C-s101/tools/run-one.sh')}` / `{sha(S/'runs/A-s101/tools/run-one.sh')}`
@@ -215,8 +237,15 @@ Pilot ve A–42, 1000 abone ve 30 günlük, seed 42'li tek koşulardır. Sağdak
 - `combined/seed-variability.csv`: seed istatistikleri
 - `runs/<koşu>/`: config, kalibrasyon, olay düzeyi sonuçlar ve doğrulama kayıtları
 - `state-log.tsv`: C–103'ün ilk hatası dâhil bütün durum geçmişi
-- `SHA256SUMS.final`: bu raporun, birleşik tabloların ve durum kaydının özetleri
-- Üretim betikleri: `/home/numan/hts-small/tools/combine.py` ve `make_report.py`
+- `FINAL_AUDIT.md`: bağımsız denetim. Bu raporun `{OLD[:8]}…` özetli önceki sürümünü inceledi; "raporda yok" dediği maddeler bu sürümde §3, §4 ve §8'e eklendi. Sayısal sonuçlar değişmedi.
+- `runner/`: koşuları çalıştıran betikler ve config'ler
+- `SHA256SUMS.final`: raporların, birleşik tabloların, durum kaydının, runner'ın ve koşu manifestlerinin özetleri. Denetim: `sha256sum -c SHA256SUMS.final`
+- `SHA256SUMS.report`: yalnız C–101 raporunun yazıldığı andaki tarihsel özet. `state-log.tsv` satırı artık tutmaz, çünkü kayda sonradan satır eklendi.
+- Yeniden üretim: `python3 runner/tools/combine.py` ve ardından `python3 runner/tools/make_report.py`
 '''
 for k in K: assert K[k]['code_identity']['source_tree_sha256']==K['A',101]['code_identity']['source_tree_sha256'] and all(K[k]['models'][m]['monotonicity_warning']==(m=='M3') for m in('M2','M3')), k
 (S/'FINAL_RESULTS.md').write_text(doc)
+fs=[S/f for f in('FINAL_RESULTS.md','FINAL_AUDIT.md','C-s101-report.md','state-log.tsv')]
+for q in('combined','runner'): fs+=sorted(p for p in(S/q).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+fs+=sorted(S.glob('runs/*/SHA256SUMS'))
+(S/'SHA256SUMS.final').write_text(''.join(f'{sha(p)}  {p.relative_to(S)}\n' for p in fs))
