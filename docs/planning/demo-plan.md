@@ -1,6 +1,6 @@
 # Görsel Demo Analizi ve Planı
 
-**Tarih:** 2026-07-30
+**Tarih:** 2026-07-30 · **Tarihsel plan.** Güncel gösterim metni: [`../results/demo-script.md`](../results/demo-script.md)
 **Durum:** Analiz — **kod yazılmamıştır**
 **Amaç:** Sprint 0–6 çıktısını hocaya ~5 dakikada görsel olarak anlatmak
 
@@ -295,7 +295,7 @@ Dürüst ve kısa liste:
 
 | Var olan | Ne işe yarıyor |
 |---|---|
-| Grafana 11.6.1 (`:3000`, admin/admin) | Çalışıyor; provisioning dizini repo'dan mount'lu → dashboard eklemek dosya kopyalamak |
+| Grafana 11.6.1 (`:3000`) | Çalışıyor; provisioning dizini repo'dan mount'lu → dashboard eklemek dosya kopyalamak |
 | Prometheus (`:9090`) | Çalışıyor; **hedefleri boş** |
 | PostgreSQL + PostGIS 3.4 + TimescaleDB | **Gerçek görselleştirme kaynağı**: GEOGRAPHY geometriler + hypertable zaman serileri |
 | `health.MustServe` (`:8083–8085`) | `/health`, `/ready` — JSON, görsel değil |

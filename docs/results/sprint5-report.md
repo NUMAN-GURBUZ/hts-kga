@@ -175,6 +175,12 @@ sildiği kayıtlardır (ADR-09): olay gerçekleşti, kayıt "kayboldu".
 
 **K1 dört senaryoda da tutmadı** ve nedeni ölçüldü.
 
+> **GÜNCELLEME (2026-09-02): K1 ÇÖZÜLDÜ.** Aşağıdaki bölüm Sprint 5'in
+> teşhisidir ve ADR-36 ile ADR-39'un gerekçesini oluşturur; sonuçlar
+> tarihsel kayıttır. Yeni ölçüm: A 0,9096 · B 0,9116 · C 0,9315 · D 0,9394
+> (hedef bandın içinde). Bkz. `docs/results/delivery-report.md` ve ADR-39.
+> Bu değerler de tarihseldir; nihai sonuçlar `docs/results/small-final/FINAL_RESULTS.md`'dedir.
+
 Kritik sayı üçüncü sütundur. TA'lı senaryolarda M@90'ın kapsaması, sektör
 diliminin kapsamasının **%90,0 ve %90,8'idir** — yani model, *arama bölgesi
 içinde* tam olarak beyan ettiği gibi %90 kalibredir. Açığın tamamı bölgenin
@@ -240,7 +246,7 @@ yayı üzerinde birkaç parçaya bölünüyor. Bu seviye kriterin konusu değild
 
 | Kriter | Eşik | Sonuç | Durum |
 |---|---|---|---|
-| **K1** | Kapsama@90 ∈ [%85, %95], 4 senaryo | 0,52–0,58 | ❌ **Tutmadı** — nedeni ölçüldü (arama bölgesi tavanı), model dilim içinde %90,0–90,8 kalibre |
+| **K1** | Kapsama@90 ∈ [%85, %95], 4 senaryo | 0,52–0,58 | ❌ **Tutmadı** (Sprint 5 itibarıyla) — nedeni ölçüldü (arama bölgesi tavanı), model dilim içinde %90,0–90,8 kalibre · **ÇÖZÜLDÜ 2026-09-02: ADR-36 + ADR-39 ile 0,9096–0,9394, bkz. docs/results/delivery-report.md** |
 | **K2** | M@90 vs B0 daralma ≥ %75 | %91,2–99,99 | ✅ Dört senaryoda tuttu |
 | **K3** | M@90 vs B1: TA var ≥%50 · TA yok ≥%20 | %99,8/%99,95 · %51,1/%52,0 | ✅ Dört senaryoda tuttu |
 | **K4** | Karışık sorgu → hata | Tip düzeyinde imkânsız + test | ✅ |
@@ -259,7 +265,7 @@ geçerli bir sonuçtur" duruşunun K1'e uygulanmasıdır.
 
 | # | Borç | Etki |
 |---|---|---|
-| 1 | **Arama bölgesi tanımı** — hüzme genişliği yerine "bu hücrenin best-server olabileceği bölge" | K1'in tek engeli; Sprint 6'da karar bekliyor |
+| 1 | **Arama bölgesi tanımı** — hüzme genişliği yerine "bu hücrenin best-server olabileceği bölge" | ~~K1'in tek engeli; Sprint 6'da karar bekliyor~~ → **ADR-36 ile kapandı (180°)**; kalan açığı ADR-39 (`w_ang`) kapattı |
 | 2 | Kafka ACL yapılandırılmamış (broker'da authorizer yok) | K6'nın 1. katmanı fiilen yok; 2. ve 3. katman çalışıyor ve testli |
 | 3 | `median_haversine_m` = `r50_m` tautolojisi (plandan devralındı) | Şema değişikliği gerektirir; ölçüm anlamı bozulmasın diye korundu |
 | 4 | Kalibrasyon 12 iterasyon boyunca düz eğride koşuyor | ~30 dk/senaryo boşa; erken çıkış eşiği eklenebilir |
@@ -273,3 +279,12 @@ geçerli bir sonuçtur" duruşunun K1'e uygulanmasıdır.
    genişletilirse kapsama tavanı da yükselir, K1 yeniden ölçülebilir.
 3. **E05 — beş tespit kuralı** (envanter, hız 300, zaman, yörünge, aktivite)
    ve K7.
+
+---
+
+> **EK NOT (2026-12-11, Faz 2.4):** §7.2'deki "B1 (dilim) kapsaması"
+> sütununun ve ±32,5°'lik dilim teşhisinin ADR-36 sonrası nasıl
+> yorumlanacağı, tanılama fonksiyonunda yapılan düzeltme ve
+> `adr39_scenarios.csv` veri kaybı kaydı için bkz.
+> [sprint5-addendum-adr36-diagnostics.md](sprint5-addendum-adr36-diagnostics.md).
+> Bu raporun ölçümleri ve sonuçları değiştirilmemiştir.

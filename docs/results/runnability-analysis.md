@@ -173,7 +173,7 @@ tarayıcıda harita görünür):
 | Ekran | Gösterilebilir mi | Kanıt / Not |
 |---|---|---|
 | **Docker** (`docker compose ps`) | ✅ Evet | Beş servis, sağlıklı |
-| **Grafana** | ✅ Evet | "HTS-KGA — Genel Bakış" dashboard'u provisioning ile otomatik yüklü (`localhost:3000`, admin/admin) |
+| **Grafana** | ✅ Evet | "HTS-KGA — Genel Bakış" dashboard'u provisioning ile otomatik yüklü (`localhost:3000`) |
 | **Leaflet** | ✅ Evet | Bu oturumda canlı veriyle sınandı — gerçek, çalışan bir arayüz |
 | **REST API** | ✅ Evet | `curl`/tarayıcı — bu oturumda `/api/v1/runs` gerçek veri döndürdü |
 | **gRPC** | ⚠️ **Var ama demo'ya hazır değil** | Port `:50051` açık ve kod çalışıyor ama **`grpcurl` bu makinede kurulu değil** ve projede hazır bir örnek istemci yok. Canlı gRPC çağrısı göstermek için ya `grpcurl` kurulmalı ya da küçük bir Go istemci yazılmalı (ikisi de demo öncesi yapılmalı, canlı değil). |

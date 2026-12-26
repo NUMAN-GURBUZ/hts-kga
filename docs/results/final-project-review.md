@@ -5,6 +5,20 @@
 **Kapsam:** Sprint 0–8, tüm kod tabanı, tüm ADR'ler, tüm ölçüm raporları
 **Yöntem:** Statik inceleme + canlı doğrulama (build/vet/test/verify-isolation komutları bu incelemede yeniden çalıştırıldı)
 
+> **Güncelleme (2026-12-26).** Bu inceleme 31 Temmuz 2026 tarihlidir. Kod ve
+> test sayıları, puanlar ve Bölüm 6–7'deki demo akışı o günkü durumu anlatır.
+> Sonradan değişenler:
+>
+> - **Güncel bilimsel sonuçlar:** [`small-final/FINAL_RESULTS.md`](small-final/FINAL_RESULTS.md)
+>   (10 koşu, A ve C). Bağımsız denetim: [`FINAL_AUDIT.md`](small-final/FINAL_AUDIT.md).
+> - **K1:** Temmuz'da tutmuyordu (%52–58). ADR-36 ve ADR-39 ile düzeltildi.
+>   Nihai deneylerde 10 koşu da kabul bandında, ama kırsalda ortalama kapsama
+>   %88,8 ile %90 hedefinin altında.
+> - **README yazıldı**; aşağıdaki "README yok" bulgusu kapandı.
+> - **ADR sayısı 42.** ADR-01 ve ADR-18–42 ayrı dosyalarda, ADR-02–17
+>   `implementation_plan_v3.0.md` içinde.
+> - **Güncel gösterim metni:** [`demo-script.md`](demo-script.md).
+
 ---
 
 ## Yönetici Özeti
@@ -16,9 +30,8 @@ nedeni bulunmuş, açıklanmış** negatif/kısmi bulgulardır; kod hatası ya d
 gizlenmiş eksiklik değil. Bu, bir bitirme projesi için **istenen** sonuç
 türüdür — "her şey tuttu" değil, "her şey ölçüldü ve dürüstçe raporlandı."
 
-**Tek gerçek teslim engeli: kök dizinde README yok.** Bunun dışında proje
-teknik olarak teslime hazır; en kritik boşluk bir yarım günlük dokümantasyon
-işidir, kod işi değildir.
+**Temmuz'daki tek teslim engeli kök dizinde README olmamasıydı; bu eksik
+kapandı.**
 
 ---
 
@@ -54,9 +67,9 @@ engel değil.
 
 | # | Kriter | Eşik | Ölçülen | Durum |
 |---|---|---|---|---|
-| **K1** | Kalibrasyon: kapsama@90% (4 senaryo) | %85–95 | A 0,5435 · B 0,5841 · C 0,5247 · D 0,5741 | ❌ **Sağlanmadı** |
-| **K2** | M@90 vs B0 medyan alan daralması | ≥%75 | %91,2–99,99 (4/4 senaryo) | ✅ **Sağlandı** |
-| **K3** | M@90 vs B1 medyan alan daralması | TA var ≥%50 · TA yok ≥%20 | TA %99,8/%99,95 · TA yok %51,1/%52,0 | ✅ **Sağlandı** |
+| **K1** | Kalibrasyon: kapsama@90% | %85–95 | **A 0,892–0,918 · C 0,864–0,904** (nihai, 5'er seed) · B 0,895 · D 0,908 (tek pilot koşusu) | ✅ **Bant içinde**; C'nin ortalaması 0,888 ile %90 hedefinin altında |
+| **K2** | M@90 vs B0 medyan alan daralması | ≥%75 | **A %99,9 · C %99,3** (nihai) · B %93,0 · D %85,3 (pilot) | ✅ **Sağlandı** |
+| **K3** | M@90 vs B1 medyan alan daralması | TA var ≥%50 · TA yok ≥%20 | **A %99,4 · C %96,0–96,3** (nihai) · B %61,5 · **D %18,4** (pilot) | ⚠️ A, B, C sağlandı; **D sağlanmadı** |
 | **K4** | Kalibrasyon/doğrulama ayrımı kod zorunluluğu | Karışık sorgu → hata | Test ile doğrulandı | ✅ **Sağlandı** |
 | **K5** | 4 senaryo koşulmuş ve raporlanmış | A,B,C,D | 4/4 koşuldu, raporlandı | ✅ **Sağlandı** |
 | **K6** | Kör test bütünlüğü (3 katman → 4 katman) | İzolasyon testleri geçer | Dört katman da geçiyor (bu inceleme sırasında yeniden çalıştırıldı) | ✅ **Sağlandı** |
@@ -65,10 +78,26 @@ engel değil.
 | **K9** | Ölçeklenebilirlik (Compose replika) | 4 replika → verim ≥3,5× | **1,07×** | ❌ **Sağlanmadı** |
 | **K10** | Tekrarlanabilirlik | Aynı seed → bit-identical | %99,91 satır bit-identical (14/15.265 fark, ~1e-8 km²) | ⚠️ **Kısmen sağlandı** |
 
-### Sağlanmayan/kısmi üç kriterin değerlendirmesi
+### Sağlanmayan/kısmi kriterlerin değerlendirmesi
 
-**K1 — nedeni bulundu, teslime engel değil, bilimsel bulgu olarak
-raporlanmalı (ve zaten raporlandı).** Kök neden kalibrasyon değil arama
+**K1 — düzeltildi (2026-09-02), kırsalda sınırlı.** İki karar birlikte kapattı:
+**ADR-36** arama bölgesini fiziksel hüzme genişliğinden (65°) ayırdı ve 180°'ye
+açtı; **ADR-39** açısal ağırlığın (`w_ang`) çifte sayım olduğunu dört senaryoda
+ölçerek gösterdi ve üretim modelini `w_rad · w_nbr`'ye indirdi. λ*, üretimin
+kendi bisection'ıyla 1,046875 olarak bulundu. Eylül ölçümünde dört senaryoda
+kapsama@90 0,9096–0,9394 çıktı; bu değerler **tarihseldir**. Nihai deneylerde λ
+her koşu ve model için ayrı kalibre edildi. Kabul bandında olmak, %90 hedefinin
+tam tutturulduğu anlamına gelmez: kırsalda M3 beş seed'in dördünde 0,90'ın
+altındadır.
+
+**K3, D senaryosu — sağlanmadı.** Eylül'de %45,34 ölçülmüştü. Güncel kodla
+yapılan pilotta M@90 medyanı 11,63 km², B1 medyanı 14,25 km²: daralma %18,4,
+eşik %20. Tek seed'lik bir ölçümdür; D nihai sette yoktur.
+
+Aşağıdaki paragraf **tarihsel kayıttır**: K1'in neden tutmadığının Sprint 5–6
+dönemindeki teşhisidir ve ADR-36/ADR-39'un gerekçesini oluşturur.
+
+> **[TARİHSEL — Sprint 5/6 teşhisi]** Kök neden kalibrasyon değil arama
 bölgesi tanımı: sektör diliminin kendisi gerçek konumun ancak %58–60'ını
 kapsıyor; λ'nın kaldıraç etkisi %1–3 ile sınırlı (ADR-25). Model, **dilim
 içinde** tam kalibre (M@90/B1 = 0,900–0,908) — açık dilimin kendisinden
@@ -122,7 +151,7 @@ sonuçtan daha zor ve daha değerlidir.
 | **Genişletilebilirlik** | 7 | Yeni tespit kuralı eklemek `integrityrule.ID` enum'una ve `ClassStream/ClassAggregate` sınıflandırmasına oturuyor (ADR-27). Yeni yayılım modeli `PathLossModel` arayüzünden geçiyor. ADR-13'ün filtre çerçevesi yeni API ucu eklemeyi kolaylaştırıyor. Puanı 8'e değil 7'ye çeken şey: bazı kararlar (örn. `radio.Source.Key`'in nasıl türetildiği) yeterince izole değildi ve K10 ölçümünde üç ayrı yerde aynı hatanın tekrarlandığı görüldü (ADR-35) — bu, "aynı deseni bir yerde değiştirince her yerde değişmesi gerekirdi" türünden bir genişletilebilirlik zafiyetiydi, düzeltildi ama iz bırakıyor. |
 | **Performans** | 6 | Mimari doğru (Kafka partition-paralel tüketim, batched DB yazımı, Kahan toplamı ile sayısal kararlılık) ama **K9'un empirik kanıtı henüz yok** — 3,5× hedefine karşı 1,07× ölçüldü, ortam gürültüsüne bağlandı ama izole makinede doğrulanmadı. Puan mimari tasarıma değil, **ölçülmüş kanıta** göre verilmiştir. |
 | **Güvenlik** | 9 | Dört katmanlı kör test (Kafka ACL + PostgreSQL rol + veri modeli + içe alma grafiği), en az yetki ilkesi (her servis kendi principal'ı, `svc_gateway` `ground_truth`'u göremiyor), HMAC-SHA256 pseudonimleştirme, k-anonimlik (k=5), denetim izi (`audit_log`), sır yönetimi (`.env` asla commit edilmiyor, k8s manifestlerinde gerçek sır yok). Akademik bir proje için olağanüstü kapsamlı. |
-| **Dokümantasyon** | 6 | 35 ADR, her biri "reddedilen alternatifler" bölümüyle — bu düzey nadir. Sprint kapanış raporları (5–8) ölçüm kanıtlarıyla eksiksiz. **Ama kök dizinde README yok** — bir yabancının (jüri, değerlendirici) projeye ilk bakışta "bu ne, nasıl çalıştırılır" sorusuna cevap bulacağı tek dosya eksik. İç dokümantasyon mükemmel, giriş kapısı yok. |
+| **Dokümantasyon** | 6 | 35 ADR (o tarihte), her biri "reddedilen alternatifler" bölümüyle — bu düzey nadir. Sprint kapanış raporları (5–8) ölçüm kanıtlarıyla eksiksiz. İnceleme tarihinde kök dizinde README yoktu; puan buna göre verildi. **Sonradan eklendi.** |
 
 **Ortalama: 7,6/10** — mimari temel çok sağlam (modülerlik, güvenlik, SOLID
 disiplini üst düzey); performans kanıtının ve giriş dokümantasyonunun
@@ -138,7 +167,7 @@ eksikliği ortalamayı aşağı çekiyor.
 | Paket sayısı | 47 |
 | Test dosyası | 70 |
 | PBT kullanan dosya | 19 |
-| ADR sayısı | 35 |
+| ADR sayısı | 35 (güncel: 42) |
 | `gofmt -l .` | Temiz |
 | `go vet ./...` | Temiz |
 | Toplam commit | 15 |
@@ -162,7 +191,7 @@ buluyor (kütle toplamı, alan iç içeliği, geçerli geometri, TA imkânsızl�
 vb.). Bu, "birim test yazdık" ötesinde "matematiksel değişmezleri
 doğruladık" iddiasını destekliyor.
 
-**ADR kullanımı:** Projenin en güçlü yanı. 35 ADR, her biri Bağlam → Karar
+**ADR kullanımı:** Projenin en güçlü yanı. 35 ADR (güncel: 42), her biri Bağlam → Karar
 → Sonuçlar → Reddedilen Alternatifler yapısında. K10 ölçümü sırasında
 bulunan mimari hata bile (ADR-35) aynı disiplinle belgelenmiş — bu,
 "hata bulundu, gizlenmedi, kayda geçirildi" örneğidir ve akademik
@@ -180,19 +209,18 @@ tutarlı bir tercih.
 
 | Madde | Durum | Not |
 |---|---|---|
-| README yeterli mi? | ❌ **YOK** | Kök dizinde `README.md` bulunmuyor. **Tek kritik boşluk.** |
-| Kurulum adımları yeterli mi? | ⚠️ Dağınık | `.env.example`, `make help`, ADR'ler ve `docs/planning/` içinde var ama **tek bir "başlarken" belgesi yok** — hepsi README'de toplanmalı. |
+| README yeterli mi? | ✅ Eklendi | Temmuz'da yoktu; sonradan yazıldı. |
+| Kurulum adımları yeterli mi? | ✅ Evet | README'de toplandı (`make demo`). |
 | Docker Compose çalışıyor mu? | ✅ Evet | Bu inceleme sırasında doğrulandı: postgres/kafka/redis/prometheus/grafana ayakta, sağlıklı. |
-| Demo senaryosu hazır mı? | ⚠️ Kısmen | `docs/planning/demo-plan.md` **Sprint 7 öncesi** yazılmış — statik Leaflet sayfası öneriyordu, artık **gerçek, canlı bir gateway+Leaflet var**. Belge güncel değil ama demoyu engellemiyor; Bölüm 6–7 bu incelemede güncel akışı veriyor. |
-| Veritabanı migration'ları eksiksiz mi? | ✅ Evet | 7 migration (001–007), sırayla test edildi, hepsi idempotent (`IF NOT EXISTS`). |
-| Config dosyaları yeterli mi? | ✅ Evet | 6 senaryo config'i (4 bilimsel + smoke + k9_scale), `.env.example` eksiksiz. |
+| Demo senaryosu hazır mı? | ✅ Evet | [`demo-script.md`](demo-script.md). `docs/planning/demo-plan.md` Sprint 7 öncesinden kalma tarihsel bir plandır. |
+| Veritabanı migration'ları eksiksiz mi? | ✅ Evet | Temmuz'da 7 migration (001–007; güncel: 11), sırayla test edildi, hepsi idempotent (`IF NOT EXISTS`). |
+| Config dosyaları yeterli mi? | ✅ Evet | 10 config (4 bilimsel + smoke + k9_scale + 4 duyarlılık), `.env.example` eksiksiz. |
 | Gereksiz dosyalar var mı? | ⚠️ Küçük | `docs/results/*.run_id` dosyaları (küçük, faydalı — kanıt izi) commit'li; `*.log` doğru şekilde `.gitignore`'da. Önemli bir kirlilik yok. |
 | Commit geçmişi uygun mu? | ⚠️ Kabul edilebilir | Yalnızca 15 commit, bazıları birden fazla sprint'i tek commit'te birleştiriyor (örn. "Sprint 2-3 tamamlandı"). Profesyonel bir ekip için ideal olmazdı ama tek geliştiricili akademik bir proje için kabul edilebilir; mesajlar açıklayıcı. |
 
-### Eksik listesi (öncelik sırasıyla)
+### Eksik listesi
 
-1. **README.md yok — teslimden önce mutlaka eklenmeli.**
-2. `demo-plan.md`'nin Sprint 7/8 sonrası gerçek duruma göre güncellenmesi (opsiyonel, bu review'ın Bölüm 6–7'si onu fiilen yerine koyuyor).
+Temmuz listesindeki iki madde (README, güncel demo metni) kapandı.
 
 ---
 
@@ -269,7 +297,7 @@ bulgular, B0/B1/M) tek tek açılır.
 
 ### 9. Grafana dashboard'ları nasıl açılıyor?
 
-`http://localhost:3000` (admin/admin) → **"HTS-KGA — Genel Bakış"**
+`http://localhost:3000` (kullanıcı `admin`, parola `.env` içindeki `GRAFANA_ADMIN_PASSWORD`) → **"HTS-KGA — Genel Bakış"**
 dashboard'u provisioning ile otomatik yüklü, elle içe aktarma gerekmez.
 
 ### 10. Prometheus metrikleri nasıl gösterilir?
@@ -309,6 +337,8 @@ gösterilemez.**
 
 ## 7. Sunum Akışı (10–15 dakika)
 
+> Güncel sayılar ve konuşma metni: [`demo-script.md`](demo-script.md).
+
 | # | Adım | Süre | İçerik |
 |---|---|---|---|
 | 1 | **Problem** | 1 dk | Operatör kaydından (hücre + TA) olasılıksal konum kestirimi; "naif daire → sektör dilimi → olasılıksal model" |
@@ -316,11 +346,11 @@ gösterilemez.**
 | 3 | **Kör Test (K6)** | 1,5 dk | `make verify-isolation` canlı çalıştır — "permission denied" çıktısı etkileyici; dört katman açıklanır |
 | 4 | **Simülasyon + Kafka** | 1,5 dk | Önceden başlatılmış bir koşunun Grafana'da canlı sayaç artışı; diurnal olay yoğunluğu paneli |
 | 5 | **Database** | 1 dk | `psql \dt`, tablo listesi, `metrics`/`integrity_metrics` içerikleri |
-| 6 | **Analysis Engine + Probability Polygon** | 3 dk | Leaflet: tek kayıt → B0 (118 km²) → B1 (21 km²) → M@90 (0,04 km²) → **~3.000× daralma** vurgusu (K2/K3) |
-| 7 | **Validation** | 2 dk | K1'in neden tutmadığının açıklaması (arama bölgesi tanımı) — **dürüstlük vurgusu**, jüriye iyi izlenim bırakır |
+| 6 | **Analysis Engine + Probability Polygon** | 3 dk | Leaflet: tek kayıt → B0 (78,9 km²) → B1 (14,2 km²) → M@90 (yaklaşık 0,08 km²) → **yaklaşık 1.000× daralma** (K2/K3) |
+| 7 | **Validation** | 2 dk | K1 ilk sürümde neden tutmadı, nasıl düzeltildi; kalan sınırlar (kırsal kapsama, ortak radyo modeli, gürültüsüz TA) |
 | 8 | **Integrity Detection** | 2,5 dk | Bir bulguya tıkla → `evidence` JSON → "sistem bunu enjekte edildiğini bilmeden buldu"; `make verify-k7` tablosu |
 | 9 | **Dashboard (Grafana + Prometheus)** | 1 dk | Genel bakış dashboard'u, `/targets` sayfası |
-| 10 | **Sonuçlar ve Bilimsel Disiplin** | 1,5 dk | 35 ADR, K1–K10 tablosu, "eşikler ölçümden önce beyan edildi, tutmayanlar açıklandı" |
+| 10 | **Sonuçlar ve Bilimsel Disiplin** | 1,5 dk | 42 mimari karar, K1–K10 tablosu, "eşikler ölçümden önce beyan edildi, tutmayanlar açıklandı" |
 | 11 | **Sorular** | 2–3 dk | Rezerv |
 
 **Toplam: ~12–14 dakika**, 15 dakikalık sınırın içinde, soru payı bırakılmış.
@@ -331,11 +361,13 @@ gösterilemez.**
 
 ### Bitirme projesi olarak teslim edilmeye hazır mı?
 
-**Evet — bir dokümantasyon eklemesinden sonra.**
+**Evet, simülasyon kapsamıyla sınırlı bir iddiayla.** Temmuz'da istenen README
+eklendi. Güncel karar ve kalan sınırlar `FINAL_AUDIT.md` ile
+`FINAL_RESULTS.md` §8'dedir.
 
 ### Akademik olarak yeterli mi?
 
-**Evet, ortalamanın üzerinde.** 35 gerekçeli ADR, önceden beyan edilmiş ve
+**Evet, ortalamanın üzerinde.** Gerekçeli ADR'ler, önceden beyan edilmiş ve
 sonradan değiştirilmemiş eşikler, negatif bulguların kök nedenleriyle
 raporlanması (K1, K7-kural2, K9) ve **geliştirme sırasında bulunan bir
 mimari hatanın (K10/ADR-35) şeffafça belgelenmesi** — bu son madde özellikle
@@ -344,21 +376,6 @@ bulundu, kanıtlandı, düzeltildi, etkisi ölçüldü" anlatısına güvenir.
 
 ### Eksik gördüğüm kritik bir konu var mı?
 
-Yalnızca bir tane: **kök dizinde README yok.** Bu, kod ya da bilim
-eksikliği değil, "yabancı biri repoyu açtığında ilk 30 saniyede ne
-göreceği" eksikliğidir — ama bir teslimde bu ilk izlenim önemlidir.
-
-### Teslim etmeden önce mutlaka yapılması gerekenler (önem sırasıyla)
-
-1. **README.md yazılmalı** (proje özeti, mimari diyagram, kurulum adımları,
-   `make setup` → `make simulate` → `make gateway` akışı, K1–K10 tablosuna
-   link). Yarım günden az sürer.
-2. **Kuru prova** — Bölüm 6–7'deki demo akışını gerçek ekranda bir kez
-   baştan sona çalıştırın; `HTS_HEALTH_ADDR` port çakışmaları gibi ufak
-   sürprizleri önceden yakalar.
-3. *(İsteğe bağlı, teslime engel değil)* `docs/planning/demo-plan.md`'yi
-   Sprint 7/8 sonrası gerçek duruma göre güncelleyin ya da bu review'ın
-   Bölüm 6–7'sine yönlendiren bir not ekleyin.
-
-**Proje gerçekten tamamlandı.** Yukarıdaki tek madde (README) dışında
-teslime engel hiçbir şey yok.
+Temmuz'da yalnız README eksikti ve kapandı. Bugün en önemli eksik bilimseldir:
+model gerçek HTS verisiyle, gürültülü TA ile ve hatalı hücre envanteriyle
+sınanmamıştır. Bu, teslime engel değil, iddianın sınırıdır.
