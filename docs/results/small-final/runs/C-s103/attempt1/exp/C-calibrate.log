@@ -1,0 +1,10 @@
+HTS_CONFIG=/home/numan/hts-small/configs/rural_ta-s103.yaml HTS_RUN_ID=5898ad70-903e-4102-ab95-f7d818d9d5ed HTS_EXPERIMENT_LIMIT= HTS_EXPERIMENT_OUT=/home/numan/Desktop/HTS/docs/results/small-final/runs/C-s103/exp/C HTS_CALIBRATION_FILE= HTS_EXPERIMENT_CALIBRATE= HTS_CALIBRATE_ONLY= HTS_PILOT_MAIN_MATRIX= HTS_MIN_VAL_SUBSCRIBERS= HTS_ALLOW_SMALL_VAL_SAMPLE= HTS_EXPERIMENT_LAMBDA_M2= HTS_EXPERIMENT_LAMBDA_M3= HTS_BOOTSTRAP_REPLICATES= HTS_BOOTSTRAP_SEED= HTS_ALLOW_CROSS_RUN_CALIBRATION= HTS_EXPECTED_CALIBRATION_RUN_ID= \
+HTS_PILOT_MAIN_MATRIX=true \
+HTS_CALIBRATE_ONLY=true \
+HTS_EXPERIMENT_CALIBRATE=true \
+HTS_BOOTSTRAP_REPLICATES=2000 \
+go run ./cmd/experiment
+{"time":"2026-12-25T22:40:38.168016467+03:00","level":"INFO","msg":"pilot koşu uyumluluk kapısı geçildi (Faz 2.3)","run_id":"5898ad70-903e-4102-ab95-f7d818d9d5ed","scenario":"C","morphology":"rural","seed":103,"git_sha":"9fd90d67c023de58f4beb3cc002fac3934c7165d","config_hash":"43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a"}
+{"time":"2026-12-25T22:42:38.157609445+03:00","level":"ERROR","msg":"ablation deneyi başarısız","hata":"timeout: context deadline exceeded"}
+exit status 1
+make: *** [Makefile:461: pilot-calibrate] Error 1

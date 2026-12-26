@@ -1,0 +1,4 @@
+run.seed: 42 -> 103
+simulation.agents: 1000 -> 650
+simulation.duration_days: 30 -> 7
+karsilastirilan_alan=46 degisen=3

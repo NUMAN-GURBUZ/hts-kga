@@ -1,0 +1,30 @@
+HTS_CONFIG=/home/numan/hts-small/configs/urban_ta-s104.yaml HTS_RUN_ID=6be3e696-97fc-490a-812b-99b7ae0b45bb HTS_EXPERIMENT_LIMIT= HTS_EXPERIMENT_OUT=/home/numan/Desktop/HTS/docs/results/small-final/runs/A-s104/exp/A HTS_CALIBRATION_FILE=/home/numan/Desktop/HTS/docs/results/small-final/runs/A-s104/exp/A-calibration.json HTS_EXPERIMENT_CALIBRATE= HTS_CALIBRATE_ONLY= HTS_PILOT_MAIN_MATRIX= HTS_MIN_VAL_SUBSCRIBERS= HTS_ALLOW_SMALL_VAL_SAMPLE= HTS_EXPERIMENT_LAMBDA_M2= HTS_EXPERIMENT_LAMBDA_M3= HTS_BOOTSTRAP_REPLICATES= HTS_BOOTSTRAP_SEED= HTS_ALLOW_CROSS_RUN_CALIBRATION= HTS_EXPECTED_CALIBRATION_RUN_ID= \
+HTS_PILOT_MAIN_MATRIX=true \
+HTS_CALIBRATE_ONLY= \
+HTS_EXPERIMENT_CALIBRATE= \
+HTS_MIN_VAL_SUBSCRIBERS=100 \
+HTS_BOOTSTRAP_REPLICATES=2000 \
+go run ./cmd/experiment
+{"time":"2026-12-26T01:35:31.185249689+03:00","level":"INFO","msg":"pilot koşu uyumluluk kapısı geçildi (Faz 2.3)","run_id":"6be3e696-97fc-490a-812b-99b7ae0b45bb","scenario":"A","morphology":"urban","seed":104,"git_sha":"9fd90d67c023de58f4beb3cc002fac3934c7165d","config_hash":"ecfe7ab59403bf224d9a476141a2de156664fcb612ee2848978c8692369075d9"}
+{"time":"2026-12-26T01:35:31.29121267+03:00","level":"INFO","msg":"ablation deneyi başlatılıyor (ADR-42, Faz 1.3)","experiment_run_id":"6be3e696-97fc-490a-812b-99b7ae0b45bb","calibration_run_id":"6be3e696-97fc-490a-812b-99b7ae0b45bb","senaryo":"A","morphology":"urban","radio_model":"UMa","experiment_seed":104,"calibration_seed":104,"git_head":"9fd90d67c023de58f4beb3cc002fac3934c7165d","worktree_dirty":true,"source_tree_sha256":"dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597","hmac_key_version":"v1","include_angular":false,"lambda_m2":1.0013020833333333,"lambda_m3":1.0598958333333333,"bootstrap_replicates":2000,"örneklem_sayısı":7883}
+
+===========================================================================================================================
+ HTS-KGA FAZ 2.1 M0–M3 ABLATION SONUÇLARI (Senaryo: A · urban/UMa · N=7851 · V_Abone=116 · B=2000 · EqualEvents=true)
+===========================================================================================================================
+Model | Lambda    | Micro@90 | Bootstrap Micro CI  | Macro@90 | Bootstrap Macro CI  | Skew>2% | Med Alan@90 | Med Hata 
+---------------------------------------------------------------------------------------------------------------------------
+M0    | N/A       |   99.61% | [ 99.45%,  99.74%] |   99.61% | [ 99.46%,  99.75%] | false   |  39.2764 km²|  1853.4 m
+M1    | N/A       |   90.57% | [ 89.40%,  91.72%] |   90.52% | [ 89.27%,  91.68%] | false   |   0.0931 km²|   177.3 m
+M2    | 1.001302  |   91.26% | [ 88.96%,  93.48%] |   91.20% | [ 88.87%,  93.42%] | false   |   4.1093 km²|  1027.7 m
+M3    | 1.059896  |   90.22% | [ 88.41%,  91.96%] |   90.28% | [ 88.48%,  91.99%] | false   |   0.0779 km²|   142.4 m
+  [M0 Tie-Inclusive Notu] Tam Destek Alanı=39.2764 km² · Tam Destek Kapsama=99.61% · Analitik Beklenen (0.90·|R|)=35.3488 km² (poligon değildir)
+---------------------------------------------------------------------------------------------------------------------------
+ OPERATÖR GEOMETRİK TABAN ÇİZGİLERİ (M0–M3 Modellerinden Ayrı Referans — Kalibrasyonsuz / TA'sız)
+  B0  | Kapsama= 99.63% (Makro= 99.64%) | Medyan Alan= 78.9125 km² | Medyan Hata=  332.1 m | 360° daire (r_max yarıçaplı naif hücre diski, TA ve radyo kullanmaz)
+  B1  | Kapsama= 62.76% (Makro= 62.79%) | Medyan Alan= 14.2489 km² | Medyan Hata= 2888.0 m | 65° fiziksel 3 dB sektör dilimi (r_max yarıçaplı, TA ve radyo kullanmaz)
+===========================================================================================================================
+✅ Çıktılar kaydedildi:
+  - Özet (M0–M3): /home/numan/Desktop/HTS/docs/results/small-final/runs/A-s104/exp/A-summary.csv
+  - Taban Çizgileri (B0/B1): /home/numan/Desktop/HTS/docs/results/small-final/runs/A-s104/exp/A-baselines.csv
+  - Olaylar: /home/numan/Desktop/HTS/docs/results/small-final/runs/A-s104/exp/A-events.csv
+  - Meta: /home/numan/Desktop/HTS/docs/results/small-final/runs/A-s104/exp/A-meta.json

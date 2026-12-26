@@ -1,0 +1,37 @@
+═══ senaryo C (rural_ta-s101) ═══
+→ simülasyon
+   run_id=12224dd1-3501-44a6-ae0e-0a0c6949eafa
+→ kalıcılaştırma + bütünlük akışı (kural 1, 3)
+→ bütünlük toplu fazı (kural 5, 2)
+→ analiz
+→ kalibrasyon ve ölçüm (F.1-F.5)
+{"time":"2026-12-25T22:27:03.578178404+03:00","level":"INFO","msg":"metrics sunucusu başlatılıyor","addr":":2114"}
+{"time":"2026-12-25T22:27:03.6227046+03:00","level":"INFO","msg":"önkoşul","denetim":"simülasyon_tamamlandı","sonuç":"geçti","ayrıntı":"2026-12-25 19:26:03Z"}
+{"time":"2026-12-25T22:27:03.622716402+03:00","level":"INFO","msg":"önkoşul","denetim":"kayıtlar_yazıldı","sonuç":"geçti","ayrıntı":"45340 kayıt"}
+{"time":"2026-12-25T22:27:03.622718029+03:00","level":"INFO","msg":"önkoşul","denetim":"ground_truth_yazıldı","sonuç":"geçti","ayrıntı":"45549 satır (209 kayıtsız: kural 4 + kapsama dışı)"}
+{"time":"2026-12-25T22:27:03.622719305+03:00","level":"INFO","msg":"önkoşul","denetim":"analiz_tamamlandı","sonuç":"geçti","ayrıntı":"2995 olay, 14975 tahmin satırı"}
+{"time":"2026-12-25T22:27:03.623254453+03:00","level":"WARN","msg":"bu koşuda kalibrasyon çalıştırılmadı: run_config.lambda_star boş, metrikler analiz motorunun kullandığı λ ile üretilmiş tahminler üzerinde hesaplanıyor (ADR-02; motorun λ'sı analysis-engine günlüğündedir)"}
+{"time":"2026-12-25T22:27:03.874610781+03:00","level":"INFO","msg":"doğrulama ölçümü yazıldı","küme":"V","satır":5}
+{"time":"2026-12-25T22:27:05.724411454+03:00","level":"INFO","msg":"bütünlük ölçümü yazıldı (F.5)","kural":5,"özet":"K7 — geçti: 1, 3, 5 · ölçülemedi: 2 (yetersiz) · kapsam dışı (ADR-30): 4"}
+koşu 12224dd1-3501-44a6-ae0e-0a0c6949eafa (senaryo C)
+  λ* = yok (kalibre edilmemiş)
+  B0      n=2995   kapsama=0.9957  medyan alan=78.9125 km²  r50=1567 m  r95=3761 m  p95_parça=1
+  B1      n=2995   kapsama=0.6371  medyan alan=14.2491 km²  r50=2131 m  r95=2850 m  p95_parça=1
+  M@50%   n=2995   kapsama=0.5289  medyan alan=0.2157 km²  r50=656 m  r95=1860 m  p95_parça=9
+  M@90%   n=2995   kapsama=0.8915  medyan alan=0.5683 km²  r50=644 m  r95=1777 m  p95_parça=4
+  M@95%   n=2995   kapsama=0.9462  medyan alan=0.6856 km²  r50=641 m  r95=1787 m  p95_parça=4
+  daralma: M@90 vs B0 %99.3 (K2 ≥ %75) · vs B1 %96.0 (K3)
+  K7 — geçti: 1, 3, 5 · ölçülemedi: 2 (yetersiz) · kapsam dışı (ADR-30): 4
+{"time":"2026-12-25T22:27:05.724448462+03:00","level":"INFO","msg":"doğrulama tamamlandı","run_id":"12224dd1-3501-44a6-ae0e-0a0c6949eafa","senaryo":"C","satır":5,"süre":2142000000}
+→ bütünlük denetimi
+            check_name            | status | count 
+----------------------------------+--------+-------
+ hts_records_without_ground_truth | OK     |     0
+ ground_truth_without_hts_records | OK     |     0
+ published_vs_stored_records      | OK     | 45340
+ estimates_per_analyzed_event     | OK     | 14975
+ inspected_vs_published_records   | OK     | 45340
+ model_validity_recorded          | OK     |     0
+(6 rows)
+
+✅ rural_ta-s101 tamamlandı (run_id=12224dd1-3501-44a6-ae0e-0a0c6949eafa)

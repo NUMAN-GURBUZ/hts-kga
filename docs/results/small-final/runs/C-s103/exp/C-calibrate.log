@@ -1,0 +1,74 @@
+HTS_CONFIG=/home/numan/hts-small/configs/rural_ta-s103.yaml HTS_RUN_ID=5898ad70-903e-4102-ab95-f7d818d9d5ed HTS_EXPERIMENT_LIMIT= HTS_EXPERIMENT_OUT=/home/numan/Desktop/HTS/docs/results/small-final/runs/C-s103/exp/C HTS_CALIBRATION_FILE= HTS_EXPERIMENT_CALIBRATE= HTS_CALIBRATE_ONLY= HTS_PILOT_MAIN_MATRIX= HTS_MIN_VAL_SUBSCRIBERS= HTS_ALLOW_SMALL_VAL_SAMPLE= HTS_EXPERIMENT_LAMBDA_M2= HTS_EXPERIMENT_LAMBDA_M3= HTS_BOOTSTRAP_REPLICATES= HTS_BOOTSTRAP_SEED= HTS_ALLOW_CROSS_RUN_CALIBRATION= HTS_EXPECTED_CALIBRATION_RUN_ID= \
+HTS_PILOT_MAIN_MATRIX=true \
+HTS_CALIBRATE_ONLY=true \
+HTS_EXPERIMENT_CALIBRATE=true \
+HTS_BOOTSTRAP_REPLICATES=2000 \
+go run ./cmd/experiment
+{"time":"2026-12-25T22:49:31.896449498+03:00","level":"INFO","msg":"pilot koşu uyumluluk kapısı geçildi (Faz 2.3)","run_id":"5898ad70-903e-4102-ab95-f7d818d9d5ed","scenario":"C","morphology":"rural","seed":103,"git_sha":"9fd90d67c023de58f4beb3cc002fac3934c7165d","config_hash":"43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a"}
+{"time":"2026-12-25T22:49:32.055001332+03:00","level":"INFO","msg":"kalibrasyon başlıyor (Faz 1.3 Guarded Coarse-Bracket Bisection)","calibration_run_id":"5898ad70-903e-4102-ab95-f7d818d9d5ed","model":"M2","senaryo":"C","morfoloji":"rural","radyo_modeli":"RMa","örneklem":2000,"abone_sayısı":496,"λ_aralığı":"[0.50, 3.00]","ε_λ":0.01,"hedef":0.9,"tolerans":0.005,"maks_iterasyon":12}
+{"time":"2026-12-25T22:49:36.229177309+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":1,"lambda":0.5,"kapsama":0.735811150175791,"fark":-0.164188849824209}
+{"time":"2026-12-25T22:49:39.789291781+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":2,"lambda":0.9166666666666666,"kapsama":0.8357609241587142,"fark":-0.06423907584128585}
+{"time":"2026-12-25T22:49:43.372409786+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":3,"lambda":1.3333333333333333,"kapsama":0.9166248116524359,"fark":0.0166248116524359}
+{"time":"2026-12-25T22:49:46.981527002+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":4,"lambda":1.75,"kapsama":0.9668508287292817,"fark":0.06685082872928172}
+{"time":"2026-12-25T22:49:50.090334272+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":5,"lambda":2.1666666666666665,"kapsama":0.9768960321446509,"fark":0.0768960321446509}
+{"time":"2026-12-25T22:49:52.723379206+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":6,"lambda":2.5833333333333335,"kapsama":0.9839276745354093,"fark":0.08392767453540928}
+{"time":"2026-12-25T22:49:55.337514948+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":7,"lambda":3,"kapsama":0.9884480160723255,"fark":0.08844801607232544}
+{"time":"2026-12-25T22:49:58.022932211+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":8,"lambda":1.125,"kapsama":0.8854846810647916,"fark":-0.01451531893520841}
+{"time":"2026-12-25T22:50:00.74944847+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":9,"lambda":1.2291666666666665,"kapsama":0.9055750878955299,"fark":0.005575087895529851}
+{"time":"2026-12-25T22:50:03.393847088+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":10,"lambda":1.1770833333333333,"kapsama":0.9005524861878453,"fark":0.0005524861878453136}
+{"time":"2026-12-25T22:50:06.027413223+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":11,"lambda":1.1510416666666665,"kapsama":0.89251632345555,"fark":-0.007483676544450035}
+{"time":"2026-12-25T22:50:08.666086948+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":12,"lambda":1.1640625,"kapsama":0.8940231039678553,"fark":-0.005976896032144685}
+{"time":"2026-12-25T22:50:11.395708053+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":13,"lambda":1.1705729166666665,"kapsama":0.8970366649924661,"fark":-0.002963335007533874}
+kalibrasyon [M2 · senaryo=C · rural/RMa · cal_run=5898ad70-903e-4102-ab95-f7d818d9d5ed · tohum=103 · split=subscriber-sha256-v2]: λ* = 1.177083 (ε_λ=0.0100 · başlangıç [0.50, 3.00] → bitiş [1.170573, 1.177083]) · micro=0.9006 macro=0.9018 (hedef=0.90, aşım=+0.0006, sıçrama=0.0035) · bracketed=true search_conv=true target_met=true straddle=false acceptable=true mono_warn=false · KABUL EDİLDİ (target_met_within_tolerance) · 6 bisection (13 değerlendirme) · 2000 olay (496 bağımsız abone) · 41.971s
+    #01 [coarse  ] λ=0.500000 → kapsama 0.7358
+    #02 [coarse  ] λ=0.916667 → kapsama 0.8358
+    #03 [coarse  ] λ=1.333333 → kapsama 0.9166
+    #04 [coarse  ] λ=1.750000 → kapsama 0.9669
+    #05 [coarse  ] λ=2.166667 → kapsama 0.9769
+    #06 [coarse  ] λ=2.583333 → kapsama 0.9839
+    #07 [coarse  ] λ=3.000000 → kapsama 0.9884
+    #08 [bisect  ] λ=1.125000 → kapsama 0.8855
+    #09 [bisect  ] λ=1.229167 → kapsama 0.9056
+    #10 [bisect  ] λ=1.177083 → kapsama 0.9006
+    #11 [bisect  ] λ=1.151042 → kapsama 0.8925
+    #12 [bisect  ] λ=1.164062 → kapsama 0.8940
+    #13 [bisect  ] λ=1.170573 → kapsama 0.8970
+{"time":"2026-12-25T22:50:14.03231322+03:00","level":"INFO","msg":"kalibrasyon başlıyor (Faz 1.3 Guarded Coarse-Bracket Bisection)","calibration_run_id":"5898ad70-903e-4102-ab95-f7d818d9d5ed","model":"M3","senaryo":"C","morfoloji":"rural","radyo_modeli":"RMa","örneklem":2000,"abone_sayısı":496,"λ_aralığı":"[0.50, 3.00]","ε_λ":0.01,"hedef":0.9,"tolerans":0.005,"maks_iterasyon":12}
+{"time":"2026-12-25T22:50:16.283951544+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":1,"lambda":0.5,"kapsama":0.8011049723756906,"fark":-0.09889502762430946}
+{"time":"2026-12-25T22:50:18.237987887+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":2,"lambda":0.9166666666666666,"kapsama":0.8854846810647916,"fark":-0.01451531893520841}
+{"time":"2026-12-25T22:50:20.198796921+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":3,"lambda":1.3333333333333333,"kapsama":0.9266700150678051,"fark":0.026670015067805086}
+{"time":"2026-12-25T22:50:22.220902216+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":4,"lambda":1.75,"kapsama":0.9412355600200905,"fark":0.041235560020090434}
+{"time":"2026-12-25T22:50:24.184687855+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":5,"lambda":2.1666666666666665,"kapsama":0.9417378201908588,"fark":0.04173782019085881}
+{"time":"2026-12-25T22:50:26.143615402+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":6,"lambda":2.5833333333333335,"kapsama":0.9367152184831743,"fark":0.03671521848317427}
+{"time":"2026-12-25T22:50:28.127461505+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":7,"lambda":3,"kapsama":0.9357106981416373,"fark":0.0357106981416373}
+{"time":"2026-12-25T22:50:30.084789798+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":8,"lambda":1.125,"kapsama":0.9131089904570567,"fark":0.013108990457056713}
+{"time":"2026-12-25T22:50:32.109501726+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":9,"lambda":2.375,"kapsama":0.9372174786539428,"fark":0.03721747865394276}
+{"time":"2026-12-25T22:50:34.077887544+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":10,"lambda":2.791666666666667,"kapsama":0.9387242591662481,"fark":0.03872425916624811}
+{"time":"2026-12-25T22:50:36.037214867+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":11,"lambda":1.0208333333333333,"kapsama":0.9025615268709192,"fark":0.0025615268709191508}
+{"time":"2026-12-25T22:50:37.99509618+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":12,"lambda":2.270833333333333,"kapsama":0.939728779507785,"fark":0.03972877950778497}
+{"time":"2026-12-25T22:50:39.948450451+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":13,"lambda":2.479166666666667,"kapsama":0.9382219989954796,"fark":0.03822199899547962}
+{"time":"2026-12-25T22:50:41.929658769+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":14,"lambda":2.8958333333333335,"kapsama":0.9352084379708689,"fark":0.03520843797086892}
+{"time":"2026-12-25T22:50:43.943372035+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":15,"lambda":0.96875,"kapsama":0.8930185836263185,"fark":-0.006981416373681548}
+{"time":"2026-12-25T22:50:45.899809674+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":16,"lambda":0.9947916666666666,"kapsama":0.8970366649924661,"fark":-0.002963335007533874}
+{"time":"2026-12-25T22:50:47.871172433+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":17,"lambda":1.0078125,"kapsama":0.9000502260170768,"fark":0.0000502260170768265}
+{"time":"2026-12-25T22:50:49.839906546+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":18,"lambda":1.0013020833333333,"kapsama":0.8985434455047715,"fark":-0.0014565544952285236}
+kalibrasyon [M3 · senaryo=C · rural/RMa · cal_run=5898ad70-903e-4102-ab95-f7d818d9d5ed · tohum=103 · split=subscriber-sha256-v2]: λ* = 1.007812 (ε_λ=0.0100 · başlangıç [0.50, 3.00] → bitiş [1.001302, 1.007812]) · micro=0.9001 macro=0.8918 (hedef=0.90, aşım=+0.0001, sıçrama=0.0015) · bracketed=true search_conv=true target_met=true straddle=false acceptable=true mono_warn=true · KABUL EDİLDİ (target_met_within_tolerance) · 4 bisection (18 değerlendirme) · 2000 olay (496 bağımsız abone) · 37.775s
+    #01 [coarse  ] λ=0.500000 → kapsama 0.8011
+    #02 [coarse  ] λ=0.916667 → kapsama 0.8855
+    #03 [coarse  ] λ=1.333333 → kapsama 0.9267
+    #04 [coarse  ] λ=1.750000 → kapsama 0.9412
+    #05 [coarse  ] λ=2.166667 → kapsama 0.9417
+    #06 [coarse  ] λ=2.583333 → kapsama 0.9367
+    #07 [coarse  ] λ=3.000000 → kapsama 0.9357
+    #08 [adaptive] λ=1.125000 → kapsama 0.9131
+    #09 [adaptive] λ=2.375000 → kapsama 0.9372
+    #10 [adaptive] λ=2.791667 → kapsama 0.9387
+    #11 [adaptive] λ=1.020833 → kapsama 0.9026
+    #12 [adaptive] λ=2.270833 → kapsama 0.9397
+    #13 [adaptive] λ=2.479167 → kapsama 0.9382
+    #14 [adaptive] λ=2.895833 → kapsama 0.9352
+    #15 [bisect  ] λ=0.968750 → kapsama 0.8930
+    #16 [bisect  ] λ=0.994792 → kapsama 0.8970
+    #17 [bisect  ] λ=1.007812 → kapsama 0.9001
+    #18 [bisect  ] λ=1.001302 → kapsama 0.8985
+✅ Kalibrasyon manifesti üretildi ve kilitlendi (HTS_CALIBRATE_ONLY=true): /home/numan/Desktop/HTS/docs/results/small-final/runs/C-s103/exp/C-calibration.json (sha256=e0cc6f8d0a4ebaff5ba4276123f4baff402632cf9afe28ec3de78a7e3474d8e4, M2=1.177083, M3=1.007812)

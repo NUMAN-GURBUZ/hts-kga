@@ -1,0 +1,24 @@
+experiment_run_id=OK
+calibration_same_run=OK
+seed=OK
+cross_seed_evaluation_false=OK
+equal_evaluated_event_sets=OK
+include_angular_false=OK
+strict_model_validity=OK
+validation_subscribers_sufficient=OK
+manifest_digest=OK
+lambda_source=OK
+code_identity=OK
+models_M0_M3=OK
+calibrated_models=OK
+M2_target_met=OK
+M2_acceptable=OK
+M2_criteria=OK
+M2_lambda_locked=OK
+M3_target_met=OK
+M3_acceptable=OK
+M3_criteria=OK
+M3_lambda_locked=OK
+M2 {'selected_lambda': 1.2096354166666665, 'coverage_at_selected_lambda': 0.9006024096385542, 'converged': True, 'discrete_straddle': False, 'monotonicity_warning': False, 'local_monotone': True, 'acceptance_reason': 'target_met_within_tolerance', 'subscriber_count': 522, 'sample_size': 2000}
+M3 {'selected_lambda': 1.18359375, 'coverage_at_selected_lambda': 0.9001004016064257, 'converged': True, 'discrete_straddle': False, 'monotonicity_warning': True, 'local_monotone': True, 'acceptance_reason': 'target_met_within_tolerance', 'subscriber_count': 522, 'sample_size': 2000}
+evaluated_event_count=7851 subscriber_count=116 config_hash=43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a

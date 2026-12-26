@@ -1,0 +1,15 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/codeid"
+)
+
+func main() {
+	id, err := codeid.Capture(os.Args[1])
+	b, _ := json.MarshalIndent(id, "", " ")
+	fmt.Println(string(b), err)
+}

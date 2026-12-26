@@ -1,0 +1,7 @@
+System clock synchronized: yes
+free_mb=5600
+heartbeat_errors_since_start=0
+LeaderId:               1
+MaxFollowerLag:         0
+Topic: hts.matrix20.records	TopicId: umwDcg4QS_yVENPuRIw-8g	PartitionCount: 4	ReplicationFactor: 1	Configs: retention.ms=3600000,segment.ms=600000
+Topic: hts.matrix20.groundtruth	TopicId: FBg4GhBhQRqgYcIPbtmxOA	PartitionCount: 4	ReplicationFactor: 1	Configs: retention.ms=3600000,segment.ms=600000

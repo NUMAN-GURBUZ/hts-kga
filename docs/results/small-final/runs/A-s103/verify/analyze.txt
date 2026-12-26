@@ -1,0 +1,5 @@
+start 2026-12-26T00:27:04+03:00
+ANALYZE
+end 2026-12-26T00:27:42+03:00 rc=0
+plan C tahmini_satir=36404
+plan V tahmini_satir=9469

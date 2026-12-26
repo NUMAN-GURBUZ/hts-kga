@@ -1,0 +1,6 @@
+hts_records_without_ground_truth|OK|0
+ground_truth_without_hts_records|OK|0
+published_vs_stored_records|OK|45299
+estimates_per_analyzed_event|OK|13630
+inspected_vs_published_records|OK|45299
+model_validity_recorded|OK|0

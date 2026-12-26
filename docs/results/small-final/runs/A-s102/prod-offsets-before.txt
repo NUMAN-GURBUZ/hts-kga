@@ -1,0 +1,8 @@
+hts.records:0:403057
+hts.records:1:366958
+hts.records:2:387033
+hts.records:3:395483
+hts.groundtruth:0:412579
+hts.groundtruth:1:354773
+hts.groundtruth:2:366002
+hts.groundtruth:3:421925

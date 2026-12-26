@@ -1,0 +1,5 @@
+manifest_digest_stored=3e12d66957e617465565d9f52cbb7f809b6882117ec586e31911d4df96fe44ee manifest_digest_computed=3e12d66957e617465565d9f52cbb7f809b6882117ec586e31911d4df96fe44ee manifest_digest_match=true
+scenario=C ta_enabled=true val_samples=8575 evaluated=8541 skipped_all_models=34
+M1_vs_M0: identical_events=0/8541 max_abs_cell_diff=8.335e-01
+M3_vs_M2: identical_events=0/8541 max_abs_cell_diff=9.755e-01
+M0_tie_inclusive: uniform_mass=8541/8541 contours50_90_95_equal_full_support_mass1=8541/8541 min_contour_mass=1.000000000000

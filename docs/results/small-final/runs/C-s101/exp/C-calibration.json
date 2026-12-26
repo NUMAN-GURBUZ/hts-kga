@@ -1,0 +1,441 @@
+{
+  "manifest_sha256": "25e5aac1da69dce96f7eacb107d858e11dbcbcfc79b419e49922b28333dcaa8f",
+  "calibration_run_id": "12224dd1-3501-44a6-ae0e-0a0c6949eafa",
+  "run_id": "12224dd1-3501-44a6-ae0e-0a0c6949eafa",
+  "calibration_seed": 101,
+  "seed": 101,
+  "scenario": "C",
+  "morphology": "rural",
+  "radio_model": "RMa",
+  "split_version": "subscriber-sha256-v2",
+  "split_mode": "subscriber_pseudo_msisdn",
+  "hmac_key_version": "v1",
+  "model_validity_standard": "3GPP-TR-38.901-V19.5.0-Release-19",
+  "strict_model_validity": true,
+  "max_support_km": 5,
+  "d_max_los_km": 10,
+  "d_max_nlos_km": 5,
+  "ta_enabled": true,
+  "ta_technology": "LTE",
+  "ta_resolution_m": 78.12,
+  "search_width_deg": 180,
+  "include_angular": false,
+  "epsilon_lambda": 0.01,
+  "selection_rule": "smallest_lambda_at_least_target",
+  "config_hash": "43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a",
+  "git_sha": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+  "code_identity": {
+    "git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+    "worktree_dirty": true,
+    "tracked_diff_sha256": "5e2646e0a78292b437641ba768088d069cd1179537cfd8ad8bc340c2b2b561d2",
+    "source_tree_sha256": "dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597",
+    "go_version": "go1.26.5"
+  },
+  "generated_at": "2026-12-25T19:28:23.990226365Z",
+  "models": {
+    "M2": {
+      "calibration_run_id": "12224dd1-3501-44a6-ae0e-0a0c6949eafa",
+      "run_id": "12224dd1-3501-44a6-ae0e-0a0c6949eafa",
+      "calibration_seed": 101,
+      "seed": 101,
+      "model": "M2",
+      "scenario": "C",
+      "morphology": "rural",
+      "radio_model": "RMa",
+      "selected_lambda": 1.2096354166666665,
+      "lambda": 1.2096354166666665,
+      "target_coverage": 0.9,
+      "coverage_tolerance": 0.005,
+      "epsilon_lambda": 0.01,
+      "selection_rule": "smallest_lambda_at_least_target",
+      "coverage_lo": 0.8995983935742972,
+      "coverage_at_selected_lambda": 0.9006024096385542,
+      "actual_calibration_coverage": 0.9006024096385542,
+      "coverage_overshoot": 0.00060240963855418,
+      "bracket_jump": 0.0010040160642570406,
+      "cal_event_micro_coverage": 0.9006024096385542,
+      "cal_subscriber_macro_coverage": 0.9020743853096794,
+      "cal_subscriber_macro": {
+        "mean": 0.9020743853096794,
+        "median": 1,
+        "q25": 1,
+        "q75": 1,
+        "iqr": 0,
+        "subscriber_count": 510
+      },
+      "cal_bootstrap": {
+        "confidence_level": 0.95,
+        "event_micro_ci95": {
+          "lower": 0.8788328190502789,
+          "upper": 0.9211577881581237
+        },
+        "subscriber_macro_ci95": {
+          "lower": 0.8817046179582944,
+          "upper": 0.9213064309056956
+        },
+        "event_micro_se": 0.01047861885702502,
+        "requested_replicates": 2000,
+        "valid_replicates": 2000,
+        "independent_subscribers": 510,
+        "evaluated_events": 1992,
+        "bootstrap_seed": 201475381507533854
+      },
+      "initial_range": {
+        "min": 0.5,
+        "max": 3
+      },
+      "bracket_range": {
+        "min": 0.9166666666666666,
+        "max": 1.3333333333333333
+      },
+      "final_range": {
+        "min": 1.203125,
+        "max": 1.2096354166666665
+      },
+      "bisection_iterations": 6,
+      "total_evaluations": 13,
+      "bracketed": true,
+      "local_monotone": true,
+      "search_converged": true,
+      "target_met": true,
+      "discrete_straddle": false,
+      "acceptable_for_experiment": true,
+      "acceptance_reason": "target_met_within_tolerance",
+      "monotonicity_warning": false,
+      "converged": true,
+      "target_crossings": [
+        {
+          "lo": 0.9166666666666666,
+          "hi": 1.3333333333333333,
+          "coverage_lo": 0.8273092369477911,
+          "coverage_hi": 0.9221887550200804,
+          "direction": "upward",
+          "local_monotone": true
+        }
+      ],
+      "subscriber_count": 510,
+      "sample_size": 2000,
+      "split_version": "subscriber-sha256-v2",
+      "split_mode": "subscriber_pseudo_msisdn",
+      "hmac_key_version": "v1",
+      "model_validity_standard": "3GPP-TR-38.901-V19.5.0-Release-19",
+      "strict_model_validity": true,
+      "max_support_km": 5,
+      "d_max_los_km": 10,
+      "d_max_nlos_km": 5,
+      "ta_enabled": true,
+      "ta_technology": "LTE",
+      "ta_resolution_m": 78.12,
+      "search_width_deg": 180,
+      "include_angular": false,
+      "config_hash": "43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a",
+      "git_sha": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+      "code_identity": {
+        "git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+        "worktree_dirty": true,
+        "tracked_diff_sha256": "5e2646e0a78292b437641ba768088d069cd1179537cfd8ad8bc340c2b2b561d2",
+        "source_tree_sha256": "dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597",
+        "go_version": "go1.26.5"
+      },
+      "generated_at": "2026-12-25T19:27:43.476326852Z",
+      "trace": [
+        {
+          "iteration": 1,
+          "phase": "coarse",
+          "lambda": 0.5,
+          "coverage": 0.7203815261044176
+        },
+        {
+          "iteration": 2,
+          "phase": "coarse",
+          "lambda": 0.9166666666666666,
+          "coverage": 0.8273092369477911
+        },
+        {
+          "iteration": 3,
+          "phase": "coarse",
+          "lambda": 1.3333333333333333,
+          "coverage": 0.9221887550200804
+        },
+        {
+          "iteration": 4,
+          "phase": "coarse",
+          "lambda": 1.75,
+          "coverage": 0.9613453815261044
+        },
+        {
+          "iteration": 5,
+          "phase": "coarse",
+          "lambda": 2.1666666666666665,
+          "coverage": 0.9774096385542169
+        },
+        {
+          "iteration": 6,
+          "phase": "coarse",
+          "lambda": 2.5833333333333335,
+          "coverage": 0.9859437751004017
+        },
+        {
+          "iteration": 7,
+          "phase": "coarse",
+          "lambda": 3,
+          "coverage": 0.9884538152610441
+        },
+        {
+          "iteration": 8,
+          "phase": "bisect",
+          "lambda": 1.125,
+          "coverage": 0.8805220883534136
+        },
+        {
+          "iteration": 9,
+          "phase": "bisect",
+          "lambda": 1.2291666666666665,
+          "coverage": 0.9051204819277109
+        },
+        {
+          "iteration": 10,
+          "phase": "bisect",
+          "lambda": 1.1770833333333333,
+          "coverage": 0.8955823293172691
+        },
+        {
+          "iteration": 11,
+          "phase": "bisect",
+          "lambda": 1.203125,
+          "coverage": 0.8995983935742972
+        },
+        {
+          "iteration": 12,
+          "phase": "bisect",
+          "lambda": 1.2161458333333333,
+          "coverage": 0.9016064257028112
+        },
+        {
+          "iteration": 13,
+          "phase": "bisect",
+          "lambda": 1.2096354166666665,
+          "coverage": 0.9006024096385542
+        }
+      ],
+      "duration_ns": 37232183026
+    },
+    "M3": {
+      "calibration_run_id": "12224dd1-3501-44a6-ae0e-0a0c6949eafa",
+      "run_id": "12224dd1-3501-44a6-ae0e-0a0c6949eafa",
+      "calibration_seed": 101,
+      "seed": 101,
+      "model": "M3",
+      "scenario": "C",
+      "morphology": "rural",
+      "radio_model": "RMa",
+      "selected_lambda": 1.06640625,
+      "lambda": 1.06640625,
+      "target_coverage": 0.9,
+      "coverage_tolerance": 0.005,
+      "epsilon_lambda": 0.01,
+      "selection_rule": "smallest_lambda_at_least_target",
+      "coverage_lo": 0.8990963855421686,
+      "coverage_at_selected_lambda": 0.9001004016064257,
+      "actual_calibration_coverage": 0.9001004016064257,
+      "coverage_overshoot": 0.00010040160642565965,
+      "bracket_jump": 0.0010040160642570406,
+      "cal_event_micro_coverage": 0.9001004016064257,
+      "cal_subscriber_macro_coverage": 0.894089635854342,
+      "cal_subscriber_macro": {
+        "mean": 0.894089635854342,
+        "median": 1,
+        "q25": 1,
+        "q75": 1,
+        "iqr": 0,
+        "subscriber_count": 510
+      },
+      "cal_bootstrap": {
+        "confidence_level": 0.95,
+        "event_micro_ci95": {
+          "lower": 0.8808932688063045,
+          "upper": 0.9175684812187945
+        },
+        "subscriber_macro_ci95": {
+          "lower": 0.8735801820728292,
+          "upper": 0.9127720588235296
+        },
+        "event_micro_se": 0.009320633581848542,
+        "requested_replicates": 2000,
+        "valid_replicates": 2000,
+        "independent_subscribers": 510,
+        "evaluated_events": 1992,
+        "bootstrap_seed": 201475381507533854
+      },
+      "initial_range": {
+        "min": 0.5,
+        "max": 3
+      },
+      "bracket_range": {
+        "min": 1.0208333333333333,
+        "max": 1.125
+      },
+      "final_range": {
+        "min": 1.0598958333333333,
+        "max": 1.06640625
+      },
+      "bisection_iterations": 4,
+      "total_evaluations": 18,
+      "bracketed": true,
+      "local_monotone": true,
+      "search_converged": true,
+      "target_met": true,
+      "discrete_straddle": false,
+      "acceptable_for_experiment": true,
+      "acceptance_reason": "target_met_within_tolerance",
+      "monotonicity_warning": true,
+      "converged": true,
+      "target_crossings": [
+        {
+          "lo": 1.0208333333333333,
+          "hi": 1.125,
+          "coverage_lo": 0.8980923694779116,
+          "coverage_hi": 0.9081325301204819,
+          "direction": "upward",
+          "local_monotone": true
+        }
+      ],
+      "subscriber_count": 510,
+      "sample_size": 2000,
+      "split_version": "subscriber-sha256-v2",
+      "split_mode": "subscriber_pseudo_msisdn",
+      "hmac_key_version": "v1",
+      "model_validity_standard": "3GPP-TR-38.901-V19.5.0-Release-19",
+      "strict_model_validity": true,
+      "max_support_km": 5,
+      "d_max_los_km": 10,
+      "d_max_nlos_km": 5,
+      "ta_enabled": true,
+      "ta_technology": "LTE",
+      "ta_resolution_m": 78.12,
+      "search_width_deg": 180,
+      "include_angular": false,
+      "config_hash": "43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a",
+      "git_sha": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+      "code_identity": {
+        "git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+        "worktree_dirty": true,
+        "tracked_diff_sha256": "5e2646e0a78292b437641ba768088d069cd1179537cfd8ad8bc340c2b2b561d2",
+        "source_tree_sha256": "dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597",
+        "go_version": "go1.26.5"
+      },
+      "generated_at": "2026-12-25T19:28:22.035113222Z",
+      "trace": [
+        {
+          "iteration": 1,
+          "phase": "coarse",
+          "lambda": 0.5,
+          "coverage": 0.7776104417670683
+        },
+        {
+          "iteration": 2,
+          "phase": "coarse",
+          "lambda": 0.9166666666666666,
+          "coverage": 0.8885542168674698
+        },
+        {
+          "iteration": 3,
+          "phase": "coarse",
+          "lambda": 1.3333333333333333,
+          "coverage": 0.9231927710843374
+        },
+        {
+          "iteration": 4,
+          "phase": "coarse",
+          "lambda": 1.75,
+          "coverage": 0.928714859437751
+        },
+        {
+          "iteration": 5,
+          "phase": "coarse",
+          "lambda": 2.1666666666666665,
+          "coverage": 0.9307228915662651
+        },
+        {
+          "iteration": 6,
+          "phase": "coarse",
+          "lambda": 2.5833333333333335,
+          "coverage": 0.928714859437751
+        },
+        {
+          "iteration": 7,
+          "phase": "coarse",
+          "lambda": 3,
+          "coverage": 0.9257028112449799
+        },
+        {
+          "iteration": 8,
+          "phase": "adaptive",
+          "lambda": 1.125,
+          "coverage": 0.9081325301204819
+        },
+        {
+          "iteration": 9,
+          "phase": "adaptive",
+          "lambda": 2.375,
+          "coverage": 0.9292168674698795
+        },
+        {
+          "iteration": 10,
+          "phase": "adaptive",
+          "lambda": 2.791666666666667,
+          "coverage": 0.9246987951807228
+        },
+        {
+          "iteration": 11,
+          "phase": "adaptive",
+          "lambda": 1.0208333333333333,
+          "coverage": 0.8980923694779116
+        },
+        {
+          "iteration": 12,
+          "phase": "adaptive",
+          "lambda": 2.270833333333333,
+          "coverage": 0.9292168674698795
+        },
+        {
+          "iteration": 13,
+          "phase": "adaptive",
+          "lambda": 2.479166666666667,
+          "coverage": 0.9292168674698795
+        },
+        {
+          "iteration": 14,
+          "phase": "adaptive",
+          "lambda": 2.6875,
+          "coverage": 0.927710843373494
+        },
+        {
+          "iteration": 15,
+          "phase": "bisect",
+          "lambda": 1.0729166666666665,
+          "coverage": 0.9021084337349398
+        },
+        {
+          "iteration": 16,
+          "phase": "bisect",
+          "lambda": 1.046875,
+          "coverage": 0.8970883534136547
+        },
+        {
+          "iteration": 17,
+          "phase": "bisect",
+          "lambda": 1.0598958333333333,
+          "coverage": 0.8990963855421686
+        },
+        {
+          "iteration": 18,
+          "phase": "bisect",
+          "lambda": 1.06640625,
+          "coverage": 0.9001004016064257
+        }
+      ],
+      "duration_ns": 37783235802
+    }
+  }
+}

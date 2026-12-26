@@ -1,0 +1,13 @@
+state=OK 
+sha256=OK 
+bilinmeyen_uyari_yok=OK {"kütle üretilemedi, atlanıyor": 24, "bu partide işlenemeyen kayıt var": 3, "bu koşuda kalibrasyon çalıştırılmadı": 1}
+modeller=OK 
+esit_olay=OK 
+bootstrap=OK 
+atlanan=sahte_hucre=OK atlanan=34 sahte_hucre|kural1=34|34
+kural_1_3_5_gecti=OK K7 — geçti: 1, 3, 5 · ölçülemedi: 2 (yetersiz) · kapsam dışı (ADR-30): 4
+kural2: 7 bulgu, 6 doğru, enjekte 182, yeterli=false, precision=0.857, recall=0.033
+postgres_kalici=OK {'hts_records': '45340', 'ground_truth': '45549', 'estimates': '25420'}
+M2 lambda=0.975260 monotonluk_uyarisi=False target_met_within_tolerance
+M3 lambda=1.066406 monotonluk_uyarisi=True target_met_within_tolerance
+SONUC=OK

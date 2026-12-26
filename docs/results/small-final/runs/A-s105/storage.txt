@@ -1,0 +1,2 @@
+2026-12-26T01:43:49+03:00 before free_mb=3086 pg_db_mb=5056 outdir_kb=92
+2026-12-26T02:20:00+03:00 after free_mb=2994 pg_db_mb=5134 outdir_kb=16972

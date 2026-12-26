@@ -1,0 +1,30 @@
+HTS_CONFIG=/home/numan/hts-small/configs/rural_ta-s104.yaml HTS_RUN_ID=556d27a9-5318-445d-b792-4116b9d462a0 HTS_EXPERIMENT_LIMIT= HTS_EXPERIMENT_OUT=/home/numan/Desktop/HTS/docs/results/small-final/runs/C-s104/exp/C HTS_CALIBRATION_FILE=/home/numan/Desktop/HTS/docs/results/small-final/runs/C-s104/exp/C-calibration.json HTS_EXPERIMENT_CALIBRATE= HTS_CALIBRATE_ONLY= HTS_PILOT_MAIN_MATRIX= HTS_MIN_VAL_SUBSCRIBERS= HTS_ALLOW_SMALL_VAL_SAMPLE= HTS_EXPERIMENT_LAMBDA_M2= HTS_EXPERIMENT_LAMBDA_M3= HTS_BOOTSTRAP_REPLICATES= HTS_BOOTSTRAP_SEED= HTS_ALLOW_CROSS_RUN_CALIBRATION= HTS_EXPECTED_CALIBRATION_RUN_ID= \
+HTS_PILOT_MAIN_MATRIX=true \
+HTS_CALIBRATE_ONLY= \
+HTS_EXPERIMENT_CALIBRATE= \
+HTS_MIN_VAL_SUBSCRIBERS=100 \
+HTS_BOOTSTRAP_REPLICATES=2000 \
+go run ./cmd/experiment
+{"time":"2026-12-25T22:55:29.203133624+03:00","level":"INFO","msg":"pilot koşu uyumluluk kapısı geçildi (Faz 2.3)","run_id":"556d27a9-5318-445d-b792-4116b9d462a0","scenario":"C","morphology":"rural","seed":104,"git_sha":"9fd90d67c023de58f4beb3cc002fac3934c7165d","config_hash":"43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a"}
+{"time":"2026-12-25T22:55:29.317844466+03:00","level":"INFO","msg":"ablation deneyi başlatılıyor (ADR-42, Faz 1.3)","experiment_run_id":"556d27a9-5318-445d-b792-4116b9d462a0","calibration_run_id":"556d27a9-5318-445d-b792-4116b9d462a0","senaryo":"C","morphology":"rural","radio_model":"RMa","experiment_seed":104,"calibration_seed":104,"git_head":"9fd90d67c023de58f4beb3cc002fac3934c7165d","worktree_dirty":true,"source_tree_sha256":"dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597","hmac_key_version":"v1","include_angular":false,"lambda_m2":1.2096354166666665,"lambda_m3":1.18359375,"bootstrap_replicates":2000,"örneklem_sayısı":7883}
+
+===========================================================================================================================
+ HTS-KGA FAZ 2.1 M0–M3 ABLATION SONUÇLARI (Senaryo: C · rural/RMa · N=7851 · V_Abone=116 · B=2000 · EqualEvents=true)
+===========================================================================================================================
+Model | Lambda    | Micro@90 | Bootstrap Micro CI  | Macro@90 | Bootstrap Macro CI  | Skew>2% | Med Alan@90 | Med Hata 
+---------------------------------------------------------------------------------------------------------------------------
+M0    | N/A       |   99.52% | [ 99.24%,  99.72%] |   99.49% | [ 99.17%,  99.72%] | false   |  39.3998 km²|  1474.0 m
+M1    | N/A       |   90.23% | [ 88.10%,  92.06%] |   90.27% | [ 88.11%,  92.13%] | false   |   0.6820 km²|   762.1 m
+M2    | 1.209635  |   91.53% | [ 88.50%,  94.25%] |   91.49% | [ 88.41%,  94.27%] | false   |  10.2884 km²|   993.9 m
+M3    | 1.183594  |   90.43% | [ 88.01%,  92.52%] |   90.49% | [ 88.07%,  92.60%] | false   |   0.5456 km²|   629.2 m
+  [M0 Tie-Inclusive Notu] Tam Destek Alanı=39.3998 km² · Tam Destek Kapsama=99.52% · Analitik Beklenen (0.90·|R|)=35.4598 km² (poligon değildir)
+---------------------------------------------------------------------------------------------------------------------------
+ OPERATÖR GEOMETRİK TABAN ÇİZGİLERİ (M0–M3 Modellerinden Ayrı Referans — Kalibrasyonsuz / TA'sız)
+  B0  | Kapsama= 99.63% (Makro= 99.64%) | Medyan Alan= 78.9125 km² | Medyan Hata= 1440.8 m | 360° daire (r_max yarıçaplı naif hücre diski, TA ve radyo kullanmaz)
+  B1  | Kapsama= 53.05% (Makro= 53.07%) | Medyan Alan= 14.2485 km² | Medyan Hata= 2280.5 m | 65° fiziksel 3 dB sektör dilimi (r_max yarıçaplı, TA ve radyo kullanmaz)
+===========================================================================================================================
+✅ Çıktılar kaydedildi:
+  - Özet (M0–M3): /home/numan/Desktop/HTS/docs/results/small-final/runs/C-s104/exp/C-summary.csv
+  - Taban Çizgileri (B0/B1): /home/numan/Desktop/HTS/docs/results/small-final/runs/C-s104/exp/C-baselines.csv
+  - Olaylar: /home/numan/Desktop/HTS/docs/results/small-final/runs/C-s104/exp/C-events.csv
+  - Meta: /home/numan/Desktop/HTS/docs/results/small-final/runs/C-s104/exp/C-meta.json
