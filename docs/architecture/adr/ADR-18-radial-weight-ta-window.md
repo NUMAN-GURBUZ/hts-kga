@@ -1,6 +1,6 @@
 # ADR-18 — Radyal Ağırlık ve TA Penceresi
 
-**Durum:** Kabul edildi
+**Durum:** Kabul edildi — **`w_ang` kararı ADR-39 ile GEÇERSİZ KILINDI (2026-09-02)**
 **Tarih:** 2026-07-27
 **Sprint:** 3 (T-E03-04, T-E03-06)
 **İlgili bulgular:** G1 (plan boşluğu), İ-1, İ-2, İ-3
@@ -156,7 +156,29 @@ analizin baktığı yer aynı noktadır.
 
 ---
 
-## Ölçüldü: w_ang'ın çifte sayımı — plan korunuyor
+## ~~Ölçüldü: w_ang'ın çifte sayımı — plan korunuyor~~ · GEÇERSİZ
+
+> **Bu bölümün kararı ADR-39 ile geçersiz kılınmıştır (2026-09-02).**
+> Üretim modeli artık `IncludeAngular = false`'tur.
+>
+> Bölüm **silinmedi**: ADR-39 kararının karşılaştırma tabanıdır ve buradaki
+> ölçümün neden yanıltıcı olduğu ancak orijinaliyle birlikte okununca
+> anlaşılır. Aşağıdaki tablo ve sonuç **tarihsel kayıttır**, yürürlükte
+> değildir.
+>
+> Neden geçersiz — ölçümün dört koşulu değişti:
+>
+> | ADR-18 ölçümü | Bugün |
+> |---|---|
+> | 100 m ızgara | 50 m (ADR-26) |
+> | **65°** arama bölgesi | **180°** (ADR-36) |
+> | Bölge merkezinde seçilen komşular | Baskınlık haritası (ADR-37) |
+> | Ölçüt: medyan **alan** | Ölçüt: **kapsama** (K1'in kendisi) |
+>
+> Belirleyici olan sonuncusudur: `w_ang` alanı %1,72 değiştiriyordu ama
+> **kapsamayı 12 puan** değiştiriyor. Alan farkı kalibrasyon açığını görünmez
+> kılmıştı. Dört senaryolu ölçüm: K1 `w_ang` açıkken **2/4**, kapalıyken
+> **4/4** (ADR-39 §KARAR).
 
 Hüzme deseni kütleye iki kez girer: `w_ang` olarak doğrudan, ve `w_rad`'ın
 kapsama çarpanındaki `P_s = EIRP − PL − A_beam` içinde dolaylı olarak
@@ -184,7 +206,9 @@ Eşik ölçümden önce beyan edilmiştir.
 | Kentsel, TA yok | 9,4700 km² | 9,3098 km² | **−1,72 %** |
 | Kentsel + TA | 0,1992 km² | 0,1992 km² | **0,00 %** |
 
-**Karar: plan E.1'in üç çarpanlı formu korunur.** Fark eşiğin çok altındadır.
+~~**Karar: plan E.1'in üç çarpanlı formu korunur.**~~ Fark eşiğin çok
+altındadır. — **GEÇERSİZ (ADR-39): üç çarpanlı form terk edildi, üretim
+kütlesi `w_rad · w_nbr`'dir.**
 
 İşaretin **ters** çıkması ayrıca kayda değerdir. Endişe, `w_ang`'ın alanı
 yapay olarak daraltıp K3'ü şişirmesiydi; ölçüm tersini gösteriyor — üç
@@ -197,8 +221,10 @@ boyunca uzaktaki hücreleri göreli olarak yukarı çeker ve kütleyi eksen boyu
 uzatır. TA'lı senaryoda halka kütleyi zaten kilitlediği için fark tamamen
 sıfırlanır.
 
-Kod `core.Options.IncludeAngular` bayrağını korur (varsayılan `true`): ölçüm
-ileride yinelenebilir olmalıdır.
+Kod `core.Options.IncludeAngular` bayrağını korur. **Varsayılanı ADR-39 ile
+`false` yapılmıştır**; bayrak API'de kalmaya devam eder, böylece ölçüm
+yinelenebilir ve karşılaştırma deneyi (`tests/experiment/adr39_test.go`)
+koşabilir.
 
 ---
 
