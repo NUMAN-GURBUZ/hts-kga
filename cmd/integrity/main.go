@@ -56,6 +56,7 @@ import (
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/redis"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/integrityrule"
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka"
 )
 
 const (
@@ -115,7 +116,11 @@ func execute() error {
 	initCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 
-	pool, err := postgres.NewPool(initCtx, dsnFromEnv())
+	dsn, err := postgres.IntegrityDSNFromEnv()
+	if err != nil {
+		return fmt.Errorf("PostgreSQL yapılandırması: %w", err)
+	}
+	pool, err := postgres.NewPoolWithRole(initCtx, dsn, postgres.RoleIntegrity)
 	if err != nil {
 		return fmt.Errorf("PostgreSQL bağlantısı: %w", err)
 	}
@@ -215,12 +220,20 @@ func runStream(ctx context.Context, d streamDeps) error {
 		return err
 	}
 
+	topics, err := kafka.TopicsFromEnv(os.Getenv)
+	if err != nil {
+		return err
+	}
+	d.logger.Info("kafka topic adları çözüldü (yalnız kayıt akışı tüketilir)",
+		"records_topic", topics.Records, "test_topic", topics.IsTest())
+
 	stream, err := source.NewStream(source.StreamConfig{
-		Brokers:     strings.Split(envOr("KAFKA_BROKERS", "localhost:9092"), ","),
-		Group:       envOr("HTS_GROUP", "hts-integrity-"+d.runID.String()),
-		RunID:       d.runID,
-		IdleTimeout: idle,
-		Logger:      d.logger,
+		Brokers:      strings.Split(envOr("KAFKA_BROKERS", "localhost:9092"), ","),
+		RecordsTopic: topics.Records,
+		Group:        envOr("HTS_GROUP", "hts-integrity-"+d.runID.String()),
+		RunID:        d.runID,
+		IdleTimeout:  idle,
+		Logger:       d.logger,
 	}, engine)
 	if err != nil {
 		return err
@@ -369,21 +382,6 @@ func idleFromEnv() (time.Duration, error) {
 		return 0, fmt.Errorf("HTS_IDLE_TIMEOUT geçersiz (%q): %w", v, err)
 	}
 	return d, nil
-}
-
-// dsnFromEnv, `svc_integrity` rolüyle bağlanır.
-//
-// Rol seçimi kritiktir: `hts_admin` ile bağlanılsaydı K6 katman 2
-// (PostgreSQL rol izolasyonu) üretim yolunda **hiç sınanmamış** olurdu.
-// `svc_integrity`'nin ground_truth üzerinde yetkisi yoktur; bu servis o tabloyu
-// sorgulamaya çalışırsa veritabanı reddeder.
-func dsnFromEnv() string {
-	return fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable",
-		envOr("HTS_INTEGRITY_DB_USER", "svc_integrity"),
-		envOr("HTS_INTEGRITY_DB_PASSWORD", "integrity_dev_pw"),
-		envOr("POSTGRES_HOST", "localhost"),
-		envOr("POSTGRES_PORT", "5432"),
-		envOr("POSTGRES_DB", "hts_kga"))
 }
 
 func envOr(key, fallback string) string {

@@ -138,8 +138,17 @@ func (p *Pipeline) Run(ctx context.Context, opts Options) (Report, error) {
 	}
 	report.Lambda = status.Lambda
 	if status.Lambda == nil {
-		p.log.Warn("koşu kalibre edilmemiş: metrikler λ=1 varsayımıyla üretilmiş " +
-			"tahminler üzerinde hesaplanıyor (ADR-02)")
+		// `run_config.lambda_star` NULL ise bu koşuda bisection ÇALIŞMAMIŞTIR
+		// (HTS_CALIBRATE=false). Tahminler yine de bir λ ile üretilmiştir:
+		// analiz motorunun varsayılanı ADR-39/ADR-40 sonrası λ* = 1,046875'tir
+		// (HTS_LAMBDA ile değiştirilebilir).
+		//
+		// Uyarı eskiden "λ=1 varsayımıyla" diyordu; varsayılan değiştiği için
+		// bu ifade artık YANLIŞ olurdu. Söylenmesi gereken şey, koşuya ait bir
+		// kalibrasyon kaydı bulunmadığıdır — kullanılan λ değil.
+		p.log.Warn("bu koşuda kalibrasyon çalıştırılmadı: run_config.lambda_star boş, " +
+			"metrikler analiz motorunun kullandığı λ ile üretilmiş tahminler " +
+			"üzerinde hesaplanıyor (ADR-02; motorun λ'sı analysis-engine günlüğündedir)")
 	}
 
 	db := p.pool.Querier()

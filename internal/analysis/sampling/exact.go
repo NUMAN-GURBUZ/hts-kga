@@ -15,9 +15,12 @@
 package sampling
 
 import (
+	"fmt"
 	"sort"
 
 	"github.com/google/uuid"
+
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/split"
 )
 
 // ExactSample, verilen olaylardan tam `target` tanesini deterministik seçer.
@@ -69,17 +72,21 @@ func ExactSample(ids []uuid.UUID, target int, seed int64) []uuid.UUID {
 	return out
 }
 
-// FilterPartition, olayları verilen bölüme göre süzer (C ya da V).
-//
-// Bölüm `pkg/split` ile yalnızca olay kimliğinden türetilir; `ground_truth`
-// tablosuna gidilmez. Doğrulama servisi o tabloyu görebilse de ayrımı
-// buradan hesaplar: tanım tek yerde kalsın, iki uygulama zamanla ayrışmasın.
-func (p Policy) FilterPartition(ids []uuid.UUID, want byte) []uuid.UUID {
-	out := make([]uuid.UUID, 0, len(ids))
-	for _, id := range ids {
-		if byte(p.splitter.Of(id)) == want {
-			out = append(out, id)
+// FilterPartition, abone anahtarlarını (`pseudo_msisdn`) verilen bölüme göre
+// süzer ('C' ya da 'V'); boş veya geçersiz abone kimliğinde hata döndürür.
+func (p Policy) FilterPartition(subscribers []string, want byte) ([]string, error) {
+	if !split.Partition(want).Valid() {
+		return nil, fmt.Errorf("örnekleme: tanımsız bölüm (%q)", want)
+	}
+	out := make([]string, 0, len(subscribers))
+	for _, sub := range subscribers {
+		part, err := p.splitter.AssignSubscriber(sub)
+		if err != nil {
+			return nil, fmt.Errorf("örnekleme: %w", err)
+		}
+		if byte(part) == want {
+			out = append(out, sub)
 		}
 	}
-	return out
+	return out, nil
 }

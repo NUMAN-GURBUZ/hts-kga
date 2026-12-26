@@ -25,7 +25,7 @@ import (
 // λ buraya **enjekte edilir** (T-E03-14): motor global durum okumaz,
 // kalibrasyon döngüsü aynı motoru farklı λ ile çağırabilir.
 type Config struct {
-	// RxSensitivityDBm, alıcı duyarlılığıdır (network.rx_sensitivity_dbm).
+	// RxSensitivityDBm, etkin kapsama/bağlantı edinim eşiğidir (network.rx_sensitivity_dbm).
 	RxSensitivityDBm float64
 	// SigmaNominalDB, nominal gölgeleme sapmasıdır (radio.shadowing_sigma_db).
 	SigmaNominalDB float64
@@ -33,6 +33,10 @@ type Config struct {
 	Lambda float64
 	// UTHeightM, alıcı yüksekliğidir.
 	UTHeightM float64
+	// StrictModelValidity, true olduğunda 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1
+	// LOS+NLOS geçerlilik aralığı dışındaki hiçbir hücre veya noktaya radyo ağırlığı
+	// hesaplanmasına izin vermez (fail-closed, Faz 2.1 Bölüm 2).
+	StrictModelValidity bool
 }
 
 // Validate, parametrelerin kullanılabilir olduğunu denetler.
@@ -74,9 +78,21 @@ func CoverageProbability(cell params.Cell, p geo.Point, cfg Config) float64 {
 // verilmelidir.
 func Radial(cell params.Cell, p geo.Point, taWeight float64, cfg Config) float64 {
 	if taWeight <= 0 {
+		return 0 // alınan gücü hiç hesaplama: halka bu hücreye değmiyor
+	}
+	return RadialFrom(ReceivedPowerDBm(cell, p, cfg.UTHeightM), taWeight, cfg)
+}
+
+// RadialFrom, alınan güç zaten hesaplanmışken radyal ağırlığı döndürür.
+//
+// Baskınlık haritası yolu (ADR-37) P_s(p)'yi w_nbr'ın marjı için de kullanır;
+// iki kez hesaplamamak için ayrı bir giriş noktası vardır. Radial ile birebir
+// aynı ifadeyi üretir — TestRadialFrom_MatchesRadial bunu sınar.
+func RadialFrom(receivedDBm, taWeight float64, cfg Config) float64 {
+	if taWeight <= 0 {
 		return 0
 	}
-	w := CoverageProbability(cell, p, cfg) * math.Min(taWeight, 1)
+	w := NormalCDF((receivedDBm-cfg.RxSensitivityDBm)/cfg.SigmaEffDB()) * math.Min(taWeight, 1)
 	if w < 0 {
 		return 0
 	}

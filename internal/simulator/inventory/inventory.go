@@ -6,10 +6,12 @@ package inventory
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/google/uuid"
 
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/config"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/rf"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/geo"
 )
 
@@ -67,6 +69,25 @@ func Build(runID uuid.UUID, scn *config.Scenario, proj *geo.Projector) (*Invento
 	for _, c := range cells {
 		if err := c.Validate(); err != nil {
 			return nil, fmt.Errorf("envanter doğrulama: %w", err)
+		}
+	}
+
+	// Faz 2.1 Bölüm 2: Ana deneylerde strict model-validity açıkken 3GPP TR 38.901
+	// V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1 LOS ve NLOS sınırlarını aşan hiçbir envanterin sessizce
+	// dışdeğerleme ile çalışmasına izin verilmez (fail-closed).
+	if scn != nil && scn.Radio.StrictModelValidity {
+		rep, err := CheckInventory(cells, rf.UTHeightM)
+		if err != nil {
+			return nil, fmt.Errorf("envanter strict geçerlilik denetimi: %w", err)
+		}
+		if !rep.OK() {
+			msgs := make([]string, len(rep.Issues))
+			for i, iss := range rep.Issues {
+				msgs[i] = iss.String()
+			}
+			return nil, fmt.Errorf(
+				"envanter out-of-domain reddedildi (strict_model_validity=true, TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1): %s",
+				strings.Join(msgs, "; "))
 		}
 	}
 

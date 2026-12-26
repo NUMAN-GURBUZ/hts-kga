@@ -1,60 +1,90 @@
-// Package split, olayları kalibrasyon ve doğrulama kümelerine ayırır.
+// Package split, sentetik aboneleri kalibrasyon ('C') ve doğrulama ('V')
+// kümelerine ayırır.
 //
-// # Bu paketin var oluş nedeni
+// # Tek Kanonik Kimlik Sözleşmesi (`pseudo_msisdn`, Faz 1.2)
 //
-// Ayrım iki kez, iki ayrı serviste hesaplanır:
+// Üretim ve deney boru hattının tamamında (`event.Builder` → `ground_truth`,
+// `driver.Consumer` → `sampling.Policy`, `calibration` ve `ablation`) kullanılan
+// **tek kanonik bölme kimliği** `hts_records.pseudo_msisdn` (HMAC-SHA256 abone
+// takma adı) değeridir.
 //
-//	simülatör (T-E02-16) : ground_truth.partition_key sütununu yazar
-//	doğrulama (S5)       : replay sürücüsü kalibrasyon örneklemini seçer
+// Ayrı bir `agent_id` hash isim uzayı (`OfAgent`) bilinçli olarak **sunulmaz**:
+// iki farklı kimlik türünün iki ayrı özet uzayına sahip olması, aynı abonenin
+// iki bileşende farklı kümelere atanması riskini doğururdu. Tek kanonik kimlik
+// sayesinde:
 //
-// İkisi ayrı yazılsaydı — farklı hash, farklı eşik yönü, farklı tohum
-// karıştırma — kalibrasyon kümesiyle doğrulama kümesi kısmen örtüşürdü.
-// Bu, K4'ün ("karışık sorgu → hata") kod düzeyinde engellemeye çalıştığı
-// tam olarak o şeydir: modelin kendi kalibrasyon verisinde ölçülmesi.
-// Ayrım bu yüzden tek bir yerde tanımlıdır.
+//	C_subscribers ∩ V_subscribers = ∅   ⟺   C_agents ∩ V_agents = ∅
 //
-// # Kör testle ilişkisi (ADR-14 ↔ ADR-04)
+// garantisi derleme zamanında kilitlenir.
 //
-// ADR-14 örneklemeyi partition_key üzerinden tanımlar, ama o sütun
-// ground_truth tablosundadır ve analiz servisi o tabloyu **göremez** (K6 kör
-// testi). Çelişki, ayrımı yeniden türetilebilir yaparak çözülür: bölüm
-// yalnızca event_id ve koşu tohumundan hesaplanır.
+// # HMAC_SALT ve Çoklu Tohum (Multi-Seed) Davranışı
 //
-// Bu bir sızıntı değildir. Bölüm anahtarı olayın **konumu** hakkında hiçbir
-// şey taşımaz; hangi kümeye düştüğünü söyler, nerede olduğunu değil. Kör test
-// gerçek konumu gizler, olay kimliğini değil — olay kimliği zaten
-// hts_records'ta analizin önündedir.
+//   - `pseudo_msisdn = HMAC-SHA256(HMAC_SALT, MSISDN(agent_id))` olduğundan,
+//     bölme sonucu koşu tohumu (`seed`) yanında kullanılan `HMAC_SALT` değerine
+//     de dolaylı olarak bağlıdır: `HMAC_SALT` değiştirilirse takma adlar ve
+//     dolayısıyla C/V ataması değişir. Aynı koşu içinde simülatör ve analiz
+//     motoru aynı `hts_records.pseudo_msisdn` dizgesini okuduğu için aralarında
+//     sapma oluşması imkânsızdır.
+//   - Ham `HMAC_SALT` anahtarı veya tuzdan türetilmiş sabit bir PRF özeti
+//     hiçbir zaman loglara, manifeste veya veritabanına yazılmaz; tuz sürümünü
+//     izlemek için açıkça yönetilen, gizli olmayan `HMAC_KEY_VERSION` etiketi
+//     (`Pseudonymizer.KeyVersion`) kullanılır.
+//   - Farklı bağımsız simülasyon tohumlarında (`seed_1 ≠ seed_2`), `seed` 8
+//     baytlık big-endian sonek olarak SHA-256 özetine katıldığından abone
+//     atamaları istatistiksel olarak bağımsız 80/20 dağılır (~0,32 geçiş oranı).
 //
-// # Dondurulmuş tanım
+// # Dondurulmuş tanım (v2)
 //
-//	u        = SHA-256( event_id[16] ‖ seed_big_endian[8] )[0:8] → [0,1)
-//	bölüm    = u < calibration_ratio ? 'C' : 'V'
-//
-// SHA-256 seçimi bilinçlidir: bu bir güvenlik gereksinimi değil, **taşınabilir
-// bir sözleşme** gereksinimidir. Ayrımın SQL'de, Python'da veya bir denetçinin
-// elinde yeniden hesaplanabilmesi gerekir; standart bir özet bunu mümkün
-// kılar, projeye özgü bir karıştırıcı kılmaz. Maliyet önemsizdir: olay başına
-// bir özet, 300.000 olayda toplam ~30 ms.
+//	u     = SHA-256( "hts-split-v2:sub:" ‖ pseudo_msisdn ‖ seed_be[8] )[0:8] → [0,1)
+//	bölüm = u < calibration_ratio ? 'C' : 'V'
 package split
 
 import (
 	"crypto/sha256"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"math"
-
-	"github.com/google/uuid"
+	"strings"
+	"unicode"
 )
 
-// Partition, bir olayın düştüğü kümedir.
-//
-// Değerler ground_truth.partition_key CHAR(1) sütunuyla birebir aynıdır.
+const (
+	// Version, kalibrasyon ve deney meta verilerinde saklanan veri bölme
+	// sözleşmesi sürümüdür.
+	Version = "subscriber-sha256-v2"
+
+	// ModeSubscriber, kanonik `pseudo_msisdn` tabanlı abone bazlı bölme kipidir.
+	ModeSubscriber = "subscriber_pseudo_msisdn"
+
+	domainSubscriber = "hts-split-v2:sub:"
+)
+
+// ErrInvalidSubscriberKey, boş, yalnızca boşluk içeren veya kontrol/boşluk
+// karakteri barındıran geçersiz abone kimliklerinde döndürülür (fail-closed).
+var ErrInvalidSubscriberKey = errors.New("bölümleme: abone kimliği (pseudo_msisdn) boş veya geçersiz")
+
+// ValidateSubscriberKey, kanonik abone kimliğinin (`pseudo_msisdn`) boş
+// olmadığını ve boşluk/kontrol karakteri içermediğini doğrular.
+func ValidateSubscriberKey(subscriberKey string) error {
+	if subscriberKey == "" || strings.TrimSpace(subscriberKey) == "" {
+		return ErrInvalidSubscriberKey
+	}
+	for _, r := range subscriberKey {
+		if unicode.IsSpace(r) || unicode.IsControl(r) {
+			return fmt.Errorf("%w: boşluk veya kontrol karakteri içeremez", ErrInvalidSubscriberKey)
+		}
+	}
+	return nil
+}
+
+// Partition, bir abonenin (ve tüm olaylarının) düştüğü kümedir.
 type Partition byte
 
 const (
 	// Calibration, λ'nın aranacağı kümedir (ADR-02).
 	Calibration Partition = 'C'
-	// Validation, nihai ölçümün yapılacağı kümedir (K1–K3).
+	// Validation, nihai ölçümün yapılacağı bağımsız kümedir (K1–K3, ADR-42).
 	Validation Partition = 'V'
 )
 
@@ -73,58 +103,73 @@ func (p Partition) String() string {
 // varsayılanıdır (80/20).
 const DefaultCalibrationRatio = 0.80
 
-// uniformDenominator, 52 bitlik mantisi (0,1) aralığına ölçekler.
 const (
 	mantissaShift = 12
 	mantissaScale = 1.0 / (1 << 52)
 )
 
-// Splitter, sabit tohum ve orana bağlı bir bölümleyicidir.
-//
-// Değişmezdir; eşzamanlı kullanımda güvenlidir.
+// Splitter, sabit tohum ve kalibrasyon oranına bağlı kanonik abone bölümleyicisidir.
 type Splitter struct {
+	seed      int64
 	seedBytes [8]byte
 	ratio     float64
 }
 
 // New, koşu tohumu ve kalibrasyon oranından bir bölümleyici kurar.
-//
-// ratio, config'deki calibration.split_ratio değeridir; sabit olarak
-// gömülmez çünkü plan onu senaryo config'inde tanımlar.
 func New(seed int64, calibrationRatio float64) (Splitter, error) {
 	if math.IsNaN(calibrationRatio) || calibrationRatio < 0 || calibrationRatio > 1 {
 		return Splitter{}, fmt.Errorf(
 			"bölümleme: kalibrasyon oranı [0,1] aralığında olmalı (%g)", calibrationRatio)
 	}
-	s := Splitter{ratio: calibrationRatio}
+	s := Splitter{seed: seed, ratio: calibrationRatio}
 	binary.BigEndian.PutUint64(s.seedBytes[:], uint64(seed))
 	return s, nil
 }
 
+// Seed, bölümleyicinin koşu tohumunu döndürür.
+func (s Splitter) Seed() int64 { return s.seed }
+
 // Ratio, kalibrasyon oranını döndürür.
 func (s Splitter) Ratio() float64 { return s.ratio }
 
-// Of, olayın hangi kümeye düştüğünü döndürür.
-//
-// Yalnızca olay kimliğine ve koşu tohumuna bağlıdır: konum, zaman veya ajan
-// bilgisi kullanılmaz.
-func (s Splitter) Of(eventID uuid.UUID) Partition {
-	if s.Uniform(eventID) < s.ratio {
+// AssignSubscriber, kararlı abone takma adından (`pseudo_msisdn`) abonenin
+// bölümünü güvenli biçimde döndürür; geçersiz veya boş anahtarı reddeder (fail-closed).
+func (s Splitter) AssignSubscriber(subscriberKey string) (Partition, error) {
+	if err := ValidateSubscriberKey(subscriberKey); err != nil {
+		return 0, err
+	}
+	if s.uniformValidated(subscriberKey) < s.ratio {
+		return Calibration, nil
+	}
+	return Validation, nil
+}
+
+// OfSubscriber, doğrulanmış kararlı abone takma adının (`pseudo_msisdn`) hangi
+// kümeye düştüğünü döndürür. Geçersiz anahtar programlama hatasıdır ve panikler;
+// dış girdi sınırlarında `AssignSubscriber` kullanılmalıdır.
+func (s Splitter) OfSubscriber(subscriberKey string) Partition {
+	if s.UniformSubscriber(subscriberKey) < s.ratio {
 		return Calibration
 	}
 	return Validation
 }
 
-// Uniform, olayın [0,1) aralığındaki bölümleme koordinatını döndürür.
-//
-// Dışa açıktır çünkü ayrımın denetlenebilir olması gerekir: bir denetçi aynı
-// değeri bağımsız olarak hesaplayıp eşikle karşılaştırabilmelidir.
-func (s Splitter) Uniform(eventID uuid.UUID) float64 {
-	var name [len(uuid.UUID{}) + 8]byte
-	copy(name[:16], eventID[:])
-	copy(name[16:], s.seedBytes[:])
+// UniformSubscriber, abone takma adının [0,1) aralığındaki deterministik
+// bölümleme koordinatını döndürür.
+func (s Splitter) UniformSubscriber(subscriberKey string) float64 {
+	if err := ValidateSubscriberKey(subscriberKey); err != nil {
+		panic(fmt.Sprintf("split: UniformSubscriber geçersiz anahtar ile çağrıldı: %v", err))
+	}
+	return s.uniformValidated(subscriberKey)
+}
 
-	sum := sha256.Sum256(name[:])
-	h := binary.BigEndian.Uint64(sum[:8])
-	return float64(h>>mantissaShift) * mantissaScale
+func (s Splitter) uniformValidated(subscriberKey string) float64 {
+	h := sha256.New()
+	_, _ = h.Write([]byte(domainSubscriber))
+	_, _ = h.Write([]byte(subscriberKey))
+	_, _ = h.Write(s.seedBytes[:])
+	var sum [sha256.Size]byte
+	h.Sum(sum[:0])
+	v := binary.BigEndian.Uint64(sum[:8])
+	return float64(v>>mantissaShift) * mantissaScale
 }

@@ -1,0 +1,39 @@
+-- ==============================================================================
+-- Migration 011 — svc_analysis: analyzed_events sayacına TEK SÜTUN yazma yetkisi
+-- (Faz 3, bulgu P-1)
+-- ==============================================================================
+--
+-- SORUN
+--   ADR-41 analiz motorunu en-az-yetkili `svc_analysis` rolüne geçirdi
+--   (`postgres.NewPoolWithRole(..., RoleAnalysis)`). 004_roles.sql bu role
+--   `run_config` üzerinde yalnız SELECT veriyor. Analiz motoru kapanışta
+--   `postgres.(*Pool).SetAnalyzedEvents` ile
+--
+--       UPDATE run_config SET analyzed_events = $2 WHERE run_id = $1
+--
+--   çalıştırır ve şu hatayla reddedilir:
+--
+--       ERROR: permission denied for table run_config (SQLSTATE 42501)
+--
+--   Sayaç NULL kalınca `cmd/validation` önkoşulu (`analiz_tamamlandı`) koşuyu
+--   reddeder ve `verify_integrity` 4. denetimi SKIP olur. Faz 3 seed-42
+--   pilotunun ilk A koşusu (626a4191-ef11-4e9b-8adb-a3374e7180ed) bu yüzden
+--   durdu.
+--
+-- KARAR
+--   006'da `svc_integrity` için kurulan desenin (`GRANT UPDATE
+--   (inspected_records) ON run_config TO svc_integrity`) birebir eşi:
+--   UPDATE yalnızca TEK SÜTUNDA verilir. Analiz servisinin koşu
+--   yapılandırmasının (senaryo, seed, köken, λ, model_validity …) başka bir
+--   alanını değiştirmesi için hiçbir gerekçe yoktur.
+--
+--   Bu migration ŞUNLARI VERMEZ: run_config üzerinde tablo düzeyinde UPDATE,
+--   INSERT veya DELETE; başka bir sütuna yazma; ground_truth üzerinde
+--   herhangi bir yetki. Diğer rollerin yetkilerine dokunmaz.
+--
+--   `WHERE run_id = $1` yüklemi için gereken SELECT zaten 004'te verilidir.
+--
+-- Yeniden uygulanabilir: GRANT idempotenttir.
+-- ==============================================================================
+
+GRANT UPDATE (analyzed_events) ON run_config TO svc_analysis;

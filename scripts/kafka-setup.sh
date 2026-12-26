@@ -74,6 +74,10 @@ create_topic() {
 
 echo ""
 echo "--- Topic'ler ---"
+# ÜRETİM topic'leri. Test topic'leri burada OLUŞTURULMAZ: adları koşum başına
+# benzersizdir (`hts.test.<uuid>.`) ve her test kendi topic'ini kurup siler
+# (tests/integration/kafka_topics_test.go). Önceden oluşturulmuş sabit bir
+# test topic'i, koşumlar arasında mesaj taşınmasına yol açardı.
 create_topic "hts.records"     4
 create_topic "hts.groundtruth" 4
 
@@ -121,17 +125,68 @@ acl_topic svc_integrity Read     hts.records
 acl_topic svc_integrity Describe hts.records
 acl_group_all svc_integrity
 
+# ─── 3b. ACL: entegrasyon testi kimliği ──────────────────────────────────────
+#
+# FAZ 2.4 DEĞİŞİKLİĞİ: svc_test artık ÜRETİM topic'lerinde yetkili DEĞİLDİR.
+#
+# Önceden svc_test `hts.records` ve `hts.groundtruth` üzerinde Read/Write/
+# Describe taşıyordu; entegrasyon testleri üretim topic'lerine yazıyordu.
+# İşlevsel olarak çalışıyordu ama test mesajları üretim akışında kalıyor ve
+# sonradan ayağa kalkan bir analiz motoru onları tüketebiliyordu.
+#
+# Artık yetki `hts.test.` ÖNEKLİ kaynaklara verilir. Böylece izolasyon
+# yalnızca adlandırma sözleşmesine değil, broker'ın kendi yetki denetimine
+# dayanır: testler üretim topic'lerine yazmayı DENESE de reddedilirler.
+#
+# Üretim principal'lerinin (svc_simulator, svc_analysis, svc_integrity,
+# persister'lar) ACL'lerine DOKUNULMAZ ve gevşetilmez.
+acl_topic_prefixed() {
+    local user="$1" op="$2" prefix="$3"
+    k kafka-acls.sh --bootstrap-server "$ADMIN_BOOTSTRAP" \
+        --add --allow-principal "User:$user" \
+        --operation "$op" --topic "$prefix" \
+        --resource-pattern-type prefixed >/dev/null 2>&1
+    echo "  ✅ $user → ${prefix}* (prefixed) → $op"
+}
+
+revoke_topic() {
+    local user="$1" op="$2" topic="$3"
+    k kafka-acls.sh --bootstrap-server "$ADMIN_BOOTSTRAP" \
+        --remove --force --allow-principal "User:$user" \
+        --operation "$op" --topic "$topic" >/dev/null 2>&1
+    echo "  ⛔ $user → $topic → $op KALDIRILDI"
+}
+
 echo ""
 echo "--- ACL: entegrasyon testi kimliği (üretim topolojisinde koşmaz) ---"
-for op in Read Write Describe; do
-    acl_topic svc_test "$op" hts.records
-    acl_topic svc_test "$op" hts.groundtruth
+# Test topic'leri: hts.test.* önekli her şeyde tam yetki (oluşturma dahil).
+for op in Read Write Describe Create Delete; do
+    acl_topic_prefixed svc_test "$op" "hts.test."
 done
 acl_group_all svc_test
 
 echo ""
+echo "--- ACL: svc_test'in ÜRETİM topic YAZMA/OKUMA yetkileri kaldırılıyor (Faz 2.4) ---"
+#
+# Read ve Write kaldırılır: test üretim akışına yazamaz ve onu tüketemez.
+#
+# Describe KORUNUR ve bu bilinçli bir karardır. Bölüm 3.6, testlerin üretim
+# topic'lerine dokunmadığının offset karşılaştırmasıyla KANITLANMASINI
+# istiyor; offset okumak Describe gerektirir. Describe yalnızca meta veri
+# (partition sayısı, uç offset) verir — mesaj içeriği vermez. Yani kanıt
+# üretme yetkisi bırakılır, müdahale yetkisi alınır.
+for op in Read Write; do
+    revoke_topic svc_test "$op" hts.records
+    revoke_topic svc_test "$op" hts.groundtruth
+done
+echo "  ℹ  svc_test → hts.records / hts.groundtruth → Describe KORUNDU (offset kanıtı için)"
+acl_topic svc_test Describe hts.records
+acl_topic svc_test Describe hts.groundtruth
+
+echo ""
 echo "  ⛔ svc_analysis  → hts.groundtruth : KAYIT YOK (kör test katman 1)"
 echo "  ⛔ svc_integrity → hts.groundtruth : KAYIT YOK (kör test katman 1)"
+echo "  ⛔ svc_test      → hts.records / hts.groundtruth : Read/Write YOK (Faz 2.4 test izolasyonu)"
 
 # ─── 4. Doğrulama ─────────────────────────────────────────────────────────────
 echo ""

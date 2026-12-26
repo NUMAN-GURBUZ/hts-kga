@@ -96,6 +96,9 @@ type pipelineFixture struct {
 	technology ta.Technology
 	pool       *postgres.Pool
 	admin      *pgxpool.Pool
+	// topics, bu fikstürün TESTE ÖZEL Kafka topic'leridir (Faz 2.4 Bölüm 3).
+	// Üretim topic'lerine yazma broker tarafından da reddedilir (svc_test ACL).
+	topics kafka.Topics
 }
 
 // setupPipeline, envanteri kurar, kayıtları üretir ve altyapıya yükler.
@@ -135,6 +138,7 @@ func setupPipeline(t *testing.T, configFile string) *pipelineFixture {
 	if err := store.Persist(ctx, simInv, scn, postgres.GitSHA()); err != nil {
 		t.Fatalf("envanter yazılamadı: %v", err)
 	}
+	recordRunStart(t, pool, runID, simInv, scn)
 
 	// Envanterin analiz görünümü (Redis'ten — üretimdeki yolun aynısı)
 	invView, err := params.Load(ctx, rdb, runID, scn.Area.OriginLat, scn.Area.OriginLon)
@@ -151,6 +155,7 @@ func setupPipeline(t *testing.T, configFile string) *pipelineFixture {
 	return &pipelineFixture{
 		runID: runID, scenario: scn, inventory: invView, grid: grid,
 		records: records, truth: truth, technology: tech, pool: pool, admin: admin,
+		topics: requireTestTopics(t).Topics,
 	}
 }
 
@@ -265,7 +270,7 @@ func runPipeline(t *testing.T, configFile string) {
 			t.Fatalf("EncodeRecord: %v", err)
 		}
 		messages = append(messages, kafka.Message{
-			Topic: kafka.TopicRecords,
+			Topic: fx.topics.Records,
 			Key:   []byte(rec.CellID.String()),
 			Value: value,
 		})
@@ -314,12 +319,13 @@ func runPipeline(t *testing.T, configFile string) {
 	}
 
 	consumer, err := driver.NewConsumer(driver.ConsumerConfig{
-		Brokers: brokers,
-		Group:   "hts-analysis-test-" + fx.runID.String()[:8],
-		Engine:  engine,
-		Handler: persister,
-		Sampler: sampler,
-		RunID:   fx.runID,
+		Brokers:      brokers,
+		Group:        "hts-analysis-test-" + fx.runID.String()[:8],
+		Engine:       engine,
+		Handler:      persister,
+		Sampler:      sampler,
+		RunID:        fx.runID,
+		RecordsTopic: fx.topics.Records,
 	})
 	if err != nil {
 		t.Fatalf("NewConsumer: %v", err)

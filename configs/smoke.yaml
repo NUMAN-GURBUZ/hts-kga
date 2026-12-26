@@ -37,6 +37,9 @@ network:
 radio:
   shadowing_sigma_db: 7
   d_max_km: 5
+  d_max_nlos_km: 5
+  max_support_km: 5
+  strict_model_validity: true
 
 timing_advance:
   enabled: true
@@ -46,6 +49,12 @@ analysis:
   grid_resolution_m: 50
   contour_levels: [0.50, 0.90, 0.95]
   neighbor_max_count: 8
+  # ADR-36: analiz ARAMA bölgesinin açıklığı — sektörün fiziksel 3 dB hüzme
+  # genişliği (65°) DEĞİLDİR. Hüzme genişliği anten desenini ve B1 taban
+  # çizgisini tanımlar; bu alan yalnızca hangi ızgara hücrelerinin aday
+  # sayılacağını belirler. 65° iken kapsamanın üst sınırı 3·65/360 = %54,2'dir
+  # (site içi best-server dilimi tam 120°). 180° o dilimi tamamen kapsar.
+  search_width_deg: 180
   sample:
     calibration_events: 200
     validation_events: 200

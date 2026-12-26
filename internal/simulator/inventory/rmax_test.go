@@ -25,17 +25,19 @@ func mustBuild(t *testing.T, file string) (*config.Scenario, *Inventory) {
 	return scn, inv
 }
 
-// TestRMax_SolvedFromLinkBudget, r_max'in artık link budget'tan çözüldüğünü
-// sınar (T-E02-05 revizyonu).
-//
-// Eski sürüm profil sabitini (kentsel 5 km / kırsal 20 km) döndürüyordu.
-// Yeni sürümün doğruluk ölçütü sabit bir sayı değil, **tanımın kendisidir**:
-// r_max mesafesinde alınan güç tam olarak alıcı duyarlılığına eşit olmalıdır.
+// TestRMax_SolvedFromLinkBudget, kısıtsız out-of-domain duyarlılık senaryolarında
+// `r_max`'in tam link budget köküne (`P_rx(r_max) == rx_sensitivity_dbm`) eşit olduğunu,
+// ana deney senaryolarında (A, B, C, D) ise `max_support_km: 5` ile TR 38.901
+// model-içi geçerlilik sınırına (`min(r_link, 5000 m)`) bağlandığını doğrular.
 func TestRMax_SolvedFromLinkBudget(t *testing.T) {
-	for _, file := range []string{"urban_ta.yaml", "urban_no_ta.yaml", "rural_ta.yaml", "rural_no_ta.yaml"} {
+	// 1. Kısıtsız out-of-domain duyarlılık senaryoları (tam kök: 6.6 km UMa / 30.9 km RMa)
+	for _, file := range []string{
+		"sensitivity_urban_ta_out_of_domain.yaml",
+		"sensitivity_rural_ta_out_of_domain.yaml",
+		"sensitivity_rural_no_ta_out_of_domain.yaml",
+	} {
 		t.Run(file, func(t *testing.T) {
 			scn, inv := mustBuild(t, file)
-
 			model, err := rf.ModelFor(scn.Profile.PropagationModel)
 			if err != nil {
 				t.Fatalf("rf.ModelFor: %v", err)
@@ -50,37 +52,54 @@ func TestRMax_SolvedFromLinkBudget(t *testing.T) {
 
 				spec := rf.RangeSpec{
 					EIRPdBm:          c.EIRPdBm,
-					RxSensitivityDBm: scn.Network.RxSensitivityDBm,
+					RxSensitivityDBm: scn.Network.EffectiveRxThresholdDBm(),
 					HBSm:             c.AntHeightM,
 					HUTm:             rf.UTHeightM,
 					FreqMHz:          c.FreqMHz,
 					BeamWidthDeg:     c.BeamWidth,
 					TiltDeg:          c.TiltDeg,
 				}
-				// Tanımın testi: sınırda alınan güç = duyarlılık.
 				got := spec.ReceivedPowerDBm(model, c.RMaxM)
-				if math.Abs(got-scn.Network.RxSensitivityDBm) > 1e-6 {
-					t.Errorf("hücre %s: r_max = %.1f m'de alınan güç %.6f dBm, duyarlılık %.1f dBm",
-						c.ID, c.RMaxM, got, scn.Network.RxSensitivityDBm)
+				if math.Abs(got-scn.Network.EffectiveRxThresholdDBm()) > 1e-6 {
+					t.Errorf("hücre %s: r_max = %.1f m'de alınan güç %.6f dBm != eşik %.1f dBm",
+						c.ID, c.RMaxM, got, scn.Network.EffectiveRxThresholdDBm())
 				}
 			}
 
 			for freq, r := range byFreq {
-				t.Logf("%-18s %5d MHz → r_max = %8.1f m  (eski sabit %.0f m)",
-					file, freq, r, scn.Profile.RMaxM)
+				t.Logf("%-42s %5d MHz → r_max = %8.1f m (out-of-domain link budget)",
+					file, freq, r)
+			}
+		})
+	}
+
+	// 2. Ana deney senaryoları (A, B, C, D): min(SolveRMax, 5000 m) ve strict in-domain
+	for _, file := range []string{"urban_ta.yaml", "urban_no_ta.yaml", "rural_ta.yaml", "rural_no_ta.yaml"} {
+		t.Run("in_domain_"+file, func(t *testing.T) {
+			scn, inv := mustBuild(t, file)
+			capM := scn.Radio.MaxSupportKM * 1000
+			for _, c := range inv.Cells {
+				unconstrained, err := SolveRMax(c, scn.Network.EffectiveRxThresholdDBm())
+				if err != nil {
+					t.Fatalf("SolveRMax: %v", err)
+				}
+				want := math.Min(unconstrained, capM)
+				if math.Abs(c.RMaxM-want) > 1e-9 {
+					t.Errorf("hücre %s: r_max = %.2f m, beklenen min(%.2f, %.2f) = %.2f m",
+						c.ID, c.RMaxM, unconstrained, capM, want)
+				}
+				if c.RMaxM > 5000.0+1e-9 {
+					t.Errorf("ana deney r_max %.2f m > 5000 m", c.RMaxM)
+				}
 			}
 		})
 	}
 }
 
-// TestRMax_DecreasesWithFrequency, aynı profilde yüksek bandın daha kısa
-// eriştiğini sınar.
-//
-// Sabit r_max bunu yapamıyordu: 800 MHz ile 2600 MHz aynı yarıçapı görüyordu.
-// Serbest uzay bağıntısı (20·log10 f) gereği yüksek frekans daha çok
-// zayıflar, dolayısıyla daha erken duyarlılığa iner.
+// TestRMax_DecreasesWithFrequency, kısıtsız link bütçesi çözümünde yüksek bandın
+// daha kısa eriştiğini sınar.
 func TestRMax_DecreasesWithFrequency(t *testing.T) {
-	scn, inv := mustBuild(t, "urban_ta.yaml")
+	scn, inv := mustBuild(t, "sensitivity_urban_ta_out_of_domain.yaml")
 
 	byFreq := map[int]float64{}
 	for _, c := range inv.Cells {

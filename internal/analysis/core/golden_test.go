@@ -141,8 +141,17 @@ func coveredAreaM2(cell params.Cell, rxSensDBm, rMaxM float64) float64 {
 	return area
 }
 
-// TestGolden_ContourAreaMatchesClosedForm, altın senaryoda üretilen kontur
-// alanlarını bağımsız hesapla karşılaştırır (tolerans ±%5).
+// TestGolden_ContourAreaMatchesClosedForm, altın senaryoda (σ → 0, komşusuz,
+// TA'sız, w_ang kapalı) kapsanan basamak platosunun kapalı form alanıyla
+// uyumunu doğrular (tolerans ±%5).
+//
+// Faz 2.1 Tie-Inclusive HPD davranışı:
+// σ = 0,01 dB iken kapsanan {P_s ≥ RxSens} bölgesinin içindeki hücrelerin >%99'u
+// bit-düzeyinde özdeş maksimum olasılık yoğunluğuna sahiptir (`Φ ≈ 1`).
+// Coğrafi `(r, q)` eşitlik bozma yanlılığı kaldırıldığı için, tie-inclusive HPD
+// @50/@90/@95 seviyelerinin tamamında bu tekbiçimli platonun **tamamını**
+// (`wantTotal`) seçer ve gerçek sonsal kütleyi (`Mass ≈ 1.0`) raporlar;
+// `c.Level · wantTotal` ise analitik `ExpectedRandomizedAreaM2` karşılığıdır.
 func TestGolden_ContourAreaMatchesClosedForm(t *testing.T) {
 	p := urbanProfile()
 	inv := goldenInventory(t, p)
@@ -179,14 +188,20 @@ func TestGolden_ContourAreaMatchesClosedForm(t *testing.T) {
 		}
 
 		got := mp.AreaM2()
-		want := c.Level * wantTotal
-		rel := (got - want) / want
+		relFull := (got - wantTotal) / wantTotal
 
-		t.Logf("M@%.0f%%: üretilen %.4f km², beklenen %.4f km² (fark %+.2f%%, %d parça, %d hücre)",
-			c.Level*100, got/1e6, want/1e6, rel*100, mp.PartCount(), len(c.Cells))
+		expRand := ExpectedRandomizedAreaM2(len(c.Cells), grid.CellAreaM2(), c.Level)
+		wantRand := c.Level * wantTotal
+		relRand := (expRand - wantRand) / wantRand
 
-		if math.Abs(rel) > 0.05 {
-			t.Errorf("M@%.0f%%: alan farkı %+.2f%%, ±%%5 beklenir", c.Level*100, rel*100)
+		t.Logf("M@%.0f%% (tie-inclusive): tam plato %.4f km² vs kapalı form %.4f km² (fark %+.2f%%, kütle=%.4f, %d hücre) · analitik rand=%.4f km²",
+			c.Level*100, got/1e6, wantTotal/1e6, relFull*100, c.Mass, len(c.Cells), expRand/1e6)
+
+		if math.Abs(relFull) > 0.05 {
+			t.Errorf("M@%.0f%%: tam destek alanı farkı %+.2f%%, ±%%5 beklenir", c.Level*100, relFull*100)
+		}
+		if math.Abs(relRand) > 0.05 {
+			t.Errorf("M@%.0f%%: analitik beklenen alan farkı %+.2f%%, ±%%5 beklenir", c.Level*100, relRand*100)
 		}
 	}
 }

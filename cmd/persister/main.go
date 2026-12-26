@@ -29,10 +29,13 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/observability"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/observability/health"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/persist"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres"
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka"
 )
 
 const serviceVersion = "0.5.0-sprint5"
@@ -106,14 +109,46 @@ func execute() error {
 
 	slog.Info("persister başlatıldı", "mod", mode, "grup", group, "health", healthAddr)
 
+	topics, err := kafka.TopicsFromEnv(os.Getenv)
+	if err != nil {
+		return err
+	}
+	slog.Info("kafka topic adları çözüldü", "topics", topics.String(), "test_topic", topics.IsTest())
+
+	// Yabancı koşu süzgeci (Faz 2.5). HTS_RUN_ID verilirse yalnızca o koşunun
+	// satırları yazılır.
+	//
+	// Neden gerekli: üretim topic'leri koşular arasında paylaşılır (retention
+	// 7 gün) ve her koşu YENİ bir tüketici grubu açar; franz-go'nun varsayılan
+	// sıfırlama offset'i topic'in BAŞIDIR, dolayısıyla süzgeç olmadan her koşu
+	// tutulan bütün geçmişi yeniden yazar. Ölçülen sonuç: 48 yabancı run_id,
+	// 17.072 + 14.744 yetim satır.
+	//
+	// Tanımsızsa eski davranış korunur (süzgeç yok) — mevcut dağıtımlar
+	// bozulmaz, ama pilot betiği bunu AÇIKÇA verir.
+	var filterRunID uuid.UUID
+	if raw := strings.TrimSpace(os.Getenv("HTS_RUN_ID")); raw != "" {
+		id, err := uuid.Parse(raw)
+		if err != nil {
+			return fmt.Errorf("HTS_RUN_ID geçersiz (%q): %w", raw, err)
+		}
+		filterRunID = id
+		slog.Info("yabancı koşu süzgeci etkin", "run_id", filterRunID)
+	} else {
+		slog.Warn("HTS_RUN_ID tanımsız: yabancı koşu süzgeci KAPALI — " +
+			"paylaşılan topic'teki tüm tutulan mesajlar yazılabilir (Faz 2.5)")
+	}
+
 	switch mode {
 	case "records":
 		consumer, err := persist.New(persist.Config[postgres.HTSRecordRow]{
 			Brokers:     brokers,
-			Topic:       persist.TopicRecords,
+			Topic:       topics.Records,
 			Group:       group,
 			Decode:      persist.DecodeRecordRow,
 			Write:       pool.InsertHTSRecords,
+			RunID:       filterRunID,
+			RunIDOf:     func(r postgres.HTSRecordRow) uuid.UUID { return r.RunID },
 			IdleTimeout: idle,
 			Logger:      logger,
 		})
@@ -124,16 +159,19 @@ func execute() error {
 
 		runErr := consumer.Run(ctx)
 		slog.Info("persister kapatıldı", "mod", mode,
-			"yazılan", consumer.Written(), "çözümlenemeyen", consumer.Failed())
+			"yazılan", consumer.Written(), "çözümlenemeyen", consumer.Failed(),
+			"yabancı_koşu", consumer.Foreign())
 		return runErr
 
 	default: // groundtruth
 		consumer, err := persist.New(persist.Config[postgres.GroundTruthRow]{
 			Brokers:     brokers,
-			Topic:       persist.TopicGroundTruth,
+			Topic:       topics.GroundTruth,
 			Group:       group,
 			Decode:      persist.DecodeGroundTruthRow,
 			Write:       pool.InsertGroundTruth,
+			RunID:       filterRunID,
+			RunIDOf:     func(r postgres.GroundTruthRow) uuid.UUID { return r.RunID },
 			IdleTimeout: idle,
 			Logger:      logger,
 		})
@@ -144,7 +182,8 @@ func execute() error {
 
 		runErr := consumer.Run(ctx)
 		slog.Info("persister kapatıldı", "mod", mode,
-			"yazılan", consumer.Written(), "çözümlenemeyen", consumer.Failed())
+			"yazılan", consumer.Written(), "çözümlenemeyen", consumer.Failed(),
+			"yabancı_koşu", consumer.Foreign())
 		return runErr
 	}
 }

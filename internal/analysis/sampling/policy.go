@@ -9,12 +9,13 @@
 // kazanılırdı; CPU'nun tamamı yine harcanırdı. Bu yüzden filtre, kaydı
 // motora vermeden önce çalışır.
 //
-// # Kör test bozulmadan C/V ayrımı
+// # Kör test bozulmadan abone bazlı C/V ayrımı
 //
 // Örnekleme `partition_key` üzerinden tanımlıdır ama o sütun `ground_truth`
 // tablosundadır ve analiz servisi o tabloyu **göremez** (K6). Çelişki
-// `pkg/split` ile çözülür: bölüm yalnızca `event_id` ve koşu tohumundan
-// hesaplanır, veritabanına hiç gidilmez.
+// `pkg/split` ile çözülür: C/V bölümü yalnızca `hts_records.pseudo_msisdn` ve
+// koşu tohumundan abone düzeyinde hesaplanır (`C_agents ∩ V_agents = ∅`),
+// küme içi seyreltme ise `event_id` üzerinden yapılır; veritabanına hiç gidilmez.
 //
 // Bu bir sızıntı değildir. Bölüm anahtarı olayın **konumu** hakkında hiçbir
 // şey taşımaz; hangi kümeye düştüğünü söyler, nerede olduğunu değil.
@@ -148,29 +149,42 @@ func (p Policy) Mode() Mode { return p.mode }
 // KeepRatio, kalibrasyon seyreltme oranını döndürür (diğer modlarda 1).
 func (p Policy) KeepRatio() float64 { return p.keepRatio }
 
-// Includes, olayın analiz edilip edilmeyeceğini bildirir.
-func (p Policy) Includes(eventID uuid.UUID) bool {
+// Includes, verilen aboneye (`subscriberKey` = `pseudo_msisdn`) ait olayın
+// analiz edilip edilmeyeceğini bildirir.
+//
+// Boş veya geçersiz `subscriberKey` tüm örnekleme kiplerinde (`ModeFull`,
+// `ModeValidation`, `ModeCalibration`) fail-closed hata döndürür; böylece bozuk
+// bir kayıt asla sessizce işlenmez veya sıradan `sampled_out` sayılmaz.
+func (p Policy) Includes(subscriberKey string, eventID uuid.UUID) (bool, error) {
+	if !p.mode.Valid() {
+		return false, fmt.Errorf("örnekleme: tanımsız mod (%q)", p.mode)
+	}
+	part, err := p.splitter.AssignSubscriber(subscriberKey)
+	if err != nil {
+		return false, fmt.Errorf("örnekleme (%s): %w", p.mode, err)
+	}
+
 	switch p.mode {
 	case ModeFull:
-		return true
+		return true, nil
 
 	case ModeValidation:
-		if p.splitter.Of(eventID) != split.Validation {
-			return false
+		if part != split.Validation {
+			return false, nil
 		}
 		if p.keepRatio >= 1 {
-			return true
+			return true, nil
 		}
-		return p.thin(eventID) < p.keepRatio
+		return p.thin(eventID) < p.keepRatio, nil
 
 	case ModeCalibration:
-		if p.splitter.Of(eventID) != split.Calibration {
-			return false
+		if part != split.Calibration {
+			return false, nil
 		}
-		return p.thin(eventID) < p.keepRatio
+		return p.thin(eventID) < p.keepRatio, nil
 
 	default:
-		return false
+		return false, fmt.Errorf("örnekleme: tanımsız mod (%q)", p.mode)
 	}
 }
 

@@ -33,10 +33,20 @@ var persistTestSalt = []byte("hts-kga-test-salt-0123456789abcd")
 // simulateSmall, küçük bir koşu yürütür ve Kafka'ya yayınlar.
 //
 // Dönen değerler: koşu kimliği, yayınlanan kayıt ve ground truth sayısı.
+// simulateSmall, küçük bir koşu üretir ve mesajları TESTE ÖZEL Kafka
+// topic'lerine yayınlar (Faz 2.4 Bölüm 3).
+//
+// Dönen `kafka.Topics`, tüketici tarafının (drainRecords/drainGroundTruth,
+// bütünlük akışı, analiz tüketicisi) aynı topic'leri kullanabilmesi içindir.
+// Üretim topic'lerine yazma artık broker tarafından da reddedilir
+// (`svc_test` ACL'i), yani bu fonksiyon topic'i unutursa test sessizce
+// üretime yazmaz — görünür biçimde düşer.
 func simulateSmall(t *testing.T, pool *postgres.Pool, rdb cacheWriter,
-	configFile string, agents, days int) (uuid.UUID, run.Stats) {
+	configFile string, agents, days int) (uuid.UUID, run.Stats, kafka.Topics) {
 	t.Helper()
 	ctx := context.Background()
+
+	topics := requireTestTopics(t).Topics
 
 	scn, err := config.Load(configsDir + "/" + configFile)
 	if err != nil {
@@ -51,6 +61,15 @@ func simulateSmall(t *testing.T, pool *postgres.Pool, rdb cacheWriter,
 	}
 
 	runID := uuid.New()
+	// Koşu temizliği OLUŞTURMADAN ÖNCE kaydedilir (Faz 3.5): yardımcı yarıda
+	// düşse de, çağıran kendi temizliğini kaydetmeyi unutsa da (integrity
+	// testleri unutuyordu; her `make test-integration` 5 koşu bırakıyordu)
+	// bu koşunun satırları silinir. Yalnız bu run_id hedeflenir.
+	admin := adminPool(t)
+	t.Cleanup(func() {
+		purgeRunEverywhere(t, admin, runID)
+		assertRunPurged(t, admin, runID)
+	})
 	inv, err := inventory.Build(runID, scn, proj)
 	if err != nil {
 		t.Fatalf("inventory.Build: %v", err)
@@ -59,6 +78,7 @@ func simulateSmall(t *testing.T, pool *postgres.Pool, rdb cacheWriter,
 	if err := store.Persist(ctx, inv, scn, postgres.GitSHA()); err != nil {
 		t.Fatalf("envanter yazılamadı: %v", err)
 	}
+	recordRunStart(t, pool, runID, inv, scn)
 
 	pseudo, err := event.NewPseudonymizer(persistTestSalt)
 	if err != nil {
@@ -77,6 +97,7 @@ func simulateSmall(t *testing.T, pool *postgres.Pool, rdb cacheWriter,
 		Projector:     proj,
 		Pseudonymizer: pseudo,
 		Sink:          producer,
+		Topics:        topics,
 		RunStart:      time.Date(2026, 1, 5, 0, 0, 0, 0, time.UTC),
 	})
 	if err != nil {
@@ -90,19 +111,61 @@ func simulateSmall(t *testing.T, pool *postgres.Pool, rdb cacheWriter,
 	if err := pool.CompleteRun(ctx, runID, stats.PublishedRecords); err != nil {
 		t.Fatalf("CompleteRun: %v", err)
 	}
-	return runID, stats
+	return runID, stats, topics
+}
+
+// assertRunPurged, run_id sütunu taşıyan HER tabloda bu koşudan satır
+// kalmadığını doğrular; kalan varsa tablo adlarıyla testi başarısız kılar.
+//
+// `purgeRunEverywhere` tablo başına hataları yalnız günlüğe yazar ve
+// `run_config`'e yabancı anahtarla bağlı olmayan tablolar (hts_records,
+// ground_truth, estimates, integrity_findings …) DeleteRun ile silinmez;
+// sessiz yetim satırı bu denetim yakalar.
+func assertRunPurged(t *testing.T, pool *pgxpool.Pool, runID uuid.UUID) {
+	t.Helper()
+	ctx := context.Background()
+	rows, err := pool.Query(ctx, `
+        SELECT c.table_name FROM information_schema.columns c
+        JOIN information_schema.tables tb USING (table_schema, table_name)
+        WHERE c.table_schema='public' AND c.column_name='run_id' AND tb.table_type='BASE TABLE'`)
+	if err != nil {
+		t.Errorf("temizlik doğrulanamadı (%s): %v", runID, err)
+		return
+	}
+	var tables []string
+	for rows.Next() {
+		var s string
+		_ = rows.Scan(&s)
+		tables = append(tables, s)
+	}
+	rows.Close()
+	var left []string
+	for _, tb := range tables {
+		var n int64
+		if err := pool.QueryRow(ctx, fmt.Sprintf(`SELECT count(*) FROM %q WHERE run_id = $1::uuid`, tb),
+			runID.String()).Scan(&n); err != nil {
+			t.Errorf("temizlik doğrulanamadı (%s.%s): %v", tb, runID, err)
+			continue
+		}
+		if n > 0 {
+			left = append(left, fmt.Sprintf("%s=%d", tb, n))
+		}
+	}
+	if len(left) > 0 {
+		t.Errorf("koşu %s temizlenemedi, kalan satırlar: %v", runID, left)
+	}
 }
 
 // cacheWriter, envanter deposunun Redis arayüzüdür (test kolaylığı).
 type cacheWriter = inventory.CacheWriter
 
 // drainRecords, `hts.records` topic'ini boşaltıp veritabanına yazar.
-func drainRecords(t *testing.T, pool *postgres.Pool, group string, want int64, runID uuid.UUID) int64 {
+func drainRecords(t *testing.T, pool *postgres.Pool, topic, group string, want int64, runID uuid.UUID) int64 {
 	t.Helper()
 
 	consumer, err := persist.New(persist.Config[postgres.HTSRecordRow]{
 		Brokers: []string{os.Getenv(envKafkaBrokers)},
-		Topic:   persist.TopicRecords,
+		Topic:   topic,
 		Group:   group,
 		Decode:  persist.DecodeRecordRow,
 		Write:   pool.InsertHTSRecords,
@@ -122,12 +185,12 @@ func drainRecords(t *testing.T, pool *postgres.Pool, group string, want int64, r
 }
 
 // drainGroundTruth, `hts.groundtruth` topic'ini boşaltıp veritabanına yazar.
-func drainGroundTruth(t *testing.T, pool *postgres.Pool, group string, want int64, runID uuid.UUID) int64 {
+func drainGroundTruth(t *testing.T, pool *postgres.Pool, topic, group string, want int64, runID uuid.UUID) int64 {
 	t.Helper()
 
 	consumer, err := persist.New(persist.Config[postgres.GroundTruthRow]{
 		Brokers: []string{os.Getenv(envKafkaBrokers)},
-		Topic:   persist.TopicGroundTruth,
+		Topic:   topic,
 		Group:   group,
 		Decode:  persist.DecodeGroundTruthRow,
 		Write:   pool.InsertGroundTruth,
@@ -179,7 +242,7 @@ func TestPersisters_EndToEnd(t *testing.T) {
 	admin := adminPool(t)
 	ctx := context.Background()
 
-	runID, stats := simulateSmall(t, pool, rdb, "urban_ta.yaml", 40, 1)
+	runID, stats, topics := simulateSmall(t, pool, rdb, "urban_ta.yaml", 40, 1)
 	t.Cleanup(func() {
 		purgeRun(t, admin, runID)
 		if err := pool.DeleteRun(ctx, runID); err != nil {
@@ -194,8 +257,8 @@ func TestPersisters_EndToEnd(t *testing.T) {
 		runID, stats.Events, stats.PublishedRecords, stats.PublishedTruths)
 
 	suffix := runID.String()[:8]
-	records := drainRecords(t, pool, "test-records-"+suffix, stats.PublishedRecords, runID)
-	truths := drainGroundTruth(t, pool, "test-gt-"+suffix, stats.PublishedTruths, runID)
+	records := drainRecords(t, pool, topics.Records, "test-records-"+suffix, stats.PublishedRecords, runID)
+	truths := drainGroundTruth(t, pool, topics.GroundTruth, "test-gt-"+suffix, stats.PublishedTruths, runID)
 
 	if records != stats.PublishedRecords {
 		t.Errorf("hts_records %d satır, %d yayınlanmıştı", records, stats.PublishedRecords)
@@ -263,7 +326,7 @@ func TestPersisters_Idempotent(t *testing.T) {
 	admin := adminPool(t)
 	ctx := context.Background()
 
-	runID, stats := simulateSmall(t, pool, rdb, "urban_no_ta.yaml", 20, 1)
+	runID, stats, topics := simulateSmall(t, pool, rdb, "urban_no_ta.yaml", 20, 1)
 	t.Cleanup(func() {
 		purgeRun(t, admin, runID)
 		if err := pool.DeleteRun(ctx, runID); err != nil {
@@ -275,10 +338,10 @@ func TestPersisters_Idempotent(t *testing.T) {
 	})
 
 	suffix := runID.String()[:8]
-	first := drainRecords(t, pool, "test-idem-a-"+suffix, stats.PublishedRecords, runID)
+	first := drainRecords(t, pool, topics.Records, "test-idem-a-"+suffix, stats.PublishedRecords, runID)
 
 	// Farklı grup: akış baştan tüketilir, satırlar yeniden yazılmaya çalışılır.
-	second := drainRecords(t, pool, "test-idem-b-"+suffix, stats.PublishedRecords, runID)
+	second := drainRecords(t, pool, topics.Records, "test-idem-b-"+suffix, stats.PublishedRecords, runID)
 
 	if first != second {
 		t.Errorf("ikinci tüketimde satır sayısı %d → %d değişti (yineleme)", first, second)

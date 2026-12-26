@@ -1,6 +1,6 @@
 // T-E02-10 — 3GPP TR 38.901 UMi (Urban Microcell, Street Canyon) yol kaybı modeli.
 //
-// Kaynak: TR 38.901 v17.0.0 — Tablo 7.4.1-1 (yol kaybı), Tablo 7.4.2-1 (LOS olasılığı).
+// Kaynak: 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) — Tablo 7.4.1-1 (yol kaybı), Tablo 7.4.2-1 (LOS olasılığı).
 //
 // Kentsel mikro hücre: anten çatı seviyesinin altında (h_BS = 10 m nominal),
 // kapsama birkaç yüz metre. Projede varsayılan olarak seçilmez; kentsel profil
@@ -54,15 +54,17 @@ const (
 	umiDecorrelationNLOSm = 13.0
 )
 
-// UMi uygulanabilirlik aralığı — TR 38.901 Tablo 7.4.1-1.
+// UMi uygulanabilirlik aralığı — 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1.
 const (
-	umiMaxD2DM    = 5000.0
-	umiMinFreqMHz = 500
-	umiMaxFreqMHz = 100_000
-	umiMinHBSm    = 10.0
-	umiMaxHBSm    = 10.0
-	umiMinHUTm    = 1.5
-	umiMaxHUTm    = 22.5
+	umiMaxD2DLOSM  = 5000.0
+	umiMaxD2DNLOSM = 5000.0
+	umiMaxD2DM     = umiMaxD2DLOSM
+	umiMinFreqMHz  = 500
+	umiMaxFreqMHz  = 100_000
+	umiMinHBSm     = 10.0
+	umiMaxHBSm     = 10.0
+	umiMinHUTm     = 1.5
+	umiMaxHUTm     = 22.5
 )
 
 // UMi, kentsel mikro hücre (sokak kanyonu) yayılım modelidir (TR 38.901).
@@ -72,11 +74,14 @@ type UMi struct{}
 // Name, envanterdeki model etiketini döndürür.
 func (UMi) Name() config.PropagationModel { return config.ModelUMi }
 
-// Range, TR 38.901'de tanımlı uygulanabilirlik aralığını döndürür.
+// Range, 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1'de tanımlı uygulanabilirlik aralığını döndürür.
 func (UMi) Range() ValidityRange {
 	return ValidityRange{
-		MinD2DM: minLinkDistanceM, MaxD2DM: umiMaxD2DM,
-		MinFreqMHz: umiMinFreqMHz, MaxFreqMHz: umiMaxFreqMHz,
+		MinD2DM:     minLinkDistanceM,
+		MaxD2DM:     umiMaxD2DM,
+		MaxD2DLOSM:  umiMaxD2DLOSM,
+		MaxD2DNLOSM: umiMaxD2DNLOSM,
+		MinFreqMHz:  umiMinFreqMHz, MaxFreqMHz: umiMaxFreqMHz,
 		MinHBSm: umiMinHBSm, MaxHBSm: umiMaxHBSm,
 		MinHUTm: umiMinHUTm, MaxHUTm: umiMaxHUTm,
 	}

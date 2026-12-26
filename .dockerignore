@@ -1,0 +1,40 @@
+# Docker derleme bağlamından dışlananlar (Faz 3.3).
+#
+# Bağlam repo köküdür (docker-compose.yml: context ../.. ; deployments/k8s
+# README: `docker build ... .`) ve üç Dockerfile da derleme aşamasında
+# `COPY . .` yapar. Bu dosya olmadan gerçek `.env` (parolalar, HMAC_SALT)
+# derleme aşamasının katmanına ve yerel BuildKit önbelleğine giriyordu.
+#
+# Derlemenin ihtiyacı: go.mod, go.sum, cmd/, internal/, pkg/, proto/
+# (`go:embed` yok). Son imaja yalnızca derlenen ikili kopyalanır.
+
+# Sırlar — gerçek ortam dosyaları ve türevleri
+.env
+.env.*
+**/.env
+**/.env.*
+# .env.example sır içermez ama derlemede de kullanılmaz; dışarıda kalır.
+
+# Git metadata (alpine imajında git yok; ikiliye VCS bilgisi zaten gömülmüyor)
+.git
+.gitignore
+.dockerignore
+
+# Yerel loglar, çalışma zamanı dosyaları, derleme ve test çıktıları
+**/*.log
+.run/
+bin/
+**/*.test
+**/*.out
+
+# Derlemeyle ilgisi olmayan büyük dizinler (deney kanıtları ~0,5 GB)
+docs/
+tubitak_2209a_gorseller/
+tests/
+
+# Editör / işletim sistemi
+.vscode/
+.idea/
+**/*.swp
+**/*.swo
+**/.DS_Store

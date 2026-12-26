@@ -198,20 +198,31 @@ func TestEstimate_NeighbourConstraintApplied(t *testing.T) {
 	grid := mustGrid(t, 250)
 	rec := record(inv, 11, nil)
 
-	off, err := Estimate(rec, inv, grid, Options{Config: testConfig(p), NeighbourMaxCount: 0, IncludeAngular: true})
+	// İki kol da AYNI seçeneklerden türer; tek fark NeighbourMaxCount'tur.
+	//
+	// Eskiden kısıtsız kol `IncludeAngular: true` ile elle kuruluyor, kısıtlı
+	// kol `DefaultOptions`tan geliyordu. ADR-39 varsayılanı `false` yapınca
+	// test iki değişkeni birden oynatır hâle geldi ve ölçtüğü şey artık
+	// "komşu kısıtı daraltıyor mu" olmaktan çıktı. Ölçüt DEĞİŞMEDİ, yalnızca
+	// karşılaştırma tek değişkene indirildi.
+	on := DefaultOptions(testConfig(p), 8)
+	offOpts := on
+	offOpts.NeighbourMaxCount = 0
+
+	off, err := Estimate(rec, inv, grid, offOpts)
 	if err != nil {
 		t.Fatalf("kısıtsız: %v", err)
 	}
-	on, err := Estimate(rec, inv, grid, DefaultOptions(testConfig(p), 8))
+	onRes, err := Estimate(rec, inv, grid, on)
 	if err != nil {
 		t.Fatalf("kısıtlı: %v", err)
 	}
 
-	if on.NeighbourCount == 0 {
+	if onRes.NeighbourCount == 0 {
 		t.Fatal("komşu seçilmedi — ön filtre fazla eliyor")
 	}
-	n90off, n90on := cellsForMass(off.Mass, 0.90), cellsForMass(on.Mass, 0.90)
-	t.Logf("komşu kısıtı: %d komşu, %%90 kütle %d → %d hücre", on.NeighbourCount, n90off, n90on)
+	n90off, n90on := cellsForMass(off.Mass, 0.90), cellsForMass(onRes.Mass, 0.90)
+	t.Logf("komşu kısıtı: %d komşu, %%90 kütle %d → %d hücre", onRes.NeighbourCount, n90off, n90on)
 
 	if n90on >= n90off {
 		t.Errorf("komşu kısıtı kütleyi daraltmalı (%d ≥ %d)", n90on, n90off)

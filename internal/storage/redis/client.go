@@ -9,6 +9,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -45,12 +48,51 @@ func RunMetaKey(runID uuid.UUID) string {
 // Client, Redis işlemlerini saran ince sarmalayıcıdır.
 type Client struct {
 	rdb *redis.Client
+	db  int
+}
+
+// EnvDBIndex, kullanılacak Redis logical DB index'ini taşıyan ortam
+// değişkenidir (Faz 2.4 Bölüm 3.5).
+//
+// # Neden eklendi
+//
+// Anahtarlar zaten koşu kapsamlıdır (`hts:<run_id>:*`) ve `DeleteRunKeys`
+// yalnızca o deseni siler — yani çakışma pratikte imkânsızdı. Yine de
+// entegrasyon testleri geliştirme servisleriyle AYNI logical DB'yi (0)
+// paylaşıyordu: izolasyon bir adlandırma sözleşmesine dayanıyordu, fiziksel
+// bir ayrıma değil.
+//
+// Ayrı bir index, `make test-integration` için tek satırlık gerçek ayrım
+// sağlar. Tanımsız veya geçersizse 0 kullanılır (üretim davranışı değişmez).
+const EnvDBIndex = "HTS_REDIS_DB"
+
+// dbIndexFromEnv, HTS_REDIS_DB değerini çözer.
+//
+// Hatalı değer sessizce 0'a düşmez: yapılandırma hatası, testin geliştirme
+// DB'sinde koşmasına yol açardı.
+func dbIndexFromEnv() (int, error) {
+	raw := strings.TrimSpace(os.Getenv(EnvDBIndex))
+	if raw == "" {
+		return 0, nil
+	}
+	n, err := strconv.Atoi(raw)
+	if err != nil || n < 0 || n > 15 {
+		return 0, fmt.Errorf("redis: %s=%q geçersiz (0-15 arası tam sayı olmalı)", EnvDBIndex, raw)
+	}
+	return n, nil
 }
 
 // NewClient, Redis istemcisini başlatır ve ping ile bağlantıyı doğrular.
+//
+// Logical DB index'i `HTS_REDIS_DB` ile seçilir; tanımsızsa 0 (üretim).
 func NewClient(ctx context.Context, addr string) (*Client, error) {
+	db, err := dbIndexFromEnv()
+	if err != nil {
+		return nil, err
+	}
 	rdb := redis.NewClient(&redis.Options{
 		Addr:         addr,
+		DB:           db,
 		DialTimeout:  5 * time.Second,
 		ReadTimeout:  3 * time.Second,
 		WriteTimeout: 3 * time.Second,
@@ -60,8 +102,13 @@ func NewClient(ctx context.Context, addr string) (*Client, error) {
 		return nil, fmt.Errorf("redis ping başarısız (%s): %w", addr, err)
 	}
 
-	return &Client{rdb: rdb}, nil
+	return &Client{rdb: rdb, db: db}, nil
 }
+
+// DBIndex, istemcinin bağlı olduğu logical DB index'idir.
+//
+// Testler bununla gerçekten ayrı bir namespace'te koştuklarını doğrular.
+func (c *Client) DBIndex() int { return c.db }
 
 // Close, Redis bağlantısını kapatır.
 func (c *Client) Close() error {

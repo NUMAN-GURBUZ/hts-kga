@@ -56,7 +56,7 @@ func prepareRun(t *testing.T, configFile string, agents, days int) *validationRu
 	admin := adminPool(t)
 	ctx := context.Background()
 
-	runID, stats := simulateSmall(t, pool, rdb, configFile, agents, days)
+	runID, stats, topics := simulateSmall(t, pool, rdb, configFile, agents, days)
 	t.Cleanup(func() {
 		purgeRun(t, admin, runID)
 		if _, err := admin.Exec(ctx, `DELETE FROM metrics WHERE run_id = $1::uuid`,
@@ -79,10 +79,10 @@ func prepareRun(t *testing.T, configFile string, agents, days int) *validationRu
 	scn.Simulation.DurationDays = days
 
 	suffix := runID.String()[:8]
-	drainRecords(t, pool, "val-records-"+suffix, stats.PublishedRecords, runID)
-	drainGroundTruth(t, pool, "val-gt-"+suffix, stats.PublishedTruths, runID)
+	drainRecords(t, pool, topics.Records, "val-records-"+suffix, stats.PublishedRecords, runID)
+	drainGroundTruth(t, pool, topics.GroundTruth, "val-gt-"+suffix, stats.PublishedTruths, runID)
 
-	analyzed := analyzeRun(t, pool, rdb, scn, runID, brokers, suffix)
+	analyzed := analyzeRun(t, pool, rdb, scn, runID, brokers, suffix, topics.Records)
 
 	t.Logf("koşu %s hazır: %d olay, %d kayıt, %d analiz edilen",
 		runID, stats.Events, stats.PublishedRecords, analyzed)
@@ -92,7 +92,7 @@ func prepareRun(t *testing.T, configFile string, agents, days int) *validationRu
 
 // analyzeRun, analiz motorunu 'V' kümesi üzerinde koşturur.
 func analyzeRun(t *testing.T, pool *postgres.Pool, rdb *redis.Client,
-	scn *config.Scenario, runID uuid.UUID, brokers []string, suffix string) int64 {
+	scn *config.Scenario, runID uuid.UUID, brokers []string, suffix, recordsTopic string) int64 {
 	t.Helper()
 	ctx := context.Background()
 
@@ -148,6 +148,7 @@ func analyzeRun(t *testing.T, pool *postgres.Pool, rdb *redis.Client,
 	consumer, err := driver.NewConsumer(driver.ConsumerConfig{
 		Brokers: brokers, Group: "val-analysis-" + suffix,
 		Engine: engine, Handler: persister, Sampler: sampler, RunID: runID,
+		RecordsTopic: recordsTopic,
 	})
 	if err != nil {
 		t.Fatalf("NewConsumer: %v", err)
@@ -283,12 +284,31 @@ func TestValidation_LambdaPilotSweep(t *testing.T) {
 			span := points[len(points)-1].Coverage - points[0].Coverage
 			maxCoverage := points[len(points)-1].Coverage
 			t.Logf("  eğri açıklığı: %.4f (λ=0,5 → λ=3,0)", span)
-			t.Logf("  kapsama/üst sınır oranı: %.3f (λ=3,0'da %.4f / %.4f)",
-				maxCoverage/diag.WedgeRatio(), maxCoverage, diag.WedgeRatio())
 
-			if maxCoverage > diag.WedgeRatio()+1e-9 {
-				t.Errorf("kapsama (%.4f) üst sınırı (%.4f) aştı — tanı ölçümü tutarsız",
-					maxCoverage, diag.WedgeRatio())
+			// Üst sınır, analizin GERÇEKTEN aradığı bölgeden gelir (ADR-36):
+			// arama açıklığı + ızgara ayrıklaştırması. Fiziksel 65° hüzme
+			// oranı ayrı bir tanıdır ve üst sınır olarak kullanılamaz —
+			// 180°'lik aramada kapsama onu meşru biçimde aşar.
+			upper := diag.UpperBound()
+			t.Logf("  arama bölgesi %.1f° → üst sınır %.4f (dayanak: %s)",
+				diag.SearchWidthDeg, upper, diag.UpperBoundBasis)
+			t.Logf("  fiziksel hüzme %.1f° → hüzme içinde %.4f (üst sınır DEĞİL, ADR-36)",
+				diag.BeamWidthDeg, diag.InBeamRatio())
+			t.Logf("  kapsama/üst sınır oranı: %.3f (λ=3,0'da %.4f / %.4f)",
+				maxCoverage/upper, maxCoverage, upper)
+
+			if maxCoverage > upper+1e-9 {
+				t.Errorf("kapsama (%.4f) arama bölgesi üst sınırını (%.4f, %.1f°) aştı — "+
+					"tanı ölçümü tutarsız",
+					maxCoverage, upper, diag.SearchWidthDeg)
+			}
+
+			// Kavramsal ayrımın korunduğunu doğrula: arama bölgesi hüzmeden
+			// genişse üst sınır hüzme oranından KÜÇÜK OLAMAZ. Eşitse çakışır.
+			if diag.SearchWidthDeg > diag.BeamWidthDeg+1e-9 && upper < diag.InBeamRatio()-1e-9 {
+				t.Errorf("geometri tutarsız: arama bölgesi (%.1f°) hüzmeden (%.1f°) geniş ama "+
+					"üst sınır (%.4f) hüzme oranından (%.4f) küçük",
+					diag.SearchWidthDeg, diag.BeamWidthDeg, upper, diag.InBeamRatio())
 			}
 			if span < 0.01 {
 				t.Logf("  UYARI: eğri neredeyse düz — λ'nın kaldıracı yok (ADR-25). " +
@@ -521,6 +541,7 @@ func TestValidation_RejectsUnfinishedRun(t *testing.T) {
 	if err := store.Persist(ctx, inv, scn, postgres.GitSHA()); err != nil {
 		t.Fatalf("envanter: %v", err)
 	}
+	recordRunStart(t, pool, runID, inv, scn)
 
 	if _, err := pipeline.CheckPreconditions(ctx, pool, runID); err == nil {
 		t.Fatal("tamamlanmamış koşu doğrulamaya kabul edildi")

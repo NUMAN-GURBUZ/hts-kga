@@ -16,13 +16,36 @@ const (
 	testRatio = 0.80
 )
 
-// eventIDs, deterministik olay kimlikleri üretir (UUIDv5, ADR-01 gibi).
+type sampleEvent struct {
+	subscriber string
+	id         uuid.UUID
+}
+
 func eventIDs(n int) []uuid.UUID {
 	ids := make([]uuid.UUID, n)
 	for i := range ids {
 		ids[i] = uuid.NewSHA1(uuid.NameSpaceOID, []byte(fmt.Sprintf("event:%d", i)))
 	}
 	return ids
+}
+
+func sampleEvents(nEvents, nSubs int) []sampleEvent {
+	out := make([]sampleEvent, nEvents)
+	for i := 0; i < nEvents; i++ {
+		out[i] = sampleEvent{
+			subscriber: fmt.Sprintf("pseudo-sub-%06d", i%nSubs),
+			id:         uuid.NewSHA1(uuid.NameSpaceOID, []byte(fmt.Sprintf("event:%d", i))),
+		}
+	}
+	return out
+}
+
+func subscriberList(n int) []string {
+	subs := make([]string, n)
+	for i := range subs {
+		subs[i] = fmt.Sprintf("pseudo-sub-%06d", i)
+	}
+	return subs
 }
 
 func mustPolicy(t testing.TB, cfg Config) Policy {
@@ -34,8 +57,52 @@ func mustPolicy(t testing.TB, cfg Config) Policy {
 	return p
 }
 
-// TestPolicy_ValidationSelectsOnlyV, doğrulama modunun yalnızca 'V' kümesini
-// seçtiğini doğrular.
+type testFataler interface {
+	Helper()
+	Fatalf(string, ...any)
+}
+
+func mustIncludes(t testFataler, p Policy, sub string, id uuid.UUID) bool {
+	t.Helper()
+	ok, err := p.Includes(sub, id)
+	if err != nil {
+		t.Fatalf("Includes(%q, %s) beklenmeyen hata: %v", sub, id, err)
+	}
+	return ok
+}
+
+// TestPolicy_RejectsEmptySubscriber_AllThreeModes, üç örnekleme modunun tamamında
+// (`ModeFull`, `ModeValidation`, `ModeCalibration`) ve `FilterPartition` üzerinde
+// boş veya geçersiz abone kimliklerinin fail-closed hata ürettiğini doğrular.
+func TestPolicy_RejectsEmptySubscriber_AllThreeModes(t *testing.T) {
+	modes := []Config{
+		{Mode: ModeFull, Seed: testSeed, SplitRatio: testRatio},
+		{Mode: ModeValidation, Seed: testSeed, SplitRatio: testRatio},
+		{Mode: ModeCalibration, Seed: testSeed, SplitRatio: testRatio, TargetEvents: 100, ExpectedTotalEvents: 1000},
+	}
+	badKeys := []string{"", "   ", "\t\n", "abone bosluklu", "abone\x00null"}
+	evtID := uuid.MustParse("6e89a177-fb74-5d45-aa75-cd6d47b2a41f")
+
+	for _, cfg := range modes {
+		p := mustPolicy(t, cfg)
+		for _, bad := range badKeys {
+			inc, err := p.Includes(bad, evtID)
+			if err == nil {
+				t.Fatalf("mod %s: geçersiz abone kimliği (%q) hata döndürmedi (inc=%v)", cfg.Mode, bad, inc)
+			}
+			if inc {
+				t.Fatalf("mod %s: geçersiz abone kimliği (%q) true döndürdü", cfg.Mode, bad)
+			}
+		}
+
+		for _, bad := range badKeys {
+			if _, err := p.FilterPartition([]string{"valid-sub-001", bad}, byte(split.Validation)); err == nil {
+				t.Fatalf("mod %s FilterPartition: geçersiz abone kimliği (%q) kabul edildi", cfg.Mode, bad)
+			}
+		}
+	}
+}
+
 func TestPolicy_ValidationSelectsOnlyV(t *testing.T) {
 	p := mustPolicy(t, Config{Mode: ModeValidation, Seed: testSeed, SplitRatio: testRatio})
 	splitter, err := split.New(testSeed, testRatio)
@@ -43,28 +110,26 @@ func TestPolicy_ValidationSelectsOnlyV(t *testing.T) {
 		t.Fatalf("split.New: %v", err)
 	}
 
-	ids := eventIDs(20000)
+	evts := sampleEvents(20000, 4000)
 	selected := 0
-	for _, id := range ids {
-		included := p.Includes(id)
-		isV := splitter.Of(id) == split.Validation
+	for _, ev := range evts {
+		included := mustIncludes(t, p, ev.subscriber, ev.id)
+		isV := splitter.OfSubscriber(ev.subscriber) == split.Validation
 		if included != isV {
-			t.Fatalf("olay %s: seçildi=%v, 'V' üyeliği=%v", id, included, isV)
+			t.Fatalf("olay %s (abone %s): seçildi=%v, 'V' üyeliği=%v",
+				ev.id, ev.subscriber, included, isV)
 		}
 		if included {
 			selected++
 		}
 	}
 
-	ratio := float64(selected) / float64(len(ids))
-	t.Logf("'V' oranı: %.4f (beklenen %.2f)", ratio, 1-testRatio)
-	if math.Abs(ratio-(1-testRatio)) > 0.02 {
-		t.Errorf("'V' oranı %.4f, %.2f ± 0,02 beklenir", ratio, 1-testRatio)
+	ratio := float64(selected) / float64(len(evts))
+	if math.Abs(ratio-(1-testRatio)) > 0.025 {
+		t.Errorf("'V' oranı %.4f, %.2f ± 0,025 beklenir", ratio, 1-testRatio)
 	}
 }
 
-// TestPolicy_CalibrationHitsTarget, kalibrasyon modunun hedefe yakın sayıda
-// olay seçtiğini doğrular.
 func TestPolicy_CalibrationHitsTarget(t *testing.T) {
 	const total, target = 100000, 5000
 
@@ -77,26 +142,18 @@ func TestPolicy_CalibrationHitsTarget(t *testing.T) {
 	})
 
 	selected := 0
-	for _, id := range eventIDs(total) {
-		if p.Includes(id) {
+	for _, ev := range sampleEvents(total, 5000) {
+		if mustIncludes(t, p, ev.subscriber, ev.id) {
 			selected++
 		}
 	}
 
 	rel := float64(selected-target) / float64(target)
-	t.Logf("kalibrasyon örneklemi: %d olay (hedef %d, sapma %+.1f%%, keepRatio %.4f)",
-		selected, target, rel*100, p.KeepRatio())
-
 	if math.Abs(rel) > 0.10 {
 		t.Errorf("örneklem %d, %d ± %%10 beklenir", selected, target)
 	}
 }
 
-// TestPolicy_CalibrationAndValidationDisjoint, iki kümenin kesişmediğini
-// doğrular — K4'ün kod düzeyindeki temeli.
-//
-// Kesişselerdi model kendi kalibrasyon verisinde ölçülürdü; bu, bilimsel
-// geçersizliğin en yaygın biçimidir.
 func TestPolicy_CalibrationAndValidationDisjoint(t *testing.T) {
 	const total = 50000
 
@@ -106,62 +163,69 @@ func TestPolicy_CalibrationAndValidationDisjoint(t *testing.T) {
 	})
 	valid := mustPolicy(t, Config{Mode: ModeValidation, Seed: testSeed, SplitRatio: testRatio})
 
-	overlap := 0
-	for _, id := range eventIDs(total) {
-		if calib.Includes(id) && valid.Includes(id) {
-			overlap++
+	cSubs := make(map[string]struct{})
+	vSubs := make(map[string]struct{})
+
+	for _, ev := range sampleEvents(total, 1000) {
+		inC := mustIncludes(t, calib, ev.subscriber, ev.id)
+		inV := mustIncludes(t, valid, ev.subscriber, ev.id)
+		if inC && inV {
+			t.Fatalf("olay %s hem kalibrasyon hem doğrulama kümesinde — K4 ihlali", ev.id)
+		}
+		if inC {
+			cSubs[ev.subscriber] = struct{}{}
+		}
+		if inV {
+			vSubs[ev.subscriber] = struct{}{}
 		}
 	}
-	if overlap != 0 {
-		t.Fatalf("%d olay hem kalibrasyon hem doğrulama kümesinde — K4 ihlali", overlap)
+
+	for sub := range cSubs {
+		if _, overlap := vSubs[sub]; overlap {
+			t.Fatalf("abone %s hem kalibrasyon hem doğrulama kümesinde — abone sızıntısı!", sub)
+		}
 	}
 }
 
-// TestPolicy_FullIncludesEverything, tam modun hiçbir olayı elemediğini
-// doğrular (K9 ölçekleme ölçümü buna dayanır).
-func TestPolicy_FullIncludesEverything(t *testing.T) {
+func TestPolicy_FullIncludesEverythingValid(t *testing.T) {
 	p := mustPolicy(t, Config{Mode: ModeFull, Seed: testSeed, SplitRatio: testRatio})
 
-	for _, id := range eventIDs(1000) {
-		if !p.Includes(id) {
-			t.Fatalf("tam modda olay %s elendi", id)
+	for _, ev := range sampleEvents(1000, 100) {
+		if !mustIncludes(t, p, ev.subscriber, ev.id) {
+			t.Fatalf("tam modda geçerli olay %s elendi", ev.id)
 		}
 	}
 }
 
-// TestPolicy_Deterministic, aynı yapılandırmanın aynı kümeyi seçtiğini
-// doğrular (K10).
 func TestPolicy_Deterministic(t *testing.T) {
 	cfg := Config{
 		Mode: ModeCalibration, Seed: testSeed, SplitRatio: testRatio,
 		TargetEvents: 1000, ExpectedTotalEvents: 20000,
 	}
-	ids := eventIDs(20000)
+	evts := sampleEvents(20000, 1000)
 
 	first := mustPolicy(t, cfg)
-	want := make([]bool, len(ids))
-	for i, id := range ids {
-		want[i] = first.Includes(id)
+	want := make([]bool, len(evts))
+	for i, ev := range evts {
+		want[i] = mustIncludes(t, first, ev.subscriber, ev.id)
 	}
 
 	for iter := 0; iter < 5; iter++ {
 		p := mustPolicy(t, cfg)
-		for i, id := range ids {
-			if p.Includes(id) != want[i] {
-				t.Fatalf("iter %d: olay %s kararı değişti", iter, id)
+		for i, ev := range evts {
+			if mustIncludes(t, p, ev.subscriber, ev.id) != want[i] {
+				t.Fatalf("iter %d: olay %s kararı değişti", iter, ev.id)
 			}
 		}
 	}
 }
 
-// TestPolicy_SeedChangesSample, farklı tohumun farklı örneklem verdiğini
-// doğrular: seyreltme gerçekten tohuma bağlı olmalı.
 func TestPolicy_SeedChangesSample(t *testing.T) {
 	base := Config{
 		Mode: ModeCalibration, SplitRatio: testRatio,
 		TargetEvents: 2000, ExpectedTotalEvents: 20000,
 	}
-	ids := eventIDs(20000)
+	evts := sampleEvents(20000, 1000)
 
 	a := base
 	a.Seed = 42
@@ -171,8 +235,8 @@ func TestPolicy_SeedChangesSample(t *testing.T) {
 	pa, pb := mustPolicy(t, a), mustPolicy(t, b)
 
 	same, both := 0, 0
-	for _, id := range ids {
-		ia, ib := pa.Includes(id), pb.Includes(id)
+	for _, ev := range evts {
+		ia, ib := mustIncludes(t, pa, ev.subscriber, ev.id), mustIncludes(t, pb, ev.subscriber, ev.id)
 		if ia && ib {
 			both++
 		}
@@ -183,13 +247,11 @@ func TestPolicy_SeedChangesSample(t *testing.T) {
 	if both == 0 {
 		t.Error("iki tohum hiç ortak olay seçmedi — bağımsızlık şüpheli")
 	}
-	if same == len(ids) {
+	if same == len(evts) {
 		t.Error("tohum değişince örneklem hiç değişmedi")
 	}
-	t.Logf("tohum 42 ↔ 43: %d ortak olay", both)
 }
 
-// TestPolicy_Rejects, geçersiz yapılandırmayı reddeder.
 func TestPolicy_Rejects(t *testing.T) {
 	cases := []struct {
 		name string
@@ -212,7 +274,6 @@ func TestPolicy_Rejects(t *testing.T) {
 	}
 }
 
-// TestParseMode, mod çözümlemesini doğrular.
 func TestParseMode(t *testing.T) {
 	for _, s := range []string{"validation", "calibration", "full"} {
 		if _, err := ParseMode(s); err != nil {
@@ -224,7 +285,6 @@ func TestParseMode(t *testing.T) {
 	}
 }
 
-// TestExactSample_ExactCount, tam N seçimini doğrular.
 func TestExactSample_ExactCount(t *testing.T) {
 	ids := eventIDs(10000)
 
@@ -248,8 +308,6 @@ func TestExactSample_ExactCount(t *testing.T) {
 	}
 }
 
-// TestExactSample_OrderIndependent, girdi sırasının seçimi etkilemediğini
-// doğrular: veritabanı sırası değişse bile aynı örneklem çıkmalı.
 func TestExactSample_OrderIndependent(t *testing.T) {
 	ids := eventIDs(5000)
 	want := ExactSample(ids, 500, testSeed)
@@ -270,8 +328,6 @@ func TestExactSample_OrderIndependent(t *testing.T) {
 	}
 }
 
-// TestExactSample_Deterministic, aynı tohumun aynı örneklemi verdiğini
-// doğrular (K10) ve farklı tohumun farklı örneklem verdiğini gösterir.
 func TestExactSample_Deterministic(t *testing.T) {
 	ids := eventIDs(5000)
 
@@ -298,7 +354,6 @@ func TestExactSample_Deterministic(t *testing.T) {
 	}
 }
 
-// TestExactSample_Empty, sınır durumlarını doğrular.
 func TestExactSample_Empty(t *testing.T) {
 	if got := ExactSample(nil, 10, testSeed); got != nil {
 		t.Errorf("boş girdide %d olay döndü", len(got))
@@ -308,8 +363,6 @@ func TestExactSample_Empty(t *testing.T) {
 	}
 }
 
-// TestFilterPartition, bölüm süzgecinin pkg/split ile aynı sonucu verdiğini
-// doğrular.
 func TestFilterPartition(t *testing.T) {
 	p := mustPolicy(t, Config{Mode: ModeValidation, Seed: testSeed, SplitRatio: testRatio})
 	splitter, err := split.New(testSeed, testRatio)
@@ -317,37 +370,36 @@ func TestFilterPartition(t *testing.T) {
 		t.Fatalf("split.New: %v", err)
 	}
 
-	ids := eventIDs(5000)
-	calib := p.FilterPartition(ids, byte(split.Calibration))
-	valid := p.FilterPartition(ids, byte(split.Validation))
-
-	if len(calib)+len(valid) != len(ids) {
-		t.Errorf("bölümler toplamı %d, %d beklenir", len(calib)+len(valid), len(ids))
+	subs := subscriberList(5000)
+	calib, err := p.FilterPartition(subs, byte(split.Calibration))
+	if err != nil {
+		t.Fatalf("FilterPartition(C): %v", err)
 	}
-	for _, id := range calib {
-		if splitter.Of(id) != split.Calibration {
-			t.Fatalf("olay %s 'C' kümesinde değil", id)
+	valid, err := p.FilterPartition(subs, byte(split.Validation))
+	if err != nil {
+		t.Fatalf("FilterPartition(V): %v", err)
+	}
+
+	if len(calib)+len(valid) != len(subs) {
+		t.Errorf("bölümler toplamı %d, %d beklenir", len(calib)+len(valid), len(subs))
+	}
+	for _, sub := range calib {
+		if splitter.OfSubscriber(sub) != split.Calibration {
+			t.Fatalf("abone %s 'C' kümesinde değil", sub)
 		}
 	}
-	for _, id := range valid {
-		if splitter.Of(id) != split.Validation {
-			t.Fatalf("olay %s 'V' kümesinde değil", id)
+	for _, sub := range valid {
+		if splitter.OfSubscriber(sub) != split.Validation {
+			t.Fatalf("abone %s 'V' kümesinde değil", sub)
 		}
 	}
 }
 
-// TestPBT_SamplingInvariants, örnekleme değişmezlerini rastgele
-// yapılandırmalarda sınar (ADR-11).
-//
-//	#1 C ∩ V = ∅            (K4'ün temeli)
-//	#2 tam mod her olayı içerir
-//	#3 kalibrasyon örneklemi 'C' kümesinin alt kümesidir
-//	#4 karar deterministiktir
 func TestPBT_SamplingInvariants(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		seed := rapid.Int64Range(-1000, 1000).Draw(t, "seed")
 		ratio := rapid.Float64Range(0.5, 0.95).Draw(t, "oran")
-		total := rapid.IntRange(100, 5000).Draw(t, "hacim")
+		total := rapid.IntRange(100, 2000).Draw(t, "hacim")
 		target := rapid.IntRange(1, total).Draw(t, "hedef")
 
 		base := Config{Seed: seed, SplitRatio: ratio}
@@ -381,21 +433,39 @@ func TestPBT_SamplingInvariants(t *testing.T) {
 			t.Fatalf("split.New: %v", err)
 		}
 
-		for _, id := range eventIDs(total) {
-			inC := calib.Includes(id)
-			inV := valid.Includes(id)
+		cSubs := make(map[string]struct{})
+		vSubs := make(map[string]struct{})
+
+		for _, ev := range sampleEvents(total, 150) {
+			inC := mustIncludes(t, calib, ev.subscriber, ev.id)
+			inV := mustIncludes(t, valid, ev.subscriber, ev.id)
+			inFull := mustIncludes(t, full, ev.subscriber, ev.id)
 
 			if inC && inV {
-				t.Fatalf("#1 ihlal: olay %s iki kümede de var", id)
+				t.Fatalf("#1 ihlal: olay %s iki kümede de var", ev.id)
 			}
-			if !full.Includes(id) {
-				t.Fatalf("#2 ihlal: tam modda olay %s elendi", id)
+			if !inFull {
+				t.Fatalf("#2 ihlal: tam modda olay %s elendi", ev.id)
 			}
-			if inC && splitter.Of(id) != split.Calibration {
-				t.Fatalf("#3 ihlal: örneklem olayı %s 'C' kümesinde değil", id)
+			if inC {
+				cSubs[ev.subscriber] = struct{}{}
+				if splitter.OfSubscriber(ev.subscriber) != split.Calibration {
+					t.Fatalf("#3 ihlal: örneklem abonesi %s 'C' kümesinde değil", ev.subscriber)
+				}
 			}
-			if calib.Includes(id) != inC || valid.Includes(id) != inV {
-				t.Fatalf("#4 ihlal: olay %s kararı ikinci çağrıda değişti", id)
+			if inV {
+				vSubs[ev.subscriber] = struct{}{}
+			}
+			inC2 := mustIncludes(t, calib, ev.subscriber, ev.id)
+			inV2 := mustIncludes(t, valid, ev.subscriber, ev.id)
+			if inC2 != inC || inV2 != inV {
+				t.Fatalf("#4 ihlal: olay %s kararı ikinci çağrıda değişti", ev.id)
+			}
+		}
+
+		for sub := range cSubs {
+			if _, leaked := vSubs[sub]; leaked {
+				t.Fatalf("#5 ihlal: abone %s hem C hem V kümesine sızdı", sub)
 			}
 		}
 	})

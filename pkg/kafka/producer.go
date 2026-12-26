@@ -31,23 +31,6 @@ func mustCounter(m metric.Meter, name, desc string) metric.Int64Counter {
 	return c
 }
 
-// Topic adları (plan C.2, scripts/kafka-setup.sh ile birebir).
-const (
-	// TopicRecords, operatör kayıtlarıdır. Anahtar: pseudo_msisdn.
-	//
-	// Anahtar seçimi keyfi değildir: aynı abonenin tüm kayıtları aynı
-	// partition'a düşer, böylece S4'ün hız ve yörünge kuralları kayıtları
-	// sırayla görebilir. Rastgele anahtarda sıra partition'lar arasına
-	// dağılır ve ardışıklık kaybolurdu.
-	TopicRecords = "hts.records"
-
-	// TopicGroundTruth, gerçek konum kayıtlarıdır. Anahtar: agent_id.
-	//
-	// S2 ve S4 principal'leri bu topic'e ACL ile kapalıdır (kör test,
-	// katman 1).
-	TopicGroundTruth = "hts.groundtruth"
-)
-
 // Message, yayınlanacak tek bir kayıttır.
 type Message struct {
 	// Topic, hedef topic'tir.

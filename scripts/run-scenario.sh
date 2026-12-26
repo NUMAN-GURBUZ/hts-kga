@@ -56,11 +56,20 @@ echo "   run_id=$RUN_ID" | tee -a "$LOG"
 # bütünlük izlemek, "koşu bittikten sonra bir SQL sorgusu yazdık" iddiasından
 # bilimsel olarak farklı bir şeydir.
 echo "→ kalıcılaştırma + bütünlük akışı (kural 1, 3)" | tee -a "$LOG"
-HTS_PERSIST_MODE=records HTS_GROUP="run-records-$RUN_ID" \
+# HTS_RUN_ID persister'lara DA verilir (Faz 2.5).
+#
+# Grup adı koşuya özeldir (`run-records-$RUN_ID`), yani her koşu YENİ bir
+# tüketici grubu açar. franz-go'nun varsayılan sıfırlama offset'i topic'in
+# BAŞIDIR, dolayısıyla süzgeç olmadan her koşu üretim topic'inde tutulan
+# bütün geçmişi (retention 7 gün) yeniden veritabanına yazardı. Ölçülen
+# sonuç: `run_config`'te karşılığı olmayan 48 run_id, 17.072 + 14.744 yetim
+# satır. Bütünlük akışı ve analiz motoru bu süzgeci zaten uyguluyordu;
+# persister'lar uygulamıyordu.
+HTS_PERSIST_MODE=records HTS_GROUP="run-records-$RUN_ID" HTS_RUN_ID="$RUN_ID" \
     KAFKA_SASL_USER=svc_records_persister KAFKA_SASL_PASSWORD="${KAFKA_PW_RECORDS:-records_dev_pw}" \
     go run ./cmd/persister >>"$LOG" 2>&1 &
 PID_REC=$!
-HTS_PERSIST_MODE=groundtruth HTS_GROUP="run-gt-$RUN_ID" \
+HTS_PERSIST_MODE=groundtruth HTS_GROUP="run-gt-$RUN_ID" HTS_RUN_ID="$RUN_ID" \
     KAFKA_SASL_USER=svc_gt_persister KAFKA_SASL_PASSWORD="${KAFKA_PW_GT:-gtpersister_dev_pw}" \
     go run ./cmd/persister >>"$LOG" 2>&1 &
 PID_GT=$!
@@ -69,7 +78,18 @@ HTS_INTEGRITY_MODE=stream HTS_CONFIG="$CONFIG" HTS_RUN_ID="$RUN_ID" \
     KAFKA_SASL_USER=svc_integrity KAFKA_SASL_PASSWORD="${KAFKA_PW_INTEGRITY:-integrity_dev_pw}" \
     go run ./cmd/integrity >>"$LOG" 2>&1 &
 PID_INT=$!
-wait $PID_REC $PID_GT $PID_INT
+# Her süreç AYRI beklenir (Faz 3.2): `wait p1 p2 p3` yalnızca SONUNCUNUN çıkış
+# kodunu döndürür, yani çöken bir persister `set -e`'ye rağmen fark edilmezdi.
+# `|| rc=$?` ilk hatada betiği kesmez; böylece üç süreç de biter, sonra karar
+# verilir (yetim `go run` süreci kalmaz).
+RC_REC=0; RC_GT=0; RC_INT=0
+wait $PID_REC || RC_REC=$?
+wait $PID_GT || RC_GT=$?
+wait $PID_INT || RC_INT=$?
+if [ "$RC_REC" -ne 0 ] || [ "$RC_GT" -ne 0 ] || [ "$RC_INT" -ne 0 ]; then
+    echo "HATA: akış fazı başarısız (records=$RC_REC groundtruth=$RC_GT integrity=$RC_INT)" | tee -a "$LOG"
+    exit 1
+fi
 
 # ── 2b. Bütünlük toplu fazı (kural 5, 2) ─────────────────────────────────────
 #
@@ -99,6 +119,15 @@ HTS_CONFIG="$CONFIG" HTS_RUN_ID="$RUN_ID" \
 echo "→ bütünlük denetimi" | tee -a "$LOG"
 PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
     -c "SELECT * FROM verify_integrity('$RUN_ID');" 2>&1 | tee -a "$LOG"
+
+# Tablo yalnızca YAZDIRILIYORDU (Faz 3.2): FAIL satırı olsa da betik "✅"
+# ile bitiyordu. FAIL varsa koşu başarılı sayılmaz; WARN/SKIP günlükte kalır.
+N_FAIL=$(PGPASSWORD="$POSTGRES_PASSWORD" psql -h localhost -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+    -v ON_ERROR_STOP=1 -tAc "SELECT count(*) FROM verify_integrity('$RUN_ID') WHERE status = 'FAIL';")
+if [ "$N_FAIL" != "0" ]; then
+    echo "HATA: verify_integrity $N_FAIL FAIL satırı döndürdü (run_id=$RUN_ID)" | tee -a "$LOG"
+    exit 1
+fi
 
 echo "$RUN_ID" > "$OUTDIR/$LABEL.run_id"
 echo "✅ $LABEL tamamlandı (run_id=$RUN_ID)" | tee -a "$LOG"

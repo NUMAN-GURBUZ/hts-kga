@@ -9,6 +9,8 @@
 //	HTS_CONFIG        senaryo YAML yolu (zorunlu — senaryo harfi ve λ aralığı)
 //	HTS_RUN_ID        doğrulanacak koşu (zorunlu)
 //	HTS_CALIBRATE     "true" ise λ kalibrasyonu çalıştırılır (ADR-02)
+//	HTS_CALIBRATE_MODEL kalibre edilecek varyant ("M2" veya "M3"; varsayılan "M3")
+//	HTS_CALIBRATE_OUT kalibrasyon JSON çıktısı dosya yolu (isteğe bağlı)
 //	HTS_RECOMPUTE     "true" ise koşunun mevcut ölçümleri silinip yeniden yazılır
 //	HTS_CALIB_METRICS "true" ise 'C' kümesi için de ölçüm yazılır (bilgi amaçlı)
 //	HTS_INTEGRITY     "true" ise F.5 bütünlük precision/recall ölçümü koşar (K7)
@@ -29,6 +31,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/core"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/config"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/observability"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres"
@@ -89,11 +92,21 @@ func execute() error {
 		}
 		defer func() { _ = rdb.Close() }()
 
+		calibModel := core.ModelM3
+		if rawModel := os.Getenv("HTS_CALIBRATE_MODEL"); rawModel != "" {
+			parsed := core.ModelVariant(rawModel)
+			if !parsed.Valid() {
+				return fmt.Errorf("HTS_CALIBRATE_MODEL geçersiz (%q): M2 veya M3 olmalı", rawModel)
+			}
+			calibModel = parsed
+		}
+
 		runner, err := calibration.New(calibration.Config{
 			Pool:      pool,
 			Inventory: rdb,
 			Scenario:  scn,
 			RunID:     runID,
+			Model:     calibModel,
 			Logger:    logger,
 		})
 		if err != nil {
@@ -105,6 +118,11 @@ func execute() error {
 			return fmt.Errorf("kalibrasyon: %w", err)
 		}
 		fmt.Println(result.Summary())
+		if outPath := os.Getenv("HTS_CALIBRATE_OUT"); outPath != "" {
+			if err := calibration.SaveResultJSON(outPath, result); err != nil {
+				return fmt.Errorf("kalibrasyon JSON yazılamadı (%s): %w", outPath, err)
+			}
+		}
 	}
 
 	// ─── Ölçüm ───────────────────────────────────────────────────────────────

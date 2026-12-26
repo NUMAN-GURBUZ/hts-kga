@@ -34,6 +34,15 @@ type Handler interface {
 	Handle(ctx context.Context, rec htswire.Record, result core.Result) error
 }
 
+// FusionHandler, birleşik posterioru alan işleyicidir (ADR-40).
+//
+// Ayrı bir arayüzdür: tek-olay `Handler`'ı uygulayan mevcut işleyiciler
+// değişmeden çalışmaya devam eder. Tüketici bu arayüzü uygulamayan bir
+// işleyiciyle birleştirme yapmaz.
+type FusionHandler interface {
+	HandleFusion(ctx context.Context, group []htswire.Record, result core.FuseResult) error
+}
+
 // Flusher, tamponlu bir işleyicinin boşaltma yeteneğidir.
 //
 // Tüketici, offset commit'inden **önce** çağırır: tampon dolu kalıp offset
@@ -66,9 +75,17 @@ type Consumer struct {
 	seen    time.Time
 	log     *slog.Logger
 
-	analyzed int64
-	skipped  int64
-	foreign  int64
+	analyzed          int64
+	skipped           int64
+	foreign           int64
+	invalidSubscriber int64
+
+	// fusion, çok-olaylı birleştirmenin akış tarafıdır (ADR-40).
+	// nil ise birleştirme kapalıdır ve tek-olay yolu hiç etkilenmez.
+	fusion   *FusionBuffer
+	fuseSink FusionHandler
+	fused    int64
+	fuseSkip int64
 }
 
 // ConsumerConfig, tüketicinin kurulum parametreleridir.
@@ -102,6 +119,16 @@ type ConsumerConfig struct {
 	// IdleTimeout, hiç kayıt gelmediğinde tüketicinin kendiliğinden duracağı
 	// süredir; 0 ise süresiz çalışır (toplu koşum için — T-E04-08).
 	IdleTimeout time.Duration
+	// RecordsTopic, abone olunacak kayıt topic'idir.
+	//
+	// Boşsa üretim adı (`hts.records`) kullanılır; mevcut çağrı yerleri
+	// değişmeden çalışır. Entegrasyon testleri `hts.test.<run>.records`
+	// verir, böylece üretim topic'inden tüketim yapılmaz (Faz 2.4 Bölüm 3).
+	//
+	// Ground truth topic'i burada BİLİNÇLİ OLARAK yoktur: bu servis ona hiç
+	// abone olmaz ve yapılandırılabilir bir alan sunmak, yanlışlıkla abone
+	// olmanın yolunu açardı (kör test katman 1).
+	RecordsTopic string
 	// Logger, isteğe bağlıdır; nil ise slog.Default kullanılır.
 	Logger *slog.Logger
 }
@@ -130,9 +157,13 @@ func NewConsumer(cfg ConsumerConfig) (*Consumer, error) {
 	if err != nil {
 		return nil, fmt.Errorf("tüketici: %w", err)
 	}
+	recordsTopic := cfg.RecordsTopic
+	if recordsTopic == "" {
+		recordsTopic = kafka.TopicRecords
+	}
 	client, err := kgo.NewClient(append(base,
 		kgo.ConsumerGroup(cfg.Group),
-		kgo.ConsumeTopics(kafka.TopicRecords),
+		kgo.ConsumeTopics(recordsTopic),
 		// Offset yalnızca işlem başarıyla bittikten sonra ilerletilir:
 		// otomatik commit, hata durumunda işlenmemiş kaydı atlardı.
 		kgo.DisableAutoCommit(),
@@ -148,7 +179,7 @@ func NewConsumer(cfg ConsumerConfig) (*Consumer, error) {
 	if err := kafka.RegisterLagGauge(meter, client, cfg.Group); err != nil {
 		log.Warn("kafka lag ölçer kaydedilemedi", "hata", err)
 	}
-	return &Consumer{
+	c := &Consumer{
 		client:  client,
 		engine:  cfg.Engine,
 		handler: cfg.Handler,
@@ -157,7 +188,29 @@ func NewConsumer(cfg ConsumerConfig) (*Consumer, error) {
 		idle:    cfg.IdleTimeout,
 		seen:    time.Now(),
 		log:     log,
-	}, nil
+	}
+
+	// Birleştirme yalnızca İKİ koşul birden sağlanınca açılır: motor
+	// yapılandırılmış olmalı VE işleyici birleşik sonucu alabilmeli.
+	// Biri eksikse tek-olay yolu aynen çalışır; sessiz bir yarı-açık durum
+	// oluşmaz.
+	if cfg.Engine.FusionEnabled() {
+		sink, ok := cfg.Handler.(FusionHandler)
+		if !ok {
+			log.Warn("birleştirme yapılandırılmış ama işleyici FusionHandler değil — kapalı kalıyor",
+				"window", cfg.Engine.FusionWindow())
+		} else {
+			buf, err := NewFusionBuffer(cfg.Engine.FusionWindow())
+			if err != nil {
+				return nil, fmt.Errorf("tüketici: %w", err)
+			}
+			c.fusion, c.fuseSink = buf, sink
+			log.Info("çok-olaylı birleştirme açık (ADR-40)",
+				"window", cfg.Engine.FusionWindow(),
+				"grouping_key", "pseudo_msisdn")
+		}
+	}
+	return c, nil
 }
 
 // Run, bağlam iptal edilene kadar kayıtları tüketir.
@@ -174,6 +227,11 @@ func NewConsumer(cfg ConsumerConfig) (*Consumer, error) {
 // tüketim devam eder. Tek bir bozuk mesaj yüzünden 300.000 olayın işlenmemesi
 // kabul edilemez; ama sessizce yutulması da kabul edilemez.
 func (c *Consumer) Run(ctx context.Context) error {
+	// Son pencereler hiçbir zaman "bir sonraki kayıtla" kapanmaz; çıkışta
+	// elle kapatılmalıdır. İptal edilmiş bağlamla teslim edilemeyeceği için
+	// iptal zinciri koparılır — değerler (trace, tenant) korunur.
+	defer c.FlushFusion(context.WithoutCancel(ctx))
+
 	for {
 		if err := ctx.Err(); err != nil {
 			return nil
@@ -227,7 +285,14 @@ func (c *Consumer) Run(ctx context.Context) error {
 				eventsTotal.Add(msgCtx, 1, outcomeAttr("foreign_run"))
 				return
 			}
-			if !c.sampler.Includes(rec.EventID) {
+			included, err := checkRecordSample(c.sampler, c.log, rec, msg.Partition, msg.Offset)
+			if err != nil {
+				failed++
+				c.invalidSubscriber++
+				eventsTotal.Add(msgCtx, 1, outcomeAttr("invalid_subscriber"))
+				return
+			}
+			if !included {
 				c.skipped++
 				eventsTotal.Add(msgCtx, 1, outcomeAttr("sampled_out"))
 				return
@@ -255,6 +320,15 @@ func (c *Consumer) Run(ctx context.Context) error {
 			}
 			c.analyzed++
 			eventsTotal.Add(msgCtx, 1, outcomeAttr("analyzed"))
+
+			// Birleştirme, tek-olay yolunun ÜSTÜNE eklenir: kayıt zaten
+			// işlendi ve teslim edildi. Grup kapandığında birleşik posterior
+			// ayrıca üretilir.
+			if c.fusion != nil {
+				if closed := c.fusion.Add(rec); len(closed) > 0 {
+					c.emitFusion(msgCtx, closed)
+				}
+			}
 		})
 
 		if flusher, ok := c.handler.(Flusher); ok {
@@ -302,9 +376,79 @@ func (c *Consumer) Stats() (analyzed, skipped int64) {
 // Foreign, başka koşulara ait olduğu için atlanan kayıt sayısını döndürür.
 func (c *Consumer) Foreign() int64 { return c.foreign }
 
+// InvalidSubscriber, boş veya geçersiz abone kimliği nedeniyle fail-closed
+// reddedilen kayıt sayısını döndürür (`sampled_out` sayacından ayrıdır).
+func (c *Consumer) InvalidSubscriber() int64 { return c.invalidSubscriber }
+
+// checkRecordSample, kaydın örnekleme kararını hesaplar; geçersiz abone
+// kimliğinde hatayı açıkça loglar ve çağıranın `sampled_out` yerine
+// `invalid_subscriber` olarak işlemesini sağlar.
+func checkRecordSample(sampler sampling.Policy, log *slog.Logger, rec htswire.Record,
+	partition int32, offset int64) (bool, error) {
+
+	included, err := sampler.Includes(rec.PseudoMSISDN, rec.EventID)
+	if err != nil {
+		if log != nil {
+			log.Error("abone kimliği geçersiz, kayıt reddedildi (fail-closed)",
+				"event_id", rec.EventID,
+				"run_id", rec.RunID,
+				"partition", partition,
+				"offset", offset,
+				"hata", err)
+		}
+		return false, err
+	}
+	return included, nil
+}
+
 // Close, tüketiciyi kapatır.
 func (c *Consumer) Close() {
 	if c.client != nil {
 		c.client.Close()
 	}
 }
+
+// emitFusion, kapanan bir grubu birleştirir ve işleyiciye teslim eder.
+//
+// Hata **yutulmaz ama akışı durdurmaz**: birleştirme tek-olay yolunun üstüne
+// eklenen bir yetenektir; dejenere bir grup (boş kesişim) ya da d > d_max
+// beklenen durumlardır ve tek-olay tahminlerinin yazılmasını engellememelidir.
+func (c *Consumer) emitFusion(ctx context.Context, group []htswire.Record) {
+	if len(group) < 2 {
+		// Tek kayıtlık grup: birleştirme tek-olay Estimate'iyle özdeştir
+		// (ADR-40 N=1 kimliği), ayrıca yazmanın bilgi değeri yok.
+		return
+	}
+
+	res, err := c.engine.FuseGroup(group)
+	if err != nil {
+		c.fuseSkip++
+		c.log.Debug("grup birleştirilemedi",
+			"olay_sayısı", len(group), "hata", err)
+		return
+	}
+	if err := c.fuseSink.HandleFusion(ctx, group, res); err != nil {
+		c.fuseSkip++
+		c.log.Error("birleşik posterior teslim edilemedi",
+			"olay_sayısı", len(group), "hata", err)
+		return
+	}
+	c.fused++
+	c.log.Debug("birleşik posterior üretildi", slog.Any("fusion", res))
+}
+
+// FlushFusion, akış sonunda kalan açık grupları kapatır.
+//
+// Tüketici döngüsü çıkarken çağrılır: son pencere hiçbir zaman "bir sonraki
+// kayıtla" kapanmayacağı için, çağrılmazsa her abonenin son grubu kaybolurdu.
+func (c *Consumer) FlushFusion(ctx context.Context) {
+	if c.fusion == nil {
+		return
+	}
+	for _, group := range c.fusion.Flush() {
+		c.emitFusion(ctx, group)
+	}
+}
+
+// FusionStats, birleştirme sayaçlarıdır (üretilen, atlanan).
+func (c *Consumer) FusionStats() (fused, skipped int64) { return c.fused, c.fuseSkip }

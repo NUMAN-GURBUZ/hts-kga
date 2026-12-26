@@ -10,6 +10,7 @@ package config
 import (
 	"bytes"
 	"fmt"
+	"math"
 	"os"
 
 	"gopkg.in/yaml.v3"
@@ -43,9 +44,17 @@ type SimulationSection struct {
 // İşaretçi alanlar opsiyonel profil override'larıdır (ADR-17): YAML'da yoksa
 // MorphologyProfile varsayılanı geçerlidir.
 type NetworkSection struct {
-	SitesMin         int     `yaml:"sites_min"`
-	SitesMax         int     `yaml:"sites_max"`
-	RxSensitivityDBm float64 `yaml:"rx_sensitivity_dbm"`
+	SitesMin int `yaml:"sites_min"`
+	SitesMax int `yaml:"sites_max"`
+
+	// RxSensitivityDBm (`rx_sensitivity_dbm`), HTS-KGA simülasyon ve analiz
+	// motorunda **etkin kapsama / bağlantı edinim eşiği** (effective link-acquisition
+	// threshold) olarak kullanılır; 20 MHz tam taşıyıcı ısıl gürültü tabanı
+	// (`P_REFSENS ≈ -94 dBm`, 3GPP TS 36.101 Tablo 7.3.1-1) ile özdeş DEĞİLDİR
+	// (bkz. Faz 2.1 Bölüm 3). İsteğe bağlı `effective_coverage_threshold_dbm`
+	// alanı aynı eşiği açık adıyla tanımlamak için eşdeğer olarak desteklenir.
+	RxSensitivityDBm              float64  `yaml:"rx_sensitivity_dbm"`
+	EffectiveCoverageThresholdDBm *float64 `yaml:"effective_coverage_threshold_dbm"`
 
 	// ── Opsiyonel profil override'ları ──
 	InterSiteDistanceM *float64   `yaml:"inter_site_distance_m"`
@@ -55,13 +64,33 @@ type NetworkSection struct {
 	BeamWidthDeg       *float64   `yaml:"beam_width_deg"`
 	TiltDeg            *float64   `yaml:"tilt_deg"`
 	EIRPdBm            *float64   `yaml:"eirp_dbm"`
-	RMaxM              *float64   `yaml:"r_max_m"` // T-E02-05: RF modeli gelene kadar sabit
+	RMaxM              *float64   `yaml:"r_max_m"` // T-E02-05: açık r_max override'ı
 }
 
-// RadioSection, yayılım ve gölgeleme ayarları.
+// EffectiveRxThresholdDBm, etkin kapsama/edinim eşiğini döndürür.
+func (n NetworkSection) EffectiveRxThresholdDBm() float64 {
+	if n.EffectiveCoverageThresholdDBm != nil {
+		return *n.EffectiveCoverageThresholdDBm
+	}
+	return n.RxSensitivityDBm
+}
+
+// RadioSection, yayılım, gölgeleme ve 3GPP model geçerlilik (validity) ayarları.
 type RadioSection struct {
 	ShadowingSigmaDB float64 `yaml:"shadowing_sigma_db"` // σ_nominal; σ_eff = λ·σ_nominal
-	DMaxKM           float64 `yaml:"d_max_km"`           // profil DMaxKM'yi ezer
+	DMaxKM           float64 `yaml:"d_max_km"`           // profil LOS DMaxKM'yi ezer
+	DMaxNLOSKM       float64 `yaml:"d_max_nlos_km"`      // opsiyonel; profil NLOS DMaxNLOSKM'yi ezer
+
+	// MaxSupportKM, link bütçesinden çözülen `r_max` yarıçapına uygulanacak
+	// açık model-içi aday destek üst sınırıdır (km, örn. karma RMa/UMa için 5 km).
+	// 0 ise link bütçesi çözümü kırpılmaz (out-of-domain duyarlılık modu).
+	MaxSupportKM float64 `yaml:"max_support_km"`
+
+	// StrictModelValidity, etkinleştirildiğinde (`true`) hem envanter üretiminde
+	// hem analiz/deney katmanında 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1 LOS ve NLOS
+	// geçerlilik sınırlarını aşan hücre veya aday bağlara sessizce dışdeğerleme
+	// yapılmasını engeller (fail-closed, Faz 2.1 Bölüm 2).
+	StrictModelValidity bool `yaml:"strict_model_validity"`
 }
 
 // TimingAdvanceSection, TA ayarları (senaryo A/C açık, B/D kapalı).
@@ -76,21 +105,65 @@ type SampleSection struct {
 	ValidationEvents  int `yaml:"validation_events"` // 0 = 'V' kümesinin tamamı
 }
 
-// AnalysisSection, analiz motoru ayarları (ADR-07, ADR-03, ADR-14).
+// AnalysisSection, analiz motoru ayarları (ADR-07, ADR-03, ADR-14, ADR-36).
 type AnalysisSection struct {
 	GridResolutionM  float64       `yaml:"grid_resolution_m"` // hex merkez-merkez (ADR-07)
 	ContourLevels    []float64     `yaml:"contour_levels"`
 	NeighborMaxCount int           `yaml:"neighbor_max_count"`
 	Sample           SampleSection `yaml:"sample"`
+
+	// SearchWidthDeg, analiz **arama bölgesinin** açıklığıdır (derece, ADR-36).
+	//
+	// Sektörün fiziksel 3 dB hüzme genişliği DEĞİLDİR ve onunla
+	// karıştırılmamalıdır. Hüzme genişliği anten desenini (w_ang) ve B1 taban
+	// çizgisini tanımlar; bu alan yalnızca "hangi ızgara hücreleri aday olarak
+	// değerlendirilecek" sorusunu yanıtlar.
+	//
+	// # Neden 65° yanlıştı
+	//
+	// Bir sitedeki üç sektör aynı konumu, anten yüksekliğini, eğimi, EIRP'yi,
+	// LOS durumunu ve gölgelemeyi paylaşır (T-E02-11: ortam site düzeyinde
+	// çözülür). Aralarındaki tek fark anten deseni ve frekanstır, dolayısıyla
+	// site içi best-server kararı azimuta düşer ve her sektör **120°**'lik bir
+	// dilime hizmet eder (Σ = 360°). Arama bölgesi 65° iken kapsamanın üst
+	// sınırı 3·65/360 = %54,2'dir — ölçülen B1 kapsaması %57,7–60,4 ile bu
+	// tavanı doğruluyor. λ bu açığı kapatamaz (ADR-25).
+	//
+	// Varsayılan 180°, 120°'lik dilimi ve frekans asimetrisi payını (en kötü
+	// hâlde ~64,7° yarı açıklık) tamamen kapsar. Sert kesim yerine kütlenin
+	// şeklini w_nbr verir: başka bir hücrenin baskın olduğu bölge zaten
+	// bastırılır.
+	//
+	// 0 veya belirtilmemiş ise DefaultSearchWidthDeg uygulanır.
+	SearchWidthDeg float64 `yaml:"search_width_deg"`
+
+	// IncludeAngular, açısal anten ağırlığının (`w_ang`) olasılık çarpımına
+	// katılıp katılmayacağını belirleyen **tek doğruluk kaynağıdır** (ADR-39).
+	//
+	// Nil/belirtilmemiş ise ADR-39 üretim kararı olan `DefaultIncludeAngular`
+	// (`false`) uygulanır: anten hüzme zayıflaması `P_s(p)` ve `Δ(p)` içinde
+	// zaten yer aldığından üçüncü kez çarpılmaz. Kontrollü karşılaştırma
+	// deneyleri YAML'da açıkça `include_angular: true` veya `false` verebilir.
+	IncludeAngular *bool `yaml:"include_angular"`
 }
 
-// CalibrationSection, λ kalibrasyonu ayarları (ADR-02).
+// EffectiveIncludeAngular, aktif deney/kalibrasyon yapılandırmasındaki kanonik
+// `IncludeAngular` değerini döndürür (varsayılan: `false`, ADR-39).
+func (a AnalysisSection) EffectiveIncludeAngular() bool {
+	if a.IncludeAngular != nil {
+		return *a.IncludeAngular
+	}
+	return DefaultIncludeAngular
+}
+
+// CalibrationSection, λ kalibrasyonu ayarları (ADR-02, Faz 1.3).
 type CalibrationSection struct {
-	SplitRatio     float64 `yaml:"split_ratio"` // olay bazlı C/V ayrımı
+	SplitRatio     float64 `yaml:"split_ratio"` // abone bazlı C/V ayrımı oranı
 	LambdaMin      float64 `yaml:"lambda_min"`
 	LambdaMax      float64 `yaml:"lambda_max"`
 	TargetCoverage float64 `yaml:"target_coverage"`
 	Tolerance      float64 `yaml:"tolerance"`
+	EpsilonLambda  float64 `yaml:"epsilon_lambda"` // λ aralık yakınsama hassasiyeti (0 ise DefaultEpsilonLambda)
 	MaxIterations  int     `yaml:"max_iterations"`
 }
 
@@ -152,10 +225,27 @@ const (
 	DefaultMinFindingsForThreshold = 30
 )
 
-// PrivacySection, mahremiyet ayarları (ADR-15).
+// DefaultSearchWidthDeg, analiz arama bölgesinin varsayılan açıklığıdır (ADR-36).
+//
+// 180°, site içi best-server diliminin (tam 120°) ve frekans asimetrisinden
+// gelen en kötü hâl yarı açıklığının (~64,7°, yani 129,4° tam genişlik)
+// üstündedir. Daha dar bir bölge, üretici modelin gerçekten ürettiği konumların
+// bir kısmını yapısal olarak dışlar.
+const DefaultSearchWidthDeg = 180.0
+
+// DefaultIncludeAngular, ADR-39 kararı uyarınca açısal ağırlık (`w_ang`) çifte
+// sayımını kapatan kanonik varsayılandır (`false`).
+const DefaultIncludeAngular = false
+
+// DefaultEpsilonLambda, parantezli ikili aramada (bisection) λ aralığının
+// daraltılacağı varsayılan hassasiyet eşiğidir (`hi - lo <= EpsilonLambda`).
+const DefaultEpsilonLambda = 0.01
+
+// PrivacySection, mahremiyet ayarları (ADR-15, Faz 1.3).
 type PrivacySection struct {
-	KAnonymity  int    `yaml:"k_anonymity"`
-	HMACSaltEnv string `yaml:"hmac_salt_env"` // .env'den okunur; config'de değer tutulmaz
+	KAnonymity        int    `yaml:"k_anonymity"`
+	HMACSaltEnv       string `yaml:"hmac_salt_env"`        // .env'den okunur; config'de değer tutulmaz
+	HMACKeyVersionEnv string `yaml:"hmac_key_version_env"` // gizli olmayan anahtar sürüm etiketi ortam değişkeni
 }
 
 // APISection, S5 gateway sınırları (ADR-13).
@@ -211,6 +301,7 @@ func Parse(data []byte) (*Scenario, error) {
 		return nil, err
 	}
 	s.applyDetectionDefaults()
+	s.applyAnalysisDefaults()
 	if err := s.Validate(); err != nil {
 		return nil, err
 	}
@@ -238,6 +329,27 @@ func (s *Scenario) applyDetectionDefaults() {
 	// TimeBackstepToleranceS'in varsayılanı zaten 0'dır (ADR-29: katı karşılaştırma).
 }
 
+// applyAnalysisDefaults, analiz ve kalibrasyon bölümlerinin kanonik ADR
+// varsayılanlarını atar (ADR-36, ADR-39, Faz 1.3).
+//
+// `search_width_deg`, `include_angular` ve `epsilon_lambda` mevcut senaryo
+// dosyalarını kırmadan tek doğruluk kaynağı üzerinden çözümlenir.
+func (s *Scenario) applyAnalysisDefaults() {
+	if s.Analysis.SearchWidthDeg == 0 {
+		s.Analysis.SearchWidthDeg = DefaultSearchWidthDeg
+	}
+	if s.Analysis.IncludeAngular == nil {
+		def := DefaultIncludeAngular
+		s.Analysis.IncludeAngular = &def
+	}
+	if s.Calibration.EpsilonLambda == 0 {
+		s.Calibration.EpsilonLambda = DefaultEpsilonLambda
+	}
+	if s.Privacy.HMACKeyVersionEnv == "" {
+		s.Privacy.HMACKeyVersionEnv = "HMAC_KEY_VERSION"
+	}
+}
+
 // resolveProfile, ADR-17 factory'sini çalıştırır ve YAML override'larını uygular.
 func (s *Scenario) resolveProfile() error {
 	p, err := ProfileFor(s.Morphology)
@@ -251,6 +363,12 @@ func (s *Scenario) resolveProfile() error {
 	}
 	if s.Radio.DMaxKM > 0 {
 		p.DMaxKM = s.Radio.DMaxKM
+	}
+	if s.Radio.DMaxNLOSKM > 0 {
+		p.DMaxNLOSKM = s.Radio.DMaxNLOSKM
+	}
+	if s.Network.EffectiveCoverageThresholdDBm != nil && s.Network.RxSensitivityDBm == 0 {
+		s.Network.RxSensitivityDBm = *s.Network.EffectiveCoverageThresholdDBm
 	}
 
 	// Opsiyonel override'lar.
@@ -331,6 +449,10 @@ func (s *Scenario) Validate() error {
 		return fmt.Errorf("network.sites_max ≥ sites_min olmalı (%d < %d)",
 			s.Network.SitesMax, s.Network.SitesMin)
 	}
+	if s.Network.EffectiveCoverageThresholdDBm != nil && s.Network.RxSensitivityDBm != *s.Network.EffectiveCoverageThresholdDBm {
+		return fmt.Errorf("network.rx_sensitivity_dbm (%g) ile effective_coverage_threshold_dbm (%g) çelişiyor",
+			s.Network.RxSensitivityDBm, *s.Network.EffectiveCoverageThresholdDBm)
+	}
 	if s.Network.RxSensitivityDBm >= 0 {
 		return fmt.Errorf("network.rx_sensitivity_dbm negatif olmalı (%g)", s.Network.RxSensitivityDBm)
 	}
@@ -338,6 +460,9 @@ func (s *Scenario) Validate() error {
 	// Radyo
 	if s.Radio.ShadowingSigmaDB <= 0 {
 		return fmt.Errorf("radio.shadowing_sigma_db pozitif olmalı (%g)", s.Radio.ShadowingSigmaDB)
+	}
+	if s.Radio.MaxSupportKM < 0 || math.IsNaN(s.Radio.MaxSupportKM) || math.IsInf(s.Radio.MaxSupportKM, 0) {
+		return fmt.Errorf("radio.max_support_km negatif olmayan sonlu bir değer olmalı (%g)", s.Radio.MaxSupportKM)
 	}
 
 	// TA
@@ -360,6 +485,10 @@ func (s *Scenario) Validate() error {
 	}
 	if s.Analysis.NeighborMaxCount <= 0 {
 		return fmt.Errorf("analysis.neighbor_max_count pozitif olmalı (%d)", s.Analysis.NeighborMaxCount)
+	}
+	if !(s.Analysis.SearchWidthDeg > 0 && s.Analysis.SearchWidthDeg <= 360) {
+		return fmt.Errorf("analysis.search_width_deg (0,360] aralığında olmalı (%g)",
+			s.Analysis.SearchWidthDeg)
 	}
 	if s.Analysis.Sample.CalibrationEvents <= 0 {
 		return fmt.Errorf("analysis.sample.calibration_events pozitif olmalı (%d)",
@@ -384,6 +513,10 @@ func (s *Scenario) Validate() error {
 	}
 	if s.Calibration.Tolerance <= 0 {
 		return fmt.Errorf("calibration.tolerance pozitif olmalı (%g)", s.Calibration.Tolerance)
+	}
+	if s.Calibration.EpsilonLambda < 0 || s.Calibration.EpsilonLambda >= (s.Calibration.LambdaMax-s.Calibration.LambdaMin) {
+		return fmt.Errorf("calibration.epsilon_lambda (0, lambda_max-lambda_min) aralığında olmalı (%g)",
+			s.Calibration.EpsilonLambda)
 	}
 	if s.Calibration.MaxIterations <= 0 {
 		return fmt.Errorf("calibration.max_iterations pozitif olmalı (%d)", s.Calibration.MaxIterations)

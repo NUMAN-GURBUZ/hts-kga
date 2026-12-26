@@ -1,0 +1,71 @@
+# configs/sensitivity_rural_ta_out_of_domain.yaml — DUYARLILIK SENARYOSU (ANA DENEY DEĞİLDİR)
+#
+# Faz 2.1 Bölüm 2: Mevcut ~30.9 km (800 MHz link-budget kökü) kırsal yapılandırma
+# silinmemiş; 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1 sınırlarını (RMa LOS ≤ 10 km,
+# RMa NLOS ≤ 5 km) bilinçli olarak aşan ayrı bir OUT-OF-DOMAIN duyarlılık
+# konfigürasyonu olarak korunmuştur (`strict_model_validity: false`).
+run:
+  scenario: "C"
+  name: "Duyarlılık — Kırsal + TA Var (30.9 km Out-of-Domain Extrapolation)"
+  seed: 42
+
+morphology: "rural"
+
+area:
+  origin_lat: 38.6748
+  origin_lon: 39.2225
+  radius_km: 20
+
+simulation:
+  agents: 1000
+  duration_days: 30
+  tick_minutes: 5
+
+network:
+  sites_min: 100
+  sites_max: 150
+  rx_sensitivity_dbm: -110
+
+radio:
+  shadowing_sigma_db: 7
+  d_max_km: 10
+  strict_model_validity: false
+
+timing_advance:
+  enabled: true
+  technology: "LTE"
+
+analysis:
+  grid_resolution_m: 150
+  contour_levels: [0.50, 0.90, 0.95]
+  neighbor_max_count: 8
+  search_width_deg: 180
+  sample:
+    calibration_events: 2000
+    validation_events: 3000
+
+calibration:
+  split_ratio: 0.80
+  lambda_min: 0.5
+  lambda_max: 3.0
+  target_coverage: 0.90
+  tolerance: 0.005
+  max_iterations: 12
+
+integrity:
+  max_velocity_kmh: 300
+  injection_rate: 0.02
+  rule_weights: {1: 0.2, 2: 0.2, 3: 0.2, 4: 0.2, 5: 0.2}
+  detection:
+    velocity_margin_cap: 1.0e6
+    time_backstep_tolerance_s: 0
+    activity_min_support: 2
+    min_findings_for_threshold: 30
+
+privacy:
+  k_anonymity: 5
+  hmac_salt_env: "HMAC_SALT"
+
+api:
+  max_geometries_per_request: 500
+

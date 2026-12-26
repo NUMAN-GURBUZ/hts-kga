@@ -16,6 +16,24 @@ services:
     image: timescale/timescaledb-ha:pg15-latest
     container_name: hts-postgres
     restart: unless-stopped
+    # Paylaşımlı bellek — Faz 2.5.
+    #
+    # Docker varsayılanı 64 MB'tır ve PostgreSQL'in paralel hash join'i
+    # 2,5 milyon satırlı `hts_records ⋈ ground_truth` birleşiminde bunu
+    # aşıyor:
+    #
+    #   ERROR: could not resize shared memory segment … No space left on device
+    #
+    # Ölçüldü: `make verify-integrity` (tablo genelindeki ADR-01 denetimi) bu
+    # yüzden düşüyordu; `max_parallel_workers_per_gather = 0` ile sorgu
+    # tamamlanıyor, yani veri değil bellek sorunu. Koşu başına çalışan
+    # `verify_integrity(run_id)` fonksiyonu küçük kümelerde çalıştığı için
+    # etkilenmiyordu ve sorun pilot ölçeğine kadar görünmedi.
+    #
+    # 1 GB, mevcut veri hacminin (hts_records 1,2 GB) paralel birleşimi için
+    # yeterli paydır. DEĞİŞİKLİK KONTEYNERİN YENİDEN OLUŞTURULMASINI GEREKTİRİR
+    # (`make infra-up` yeterli; volume'lara dokunulmaz).
+    shm_size: 1gb
     environment:
       POSTGRES_USER:     ${POSTGRES_USER:-hts_admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hts_dev_password_2024}
@@ -185,6 +203,39 @@ services:
       KAFKA_BROKERS:        kafka:9095
       KAFKA_SASL_USER:      svc_analysis
       KAFKA_SASL_PASSWORD:  ${KAFKA_PW_ANALYSIS:-analysis_dev_pw}
+      HTS_ANALYSIS_DB_USER:     svc_analysis
+      HTS_ANALYSIS_DB_PASSWORD: ${HTS_ANALYSIS_DB_PASSWORD:-analysis_dev_pw}
+    volumes:
+      - ../../configs:/configs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Integrity Engine (Bütünlük Motoru) servisi — (ADR-27..31, ADR-41)
+  # ─────────────────────────────────────────────────────────────────────────────
+  integrity:
+    build:
+      context: ../..
+      dockerfile: deployments/compose/integrity.Dockerfile
+    profiles: ["integrity"]
+    env_file: ../../.env
+    environment:
+      HTS_INTEGRITY_MODE:       ${HTS_INTEGRITY_MODE:-all}
+      HTS_CONFIG:               ${HTS_CONFIG:-/configs/urban_ta.yaml}
+      HTS_RUN_ID:               ${HTS_RUN_ID:-}
+      HTS_IDLE_TIMEOUT:         ${HTS_IDLE_TIMEOUT:-20s}
+      POSTGRES_HOST:            postgres
+      REDIS_ADDR:               redis:6379
+      KAFKA_BROKERS:            kafka:9095
+      KAFKA_SASL_USER:          svc_integrity
+      KAFKA_SASL_PASSWORD:      ${KAFKA_PW_INTEGRITY:-integrity_dev_pw}
+      HTS_INTEGRITY_DB_USER:     svc_integrity
+      HTS_INTEGRITY_DB_PASSWORD: ${HTS_INTEGRITY_DB_PASSWORD:-integrity_dev_pw}
     volumes:
       - ../../configs:/configs:ro
     depends_on:

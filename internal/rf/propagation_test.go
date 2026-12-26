@@ -178,55 +178,96 @@ func TestRegister(t *testing.T) {
 	}
 }
 
-// TestCheckValidity, TR 38.901 uygulanabilirlik sınırlarının bildirildiğini sınar.
+// TestCheckValidity, 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1 LOS ve NLOS yatay
+// geçerlilik sınırlarının ayrı ayrı ve karma (LOS+NLOS) kipte doğrulandığını sınar:
+//   - UMa LOS : <= 5.000 m,  UMa NLOS : <= 5.000 m
+//   - RMa LOS : <= 10.000 m, RMa NLOS : <= 5.000 m
 func TestCheckValidity(t *testing.T) {
 	uma, _ := ModelFor(config.ModelUMa)
 	rma, _ := ModelFor(config.ModelRMa)
 
-	t.Run("kentsel geçerli bağ", func(t *testing.T) {
-		l := Link{D2DM: 2000, HBSm: urbanHBSm, HUTm: UTHeightM, FreqMHz: 2100}
-		if err := CheckValidity(uma, l); err != nil {
-			t.Errorf("geçerli bağ reddedildi: %v", err)
+	t.Run("UMa_LOS_5km_Kabul_Ve_Asim_Red", func(t *testing.T) {
+		okLink := Link{D2DM: 5000, HBSm: urbanHBSm, HUTm: UTHeightM, FreqMHz: 2100, LOS: true}
+		if err := CheckValidity(uma, okLink); err != nil {
+			t.Errorf("5 km UMa LOS geçerli olmalı: %v", err)
+		}
+		badLink := okLink
+		badLink.D2DM = 5001
+		if err := CheckValidity(uma, badLink); err == nil || !strings.Contains(err.Error(), "d_2D") {
+			t.Fatalf("5001 m UMa LOS reddedilmeliydi, hata=%v", err)
 		}
 	})
 
-	t.Run("kentsel mesafe aşımı", func(t *testing.T) {
-		l := Link{D2DM: 6000, HBSm: urbanHBSm, HUTm: UTHeightM, FreqMHz: 2100}
-		err := CheckValidity(uma, l)
-		if err == nil {
-			t.Fatal("5 km aşımı bildirilmeliydi")
+	t.Run("UMa_NLOS_5km_Kabul_Ve_Asim_Red", func(t *testing.T) {
+		okLink := Link{D2DM: 5000, HBSm: urbanHBSm, HUTm: UTHeightM, FreqMHz: 2100, LOS: false}
+		if err := CheckValidity(uma, okLink); err != nil {
+			t.Errorf("5 km UMa NLOS geçerli olmalı: %v", err)
 		}
-		if !strings.Contains(err.Error(), "d_2D") {
-			t.Errorf("hata mesajı mesafeyi belirtmeli: %v", err)
+		badLink := okLink
+		badLink.D2DM = 5001
+		if err := CheckValidity(uma, badLink); err == nil || !strings.Contains(err.Error(), "NLOS") {
+			t.Fatalf("5001 m UMa NLOS reddedilmeliydi, hata=%v", err)
 		}
 	})
 
-	// Sprint 1 teknik borcu #3: kırsalda r_max = 20 km, RMa sınırı 10 km.
-	t.Run("kırsal r_max dışdeğerlemesi", func(t *testing.T) {
-		l := Link{D2DM: 20000, HBSm: ruralHBSm, HUTm: UTHeightM, FreqMHz: 900}
-		err := CheckValidity(rma, l)
-		if err == nil {
-			t.Fatal("20 km, RMa 10 km sınırını aşıyor — bildirilmeliydi")
+	t.Run("RMa_NLOS_5km_Kabul_Ve_8km_Red", func(t *testing.T) {
+		okNLOS := Link{D2DM: 5000, HBSm: ruralHBSm, HUTm: UTHeightM, FreqMHz: 800, LOS: false}
+		if err := CheckValidity(rma, okNLOS); err != nil {
+			t.Errorf("5 km RMa NLOS geçerli olmalı (TR 38.901 Tablo 7.4.1-1): %v", err)
 		}
-		t.Logf("beklenen dışdeğerleme uyarısı: %v", err)
+		overNLOS := okNLOS
+		overNLOS.D2DM = 5001
+		if err := CheckValidity(rma, overNLOS); err == nil {
+			t.Fatal("5001 m RMa NLOS sınırı (5 km) aşıyor — reddedilmeliydi")
+		}
+		eightKMNLOS := okNLOS
+		eightKMNLOS.D2DM = 8000
+		if err := CheckValidity(rma, eightKMNLOS); err == nil {
+			t.Fatal("8 km RMa NLOS, tekil 10 km kontrolüyle kaçmamalı — 5 km NLOS sınırıyla reddedilmeliydi")
+		}
 	})
 
-	t.Run("kırsal geçerli bağ", func(t *testing.T) {
-		l := Link{D2DM: 8000, HBSm: ruralHBSm, HUTm: UTHeightM, FreqMHz: 900}
-		if err := CheckValidity(rma, l); err != nil {
-			t.Errorf("8 km kırsal bağ geçerli olmalı: %v", err)
+	t.Run("RMa_LOS_10km_Kabul_Ve_Asim_Red", func(t *testing.T) {
+		eightKMLOS := Link{D2DM: 8000, HBSm: ruralHBSm, HUTm: UTHeightM, FreqMHz: 900, LOS: true}
+		if err := CheckValidity(rma, eightKMLOS); err != nil {
+			t.Errorf("8 km RMa LOS geçerli olmalı: %v", err)
+		}
+		tenKMLOS := Link{D2DM: 10000, HBSm: ruralHBSm, HUTm: UTHeightM, FreqMHz: 800, LOS: true}
+		if err := CheckValidity(rma, tenKMLOS); err != nil {
+			t.Errorf("10 km RMa LOS geçerli olmalı (TR 38.901 Tablo 7.4.1-1): %v", err)
+		}
+		overLOS := tenKMLOS
+		overLOS.D2DM = 10001
+		if err := CheckValidity(rma, overLOS); err == nil {
+			t.Fatal("10001 m RMa LOS sınırı (10 km) aşıyor — reddedilmeliydi")
+		}
+	})
+
+	t.Run("Mixed_LOS_NLOS_5km_Ortak_Sinir", func(t *testing.T) {
+		rma5km := Link{D2DM: 5000, HBSm: ruralHBSm, HUTm: UTHeightM, FreqMHz: 800}
+		if err := CheckMixedValidity(rma, rma5km); err != nil {
+			t.Errorf("5 km karma RMa (LOS+NLOS) geçerli olmalı: %v", err)
+		}
+		rma6km := rma5km
+		rma6km.D2DM = 6000
+		if err := CheckMixedValidity(rma, rma6km); err == nil {
+			t.Fatal("6 km karma RMa (LOS+NLOS) NLOS 5 km sınırı nedeniyle reddedilmeliydi")
+		}
+		uma5km := Link{D2DM: 5000, HBSm: urbanHBSm, HUTm: UTHeightM, FreqMHz: 1800}
+		if err := CheckMixedValidity(uma, uma5km); err != nil {
+			t.Errorf("5 km karma UMa geçerli olmalı: %v", err)
 		}
 	})
 
 	t.Run("frekans aşımı", func(t *testing.T) {
-		l := Link{D2DM: 1000, HBSm: urbanHBSm, HUTm: UTHeightM, FreqMHz: 300}
+		l := Link{D2DM: 1000, HBSm: urbanHBSm, HUTm: UTHeightM, FreqMHz: 300, LOS: true}
 		if err := CheckValidity(uma, l); err == nil {
 			t.Error("500 MHz altı bildirilmeliydi")
 		}
 	})
 
 	t.Run("anten yüksekliği aşımı", func(t *testing.T) {
-		l := Link{D2DM: 1000, HBSm: 200, HUTm: UTHeightM, FreqMHz: 900}
+		l := Link{D2DM: 1000, HBSm: 200, HUTm: UTHeightM, FreqMHz: 900, LOS: true}
 		if err := CheckValidity(rma, l); err == nil {
 			t.Error("150 m üstü h_BS bildirilmeliydi")
 		}

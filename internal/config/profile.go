@@ -106,7 +106,8 @@ type MorphologyProfile struct {
 	AgentHomeWorkMinKM float64          // ev–iş mesafesi alt sınırı (T-E02-07)
 	AgentHomeWorkMaxKM float64          // ev–iş mesafesi üst sınırı (T-E02-07)
 	CommuteSpeedKMH    float64          // yolculuk hızı (T-E02-09)
-	DMaxKM             float64          // yayılım modeli geçerlilik sınırı
+	DMaxKM             float64          // yayılım modeli LOS yatay geçerlilik sınırı (TR 38.901 Tablo 7.4.1-1)
+	DMaxNLOSKM         float64          // yayılım modeli NLOS yatay geçerlilik sınırı (TR 38.901 Tablo 7.4.1-1)
 
 	// ── Sektör varsayılanları (T-E02-04) ──
 	BeamWidthDeg float64 // yatay 3 dB hüzme genişliği
@@ -138,6 +139,7 @@ func urbanProfile() MorphologyProfile {
 		AgentHomeWorkMaxKM: 8,
 		CommuteSpeedKMH:    30,
 		DMaxKM:             5,
+		DMaxNLOSKM:         5,
 		BeamWidthDeg:       65,
 		TiltDeg:            6,
 		EIRPdBm:            58,
@@ -164,6 +166,7 @@ func ruralProfile() MorphologyProfile {
 		AgentHomeWorkMaxKM: 25,
 		CommuteSpeedKMH:    70,
 		DMaxKM:             10,
+		DMaxNLOSKM:         5,
 		BeamWidthDeg:       65,
 		TiltDeg:            3,
 		EIRPdBm:            62,
@@ -187,6 +190,16 @@ func ProfileFor(m Morphology) (MorphologyProfile, error) {
 // AreaRadiusM, kapsama yarıçapını metre cinsinden döndürür (ENU hesapları için).
 func (p MorphologyProfile) AreaRadiusM() float64 {
 	return p.AreaRadiusKM * 1000
+}
+
+// MaxMixedDomainM, LOS ve NLOS bileşenlerinin birlikte kullanıldığı senaryolarda
+// TR 38.901 Tablo 7.4.1-1 ortak yatay geçerlilik sınırını metre cinsinden döndürür.
+func (p MorphologyProfile) MaxMixedDomainM() float64 {
+	nlos := p.DMaxNLOSKM
+	if nlos <= 0 {
+		nlos = p.DMaxKM
+	}
+	return math.Min(p.DMaxKM, nlos) * 1000
 }
 
 // Validate, profilin fiziksel olarak tutarlı olup olmadığını denetler.

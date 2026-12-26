@@ -84,10 +84,19 @@ func TestContours_MassReachesLevel(t *testing.T) {
 			if c.Mass < c.Level-density.MassTolerance {
 				t.Errorf("%s: %.2f konturu yalnızca %g kütle topluyor", tc.name, c.Level, c.Mass)
 			}
-			last := mass[c.Cells[len(c.Cells)-1]]
-			if c.Mass-last >= c.Level {
-				t.Errorf("%s: %.2f konturu gereksiz hücre içeriyor (son hücresiz kütle %g ≥ %g)",
-					tc.name, c.Level, c.Mass-last, c.Level)
+			// Tie-inclusive HPD minimalliği: sınır yoğunluğundaki eşit-kütle katmanı
+			// çıkarıldığında kalan kütle hedefin altına düşmelidir; aksi hâlde daha
+			// yüksek bir yoğunluk eşiği (daha küçük üst-seviye kümesi) aynı güveni verirdi.
+			boundaryMass := mass[c.Cells[len(c.Cells)-1]]
+			tieLayerMass := 0.0
+			for _, cell := range c.Cells {
+				if massesTied(mass[cell], boundaryMass) {
+					tieLayerMass += mass[cell]
+				}
+			}
+			if c.Mass-tieLayerMass >= c.Level {
+				t.Errorf("%s: %.2f konturu gereksiz yoğunluk katmanı içeriyor (sınır katmansız kütle %g ≥ %g)",
+					tc.name, c.Level, c.Mass-tieLayerMass, c.Level)
 			}
 		}
 	}
@@ -363,6 +372,208 @@ func TestContours_PartCountDistribution(t *testing.T) {
 			p95 := counts[(len(counts)*95)/100]
 			t.Logf("%s · M@%.0f%%: part_count medyan=%d p95=%d maks=%d (%d olay)",
 				tc.name, level*100, p50, p95, counts[len(counts)-1], len(counts))
+		}
+	}
+}
+
+// TestContours_M0Uniform_TieInclusiveFullSupport, Faz 2.1 Bölüm 1 kabul koşullarını sınar:
+//   - M0 uniform dağılımında @50, @90 ve @95 seviyelerinin tamamı tam destek bölgesini verir.
+//   - Her üç seviyede raporlanan gerçek sonsal kütle `Mass == 1.0` olur.
+//   - Analitik `ExpectedRandomizedAreaM2` ise α · |R| · A_hex olarak ayrı hesaplanır.
+func TestContours_M0Uniform_TieInclusiveFullSupport(t *testing.T) {
+	inv := buildNetwork(t, urbanProfile())
+	grid := mustGrid(t, 100)
+	opts := DefaultOptions(testConfig(urbanProfile()), 8)
+	opts.SearchWidthDeg = 180
+
+	res, err := EstimateVariant(record(inv, 0, intPtr(10)), inv, grid, opts, ModelM0)
+	if err != nil {
+		t.Fatalf("EstimateVariant(M0): %v", err)
+	}
+	contours, err := Contours(res.Mass, grid, planLevels)
+	if err != nil {
+		t.Fatalf("Contours: %v", err)
+	}
+
+	fullCount := len(res.Mass)
+	fullArea := float64(fullCount) * grid.CellAreaM2()
+	for _, c := range contours {
+		if len(c.Cells) != fullCount {
+			t.Fatalf("M0@%.0f%%: hücre sayısı %d, tam destek %d beklenirdi (tie-inclusive HPD)",
+				c.Level*100, len(c.Cells), fullCount)
+		}
+		if math.Abs(c.Mass-1.0) > 1e-9 {
+			t.Fatalf("M0@%.0f%%: gerçek sonsal kütle %.12f != 1.0", c.Level*100, c.Mass)
+		}
+		expRand := ExpectedRandomizedAreaM2(fullCount, grid.CellAreaM2(), c.Level)
+		if math.Abs(expRand-c.Level*fullArea) > 1e-9 {
+			t.Fatalf("ExpectedRandomizedAreaM2(%.2f) = %g != %g", c.Level, expRand, c.Level*fullArea)
+		}
+	}
+}
+
+// rotateAxial60, sivri uçlu (pointy-top) eksenel hex koordinatını orijin etrafında
+// saat yönünün tersine `steps * 60°` döndürür (`q + r + s = 0` küp dönüşümü).
+func rotateAxial60(a geo.Axial, steps int) geo.Axial {
+	q, r, s := a.Q, a.R, -a.Q-a.R
+	steps = ((steps % 6) + 6) % 6
+	for k := 0; k < steps; k++ {
+		q, r, s = -r, -s, -q
+	}
+	return geo.Axial{Q: q, R: r}
+}
+
+// TestContours_M0Uniform_OrientationAndRotationInvariance, Faz 2.1 Bölüm 1 kabul koşullarını sınar:
+//   - Hücrelerin coğrafi sıralaması veya harita ekleme düzeni kontur kümesini etkilemez.
+//   - Aday hücrelerin koordinatları 60°/120°/180°/240°/300° döndürüldüğünde seçilen kontur
+//     kümesi döndürülmüş aday kümesiyle birebir eşdeğerdir ve Centroid aynı açıyla döner.
+//   - Güneye bakan (180°) ve kuzeye bakan (0°) simetrik sektörlerde @50/@90/@95 yön yanlılığı üretmez.
+func TestContours_M0Uniform_OrientationAndRotationInvariance(t *testing.T) {
+	grid := mustGrid(t, 100)
+	secNorth, err := geometry.NewSector(geo.Point{}, 0, 180, 1500)
+	if err != nil {
+		t.Fatalf("NewSector: %v", err)
+	}
+	baseCells := grid.Region(secNorth)
+	if len(baseCells) == 0 {
+		t.Fatal("baz aday kümesi boş")
+	}
+
+	uniformMass := make(map[geo.Axial]float64, len(baseCells))
+	w := 1.0 / float64(len(baseCells))
+	// Rastgele permütasyonla ekle
+	rng := rand.New(rand.NewSource(20261127))
+	perm := rng.Perm(len(baseCells))
+	for _, idx := range perm {
+		uniformMass[baseCells[idx]] = w
+	}
+
+	baseContours, err := Contours(uniformMass, grid, planLevels)
+	if err != nil {
+		t.Fatalf("Contours(base): %v", err)
+	}
+	baseCentroid := baseContours[0].Centroid
+
+	// 1..5 × 60° eksenel koordinat dönüşümlerinde tam eşdeğerlik kontrolü
+	for step := 1; step < 6; step++ {
+		rotMass := make(map[geo.Axial]float64, len(baseCells))
+		wantSet := make(map[geo.Axial]struct{}, len(baseCells))
+		for _, a := range baseCells {
+			ra := rotateAxial60(a, step)
+			rotMass[ra] = w
+			wantSet[ra] = struct{}{}
+		}
+
+		rotContours, err := Contours(rotMass, grid, planLevels)
+		if err != nil {
+			t.Fatalf("rotasyon %d×60°: Contours: %v", step, err)
+		}
+		angleRad := float64(step) * math.Pi / 3.0
+		wantCX := baseCentroid.X*math.Cos(angleRad) - baseCentroid.Y*math.Sin(angleRad)
+		wantCY := baseCentroid.X*math.Sin(angleRad) + baseCentroid.Y*math.Cos(angleRad)
+
+		for _, c := range rotContours {
+			if len(c.Cells) != len(baseCells) {
+				t.Fatalf("rotasyon %d×60° @%.0f%%: hücre sayısı %d != %d",
+					step, c.Level*100, len(c.Cells), len(baseCells))
+			}
+			for _, cell := range c.Cells {
+				if _, ok := wantSet[cell]; !ok {
+					t.Fatalf("rotasyon %d×60° @%.0f%%: beklenmeyen hücre %v", step, c.Level*100, cell)
+				}
+			}
+			if math.Hypot(c.Centroid.X-wantCX, c.Centroid.Y-wantCY) > 1e-6 {
+				t.Fatalf("rotasyon %d×60° @%.0f%%: merkez (%.6f, %.6f) != döndürülmüş merkez (%.6f, %.6f)",
+					step, c.Level*100, c.Centroid.X, c.Centroid.Y, wantCX, wantCY)
+			}
+		}
+	}
+}
+
+// TestContours_M1EqualTARingLayerNotSplit ve TestContours_TieInclusivePreservesDistinctContinuousVariants,
+// M1'de eşit TA halka yoğunluklarının coğrafi `(R, Q)` sırasıyla keyfî bölünmediğini ve
+// sürekli yoğunluklu M2/M3 varyantlarının etkilenmediğini doğrular (Faz 2.1 Bölüm 1 & 5).
+func TestContours_M1EqualTARingLayerNotSplit(t *testing.T) {
+	grid := mustGrid(t, 50)
+	sec, err := geometry.NewSector(geo.Point{}, 90, 180, 1200) // doğuya bakan sektör (kuzey-güney simetrik!)
+	if err != nil {
+		t.Fatalf("NewSector: %v", err)
+	}
+	region := grid.Region(sec)
+	win, err := geometry.NewWindow(8, 1) // LTE TA=8 halkası (~625–703 m)
+	if err != nil {
+		t.Fatalf("NewWindow: %v", err)
+	}
+	polys := make([][]geo.Point, len(region))
+	for i, a := range region {
+		polys[i] = grid.Corners(a)
+	}
+	taWeights, _ := win.Weights(polys, geo.Point{})
+	mass, err := density.Normalize(region, taWeights)
+	if err != nil {
+		t.Fatalf("Normalize(M1): %v", err)
+	}
+
+	// Tam örtüşen iç halka hücrelerini (`taWeight == 1.0`) say
+	maxMass := 0.0
+	for _, m := range mass {
+		if m > maxMass {
+			maxMass = m
+		}
+	}
+	fullRingCells := 0
+	for _, m := range mass {
+		if massesTied(m, maxMass) {
+			fullRingCells++
+		}
+	}
+	if fullRingCells < 4 {
+		t.Fatalf("test kurulumunda yeterli eşit-ağırlıklı TA halka hücresi yok (%d)", fullRingCells)
+	}
+
+	// Küçük bir güven seviyesinde bile (örn. @20, tam halka kütlesinden küçük) tam örtüşen
+	// TA halka hücreleri güney-kuzey diye ikiye bölünmemeli; tamamı birlikte seçilmeli!
+	c20, err := Contours(mass, grid, []float64{0.20})
+	if err != nil {
+		t.Fatalf("Contours(@20): %v", err)
+	}
+	if len(c20[0].Cells) < fullRingCells {
+		t.Fatalf("M1 eşit ağırlıklı TA iç halkası keyfî bölündü: seçilen=%d < eşit-yoğunluklu=%d",
+			len(c20[0].Cells), fullRingCells)
+	}
+
+	// Kuzey (Y > 0) ve güney (Y < 0) yarı-dilim simetrisi korunmalı
+	north, south := 0, 0
+	for _, a := range c20[0].Cells {
+		pt := grid.Center(a)
+		if pt.Y > 1e-6 {
+			north++
+		} else if pt.Y < -1e-6 {
+			south++
+		}
+	}
+	if north != south {
+		t.Fatalf("doğuya bakan simetrik M1 TA halkasında kuzey (%d) != güney (%d) — yön yanlılığı var!",
+			north, south)
+	}
+
+	// M2 ve M3 sürekli radyo posteriyorlarında farklı hücre kütlelerinin korunması
+	inv := buildNetwork(t, urbanProfile())
+	m3Grid := mustGrid(t, 100)
+	opts := DefaultOptions(testConfig(urbanProfile()), 8)
+	opts.SearchWidthDeg = 180
+	for _, mv := range []ModelVariant{ModelM2, ModelM3} {
+		res, err := EstimateVariant(record(inv, 0, intPtr(8)), inv, m3Grid, opts, mv)
+		if err != nil {
+			t.Fatalf("EstimateVariant(%s): %v", mv, err)
+		}
+		cs, err := Contours(res.Mass, m3Grid, planLevels)
+		if err != nil {
+			t.Fatalf("Contours(%s): %v", mv, err)
+		}
+		if !(len(cs[0].Cells) < len(cs[1].Cells) && len(cs[1].Cells) < len(cs[2].Cells)) {
+			t.Fatalf("%s sürekli posteriyorunda @50 < @90 < @95 katı sıralaması bozuldu: %d, %d, %d",
+				mv, len(cs[0].Cells), len(cs[1].Cells), len(cs[2].Cells))
 		}
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"runtime/debug"
 	"time"
 
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -20,14 +21,26 @@ type Pool struct {
 }
 
 // NewPool, DSN'den bağlantı havuzu açar ve ping ile doğrular.
-//
-// DSN .env'den gelir (POSTGRES_* değişkenleri); bu paket ortam değişkeni okumaz.
+// Rol denetimi yapılmaz (admin araçları veya genel sorgular için geriye dönük uyumlu).
 func NewPool(ctx context.Context, dsn string) (*Pool, error) {
+	return NewPoolWithRole(ctx, dsn, "")
+}
+
+// NewPoolWithRole, DSN'den bağlantı havuzu açar, AfterConnect kancasıyla
+// her yeni fiziksel bağlantıda oturum rolünü doğrular (ADR-41) ve ping ile doğrular.
+// expectedRole boş ise ("") rol denetimi atlanır.
+func NewPoolWithRole(ctx context.Context, dsn string, expectedRole string) (*Pool, error) {
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
 		return nil, fmt.Errorf("postgres DSN çözümlenemedi: %w", err)
 	}
 	cfg.MaxConnIdleTime = 5 * time.Minute
+
+	if expectedRole != "" {
+		cfg.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
+			return AssertSessionRole(ctx, conn, expectedRole)
+		}
+	}
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {

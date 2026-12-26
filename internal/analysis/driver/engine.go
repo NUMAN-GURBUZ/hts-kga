@@ -36,6 +36,12 @@ type Engine struct {
 	options   core.Options
 	tech      ta.Technology
 	taEnabled bool
+
+	// fusion, çok-olaylı birleştirmenin parametreleridir (ADR-40).
+	// fusionEnabled false ise FuseGroup hata döndürür ve tek-olay yolu
+	// hiçbir şekilde etkilenmez.
+	fusion        core.FuseOptions
+	fusionEnabled bool
 }
 
 // EngineConfig, sürücü çekirdeğinin kurulum parametreleridir.
@@ -50,6 +56,16 @@ type EngineConfig struct {
 	Technology ta.Technology
 	// TAEnabled, senaryoda TA olup olmadığıdır.
 	TAEnabled bool
+
+	// Fusion, çok-olaylı birleştirmenin parametreleridir (ADR-40).
+	//
+	// Sıfır değeri "birleştirme kapalı" demektir; motor yalnızca tek-olay
+	// yolunu sunar. Açmak için en azından Window > 0 verilmelidir.
+	//
+	// `Fusion.Options` **yok sayılır**: birleştirme, tek-olay motorunun
+	// `Options`ını aynen kullanır. İkisinin ayrışması, birleşik posteriorun
+	// tek-olay posterioruyla karşılaştırılamaz olması demek olurdu.
+	Fusion core.FuseOptions
 }
 
 // NewEngine, sürücü çekirdeğini kurar.
@@ -66,13 +82,27 @@ func NewEngine(cfg EngineConfig) (*Engine, error) {
 		return nil, fmt.Errorf("sürücü: %w", err)
 	}
 
-	return &Engine{
+	eng := &Engine{
 		inventory: cfg.Inventory,
 		grid:      cfg.Grid,
 		options:   cfg.Options,
 		tech:      cfg.Technology,
 		taEnabled: cfg.TAEnabled,
-	}, nil
+	}
+
+	if cfg.Fusion.Window > 0 {
+		fusion := cfg.Fusion
+		fusion.Options = cfg.Options
+		if err := fusion.Alpha.Validate(); err != nil {
+			return nil, fmt.Errorf("sürücü: birleştirme: %w", err)
+		}
+		if fusion.MaxDistinct < 0 {
+			return nil, fmt.Errorf("sürücü: birleştirme: d_max negatif olamaz (%d)", fusion.MaxDistinct)
+		}
+		eng.fusion = fusion
+		eng.fusionEnabled = true
+	}
+	return eng, nil
 }
 
 // Lambda, motorun kalibrasyon parametresini döndürür.
@@ -92,21 +122,29 @@ func (e *Engine) WithLambda(lambda float64) (*Engine, error) {
 	return &next, nil
 }
 
-// Process, tel biçimindeki bir kaydı kütleye çevirir.
+// Process, tel biçimindeki bir kaydı kütleye çevirir (varsayılan model varyantı: ModelM3).
 //
 // TA senaryoda kapalıysa kayıttaki `ta_value` **yok sayılır**: senaryo
 // tanımı kaydın içeriğinden önceliklidir, aksi hâlde bozuk bir üretici
 // TA'sız senaryoya TA sızdırabilirdi.
 func (e *Engine) Process(rec htswire.Record) (core.Result, error) {
+	return e.ProcessVariant(rec, e.options.Model)
+}
+
+// ProcessVariant, tel biçimindeki bir kaydı istenen model varyantıyla (M0–M3) kütleye çevirir (ADR-42).
+func (e *Engine) ProcessVariant(rec htswire.Record, model core.ModelVariant) (core.Result, error) {
 	var taValue *int
 	if e.taEnabled {
 		taValue = rec.TAValue
 	}
 
-	return core.Estimate(core.Record{
+	opts := e.options
+	opts.Model = model
+
+	return core.EstimateVariant(core.Record{
 		EventID:    rec.EventID,
 		CellID:     rec.CellID,
 		TAValue:    taValue,
 		Technology: e.tech,
-	}, e.inventory, e.grid, e.options)
+	}, e.inventory, e.grid, opts, model)
 }

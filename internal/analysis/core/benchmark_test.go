@@ -2,8 +2,10 @@ package core
 
 import (
 	"fmt"
+	"github.com/google/uuid"
 	"math"
 	"sort"
+	"strings"
 	"testing"
 	"time"
 
@@ -213,20 +215,134 @@ func BenchmarkEstimate(b *testing.B) {
 		{"kırsal/500m", ruralProfile(), 500, nil},
 	}
 
-	for _, c := range cases {
-		b.Run(c.name, func(b *testing.B) {
-			inv := buildNetwork(b, c.profile)
-			grid := mustGrid(b, c.resolutionM)
-			opts := DefaultOptions(testConfig(c.profile), 8)
+	// Üç yapılandırma karşılaştırılır (Sprint 9):
+	//
+	//	eski      65° bölge, dilim merkezinde seçilen komşular (Sprint 3–8)
+	//	180°      geniş bölge, eski komşu yolu — genişlemenin ham maliyeti
+	//	180°+dom  geniş bölge, baskınlık haritası — ADR-37'nin kazancı
+	//
+	// Üçünün birlikte ölçülmesi zorunludur: yalnızca "eski ↔ yeni"
+	// karşılaştırması, bölge genişlemesinin maliyetiyle haritanın kazancını
+	// aynı sayıda toplar ve ikisi de görünmez olur.
+	variants := []struct {
+		name         string
+		widthDeg     float64
+		useDominance bool
+	}{
+		{"eski65", 65, false},
+		{"geniş180", 180, false},
+		{"geniş180+dom", 180, true},
+	}
 
-			b.ReportAllocs()
-			b.ResetTimer()
-			for i := 0; i < b.N; i++ {
-				if _, err := Estimate(record(inv, i, c.taValue), inv, grid, opts); err != nil {
-					b.Fatal(err)
+	for _, c := range cases {
+		for _, v := range variants {
+			b.Run(c.name+"/"+v.name, func(b *testing.B) {
+				inv := buildNetwork(b, c.profile)
+				grid := mustGrid(b, c.resolutionM)
+				opts := DefaultOptions(testConfig(c.profile), 8)
+				opts.SearchWidthDeg = v.widthDeg
+
+				if v.useDominance {
+					dom, err := density.NewDominance(inv, grid, testConfig(c.profile).UTHeightM, 8)
+					if err != nil {
+						b.Fatalf("NewDominance: %v", err)
+					}
+					// Isınma ölçüme girmez: koşu başına bir kez ödenir ve on
+					// binlerce olaya bölünür. Isınma maliyeti ayrıca
+					// BenchmarkDominance_ColdCompute'ta ölçülür.
+					if _, err := Estimate(record(inv, 0, c.taValue), inv, grid,
+						withDominance(opts, dom)); err != nil {
+						b.Fatalf("ısınma: %v", err)
+					}
+					opts = withDominance(opts, dom)
 				}
+
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					if _, err := Estimate(record(inv, i, c.taValue), inv, grid, opts); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}
+
+// withDominance, seçeneklere baskınlık haritasını bağlar.
+func withDominance(opts Options, dom *density.Dominance) Options {
+	opts.Dominance = dom
+	return opts
+}
+
+// BenchmarkEstimateAmortized, baskınlık haritasının **gerçek koşudaki**
+// maliyetini ölçer.
+//
+// # Neden ayrı bir benchmark gerekiyor
+//
+// BenchmarkEstimate her yinelemede farklı bir hücreyi (dolayısıyla farklı bir
+// bölgeyi) işler ve b.N küçük olduğunda önbellek hiç ısınmaz — ölçülen şey
+// **soğuk** maliyettir ve harita orada doğal olarak kaybeder. Gerçek koşuda
+// ise 5.000 olay ~327 hücreye dağılır: aynı hücrenin bölgesi onlarca kez
+// yeniden kullanılır ve komşu hücrelerin bölgeleri büyük ölçüde örtüşür.
+//
+// Bu benchmark o durumu kurar: envanterdeki her hücre için `repeats` olay
+// işlenir ve **ısınma dâhil** toplam süre ölçülür. Yani rapor edilen sayı,
+// haritanın maliyetini gizlemez — içerir.
+func BenchmarkEstimateAmortized(b *testing.B) {
+	cases := []struct {
+		name        string
+		profile     profileSpec
+		resolutionM float64
+		widthDeg    float64
+		repeats     int
+	}{
+		{"kentsel/100m/180°", urbanProfile(), 100, 180, 8},
+		{"kentsel/100m+TA/180°", urbanProfile(), 100, 180, 8},
+		{"kırsal/500m/180°", ruralProfile(), 500, 180, 4},
+	}
+
+	for _, c := range cases {
+		withTA := strings.Contains(c.name, "+TA")
+		var taValue *int
+		if withTA {
+			taValue = intPtr(20)
+		}
+
+		for _, useDom := range []bool{false, true} {
+			label := "komşu-seçimi"
+			if useDom {
+				label = "baskınlık-haritası"
 			}
-		})
+			b.Run(c.name+"/"+label, func(b *testing.B) {
+				inv := buildNetwork(b, c.profile)
+				grid := mustGrid(b, c.resolutionM)
+				cfg := testConfig(c.profile)
+
+				events := inv.Len() * c.repeats
+				b.ReportMetric(float64(events), "olay/koşu")
+
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					// Her yinelemede TEMİZ bir harita: ısınma maliyeti
+					// ölçümün içindedir, dışında değil.
+					opts := DefaultOptions(cfg, 8)
+					opts.SearchWidthDeg = c.widthDeg
+					if useDom {
+						dom, err := density.NewDominance(inv, grid, cfg.UTHeightM, 8)
+						if err != nil {
+							b.Fatalf("NewDominance: %v", err)
+						}
+						opts.Dominance = dom
+					}
+					for e := 0; e < events; e++ {
+						if _, err := Estimate(record(inv, e, taValue), inv, grid, opts); err != nil {
+							b.Fatal(err)
+						}
+					}
+				}
+			})
+		}
 	}
 }
 
@@ -280,3 +396,73 @@ func median(values []float64) float64 {
 }
 
 func km2(m2 float64) string { return fmt.Sprintf("%.4f km²", m2/1e6) }
+
+// BenchmarkFuse, birleştirmenin ayrık gözlem sayısına göre maliyetini ölçer.
+//
+// # Neden N değil d ile ölçekleniyor
+//
+// Dedup, `Estimate` çağrısını gözlem başına bir kere yapar; aynı gözlemin
+// tekrarı ek maliyet getirmez. Bu yüzden benchmark iki eksende ayrılır:
+//
+//	N (aynı gözlem tekrarı)   → yalnızca demet toplama maliyeti
+//	d (ayrık gözlem)          → Estimate + kesişim + log-sum-exp
+//
+// İkisini tek sayıda toplamak, dedup'ın kazancını görünmez kılardı.
+func BenchmarkFuse(b *testing.B) {
+	p := urbanProfile()
+	inv := buildNetwork(b, p)
+	grid := mustGrid(b, 250)
+
+	opts := FuseOptions{Options: DefaultOptions(testConfig(p), 8)}
+	opts.SearchWidthDeg = 180
+
+	// Aynı sitenin iki sektörü kesişir; üçlü kesişim 180°'de boştur
+	// (TestFuse_ThreeSectorsOfOneSiteCannotIntersect), bu yüzden d ≤ 2.
+	cells := inv.Cells()
+	base := []Record{
+		{EventID: uuid.New(), CellID: cells[0].ID, Technology: ta.LTE},
+		{EventID: uuid.New(), CellID: cells[1].ID, Technology: ta.LTE},
+	}
+
+	b.Run("d=1/N=1", func(b *testing.B) {
+		recs := Timed(base[:1])
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if _, err := Fuse(recs, inv, grid, opts); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+
+	b.Run("d=2/N=2", func(b *testing.B) {
+		recs := Timed(base)
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			if _, err := Fuse(recs, inv, grid, opts); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
+
+	// Aynı gözlemin N kez tekrarı: d sabit kalır, dedup kazancı ölçülür.
+	for _, n := range []int{4, 8, 16, 32} {
+		b.Run(fmt.Sprintf("d=2/N=%d", n), func(b *testing.B) {
+			recs := make([]Record, 0, n)
+			for i := 0; i < n; i++ {
+				r := base[i%2]
+				r.EventID = uuid.New()
+				recs = append(recs, r)
+			}
+			timed := Timed(recs)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, err := Fuse(timed, inv, grid, opts); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}

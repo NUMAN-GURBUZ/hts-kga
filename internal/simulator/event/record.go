@@ -185,6 +185,12 @@ func (b *Builder) Build(obs agent.Observation, seq int) (Pair, error) {
 		return Pair{}, fmt.Errorf("kayıt üretimi: %w", err)
 	}
 
+	pseudoMSISDN := b.pseudo.PseudoMSISDN(obs.AgentID)
+	partKey, err := b.splitter.AssignSubscriber(pseudoMSISDN)
+	if err != nil {
+		return Pair{}, fmt.Errorf("kayıt üretimi (olay %s): %w", eventID, err)
+	}
+
 	at := b.TimeAt(obs.Tick)
 	truth := GroundTruth{
 		RunID:        b.runID,
@@ -193,7 +199,7 @@ func (b *Builder) Build(obs agent.Observation, seq int) (Pair, error) {
 		AgentID:      obs.AgentID,
 		TrueLocation: b.projector.Inverse(obs.Pos),
 		Covered:      obs.Serving.Covered,
-		PartitionKey: b.splitter.Of(eventID),
+		PartitionKey: partKey,
 	}
 
 	// ADR-08/3: kapsama dışında olay üretilmez, yalnızca ground truth yazılır.
@@ -210,7 +216,7 @@ func (b *Builder) Build(obs agent.Observation, seq int) (Pair, error) {
 		RunID:        b.runID,
 		EventID:      eventID,
 		Time:         at,
-		PseudoMSISDN: b.pseudo.PseudoMSISDN(obs.AgentID),
+		PseudoMSISDN: pseudoMSISDN,
 		PseudoIMEI:   b.pseudo.PseudoIMEI(obs.AgentID),
 		EventType:    b.eventType(obs, seq),
 		CellID:       uuid.UUID(obs.Serving.CellID),

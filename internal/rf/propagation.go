@@ -58,6 +58,14 @@ const (
 // simülatör de aynı değeri kullanır (yaya el terminali varsayımı).
 const UTHeightM = 1.5
 
+const (
+	// StandardReference, aktif yayılım ve geçerlilik kurallarının kanonik standart kimliğidir.
+	StandardReference = "3GPP-TR-38.901-V19.5.0-Release-19"
+
+	// StandardCitation, proje dokümantasyonu ve manifest raporlaması için tam referanstır.
+	StandardCitation = "3GPP TR 38.901 V19.5.0 Release 19 (ETSI TR 138 901 V19.5.0, Eylül 2026, Tablo 7.4.1-1)"
+)
+
 // ─── Bağ (link) tanımı ───────────────────────────────────────────────────────
 
 // Link, tek bir verici–alıcı bağının geometrik ve spektral parametreleridir.
@@ -122,15 +130,58 @@ func (l Link) Validate() error {
 
 // ─── Model arayüzü ───────────────────────────────────────────────────────────
 
-// ValidityRange, bir yayılım modelinin TR 38.901'de tanımlı uygulanabilirlik
-// aralığıdır. Sınır dışı bağlar dışdeğerleme (extrapolation) demektir;
-// CheckValidity ile görünür kılınır.
+// ValidityRange, bir yayılım modelinin 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1'de
+// tanımlı uygulanabilirlik aralığıdır.
+//
+// LOS ve NLOS bileşenlerinin üst yatay mesafe sınırları ayrı modellenir
+// (Faz 2.1 Bölüm 2):
+//   - UMa LOS : 5.000 m,  UMa NLOS : 5.000 m
+//   - RMa LOS : 10.000 m, RMa NLOS : 5.000 m
+//   - UMi LOS : 5.000 m,  UMi NLOS : 5.000 m
+//
+// Tek bir genel `MaxD2DM = 10.000 m` sınırı RMa NLOS bileşenini korumaz:
+// LOS ve NLOS birlikte kullanıldığında (`MixedPathLossDB`, stokastik simülasyon,
+// M2/M3 analizi) geçerli ortak destek sınırı `MaxD2DMixedM() = min(LOS, NLOS)`
+// değeridir (RMa için 5.000 m).
 type ValidityRange struct {
-	MinD2DM, MaxD2DM float64
-	MinFreqMHz       int
-	MaxFreqMHz       int
-	MinHBSm, MaxHBSm float64
-	MinHUTm, MaxHUTm float64
+	MinD2DM      float64
+	MaxD2DM      float64 // genel/LOS üst sınırı (geriye dönük alan uyumu)
+	MaxD2DLOSM   float64 // TR 38.901 Tablo 7.4.1-1 LOS d_2D üst sınırı (m)
+	MaxD2DNLOSM  float64 // TR 38.901 Tablo 7.4.1-1 NLOS d_2D üst sınırı (m)
+	MinFreqMHz   int
+	MaxFreqMHz   int
+	MinHBSm      float64
+	MaxHBSm      float64
+	MinHUTm      float64
+	MaxHUTm      float64
+}
+
+// MaxD2DFor, verilen görüş hattı durumu (`los`) için geçerli azami yatay mesafeyi döndürür.
+func (r ValidityRange) MaxD2DFor(los bool) float64 {
+	if los {
+		if r.MaxD2DLOSM > 0 {
+			return r.MaxD2DLOSM
+		}
+		return r.MaxD2DM
+	}
+	if r.MaxD2DNLOSM > 0 {
+		return r.MaxD2DNLOSM
+	}
+	return r.MaxD2DM
+}
+
+// MaxD2DMixedM, LOS ve NLOS durumlarının birlikte kullanıldığı bağlarda
+// her iki bileşenin de geçerli kaldığı ortak azami yatay mesafeyi döndürür.
+func (r ValidityRange) MaxD2DMixedM() float64 {
+	losMax := r.MaxD2DFor(true)
+	nlosMax := r.MaxD2DFor(false)
+	if losMax <= 0 {
+		return nlosMax
+	}
+	if nlosMax <= 0 {
+		return losMax
+	}
+	return math.Min(losMax, nlosMax)
 }
 
 // PathLossModel, bir yayılım modelinin sözleşmesidir.
@@ -217,21 +268,23 @@ func RegisteredModels() []config.PropagationModel {
 
 // ─── Geçerlilik denetimi ─────────────────────────────────────────────────────
 
-// CheckValidity, bağın modelin TR 38.901 uygulanabilirlik aralığında olup
-// olmadığını denetler. Aralık dışıysa açıklayıcı bir hata döndürür.
-//
-// Bu bir **uyarı mekanizmasıdır**, engelleme değil: çağıran hesabı sürdürüp
-// durumu günlüğe yazabilir. Sıcak yolda çağrılmaz — günlükleme maliyeti tick
-// başına kabul edilemez; envanter kurulumunda bir kez denetlenir.
-//
-// Bilinen durum: kırsal profilde r_max = 20 km iken RMa sınırı 10 km'dir
-// (Sprint 1 teknik borcu). Bu aralıkta model dışdeğerleme yapar.
+// CheckValidity, bağın (`l.LOS` durumuna duyarlı olarak) modelin 3GPP TR 38.901
+// V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1 uygulanabilirlik aralığında olup olmadığını denetler.
+// Aralık dışıysa açıklayıcı bir hata döndürür.
 func CheckValidity(m PathLossModel, l Link) error {
+	if m == nil {
+		return fmt.Errorf("geçerlilik denetimi: nil yayılım modeli")
+	}
 	r := m.Range()
+	maxD2D := r.MaxD2DFor(l.LOS)
+	cond := "NLOS"
+	if l.LOS {
+		cond = "LOS"
+	}
 
-	if l.D2DM < r.MinD2DM || l.D2DM > r.MaxD2DM {
-		return fmt.Errorf("%s: d_2D = %.0f m, geçerlilik aralığı [%.0f, %.0f] m",
-			m.Name(), l.D2DM, r.MinD2DM, r.MaxD2DM)
+	if l.D2DM < r.MinD2DM || l.D2DM > maxD2D {
+		return fmt.Errorf("%s (%s): d_2D = %.0f m, geçerlilik aralığı [%.0f, %.0f] m (TR 38.901 Tablo 7.4.1-1)",
+			m.Name(), cond, l.D2DM, r.MinD2DM, maxD2D)
 	}
 	if l.FreqMHz < r.MinFreqMHz || l.FreqMHz > r.MaxFreqMHz {
 		return fmt.Errorf("%s: f_c = %d MHz, geçerlilik aralığı [%d, %d] MHz",
@@ -244,6 +297,27 @@ func CheckValidity(m PathLossModel, l Link) error {
 	if l.HUTm < r.MinHUTm || l.HUTm > r.MaxHUTm {
 		return fmt.Errorf("%s: h_UT = %.1f m, geçerlilik aralığı [%.1f, %.1f] m",
 			m.Name(), l.HUTm, r.MinHUTm, r.MaxHUTm)
+	}
+	return nil
+}
+
+// CheckMixedValidity, LOS ve NLOS bileşenlerinin birlikte değerlendirildiği
+// durumlarda (`MixedPathLossDB`, stokastik simülasyon, M2/M3 aday analizi)
+// kullanılan **her iki bileşenin** de 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1
+// geçerlilik aralığında kaldığını doğrular.
+//
+// Özellikle RMa için LOS sınırı 10 km iken NLOS sınırı 5 km olduğundan,
+// karma kullanımda 5 km üzeri bağlar NLOS dışdeğerlemesi nedeniyle reddedilir.
+func CheckMixedValidity(m PathLossModel, l Link) error {
+	losLink := l
+	losLink.LOS = true
+	if err := CheckValidity(m, losLink); err != nil {
+		return err
+	}
+	nlosLink := l
+	nlosLink.LOS = false
+	if err := CheckValidity(m, nlosLink); err != nil {
+		return err
 	}
 	return nil
 }

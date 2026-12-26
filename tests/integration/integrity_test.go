@@ -36,6 +36,7 @@ import (
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/redis"
 	vintegrity "github.com/NUMAN-GURBUZ/hts-kga/internal/validation/integrity"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/integrityrule"
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka"
 )
 
 // integrityRun, küçük bir koşu yürütür ve iki fazı sırayla koşturur.
@@ -44,6 +45,9 @@ type integrityRun struct {
 	scenario  *config.Scenario
 	inventory *source.Inventory
 	published int64
+	// topics, koşunun yayın yaptığı TESTE ÖZEL Kafka topic'leridir
+	// (Faz 2.4 Bölüm 3). Akış fazı aynı topic'ten tüketmek zorundadır.
+	topics kafka.Topics
 }
 
 // setupIntegrityRun, simülasyon + kalıcılaştırma yapıp fazlara hazır hâle
@@ -52,7 +56,14 @@ func setupIntegrityRun(t *testing.T, pool *postgres.Pool, rdb *redis.Client) int
 	t.Helper()
 	ctx := context.Background()
 
-	runID, stats := simulateSmall(t, pool, rdb, "smoke.yaml", 40, 2)
+	runID, stats, topics := simulateSmall(t, pool, rdb, "smoke.yaml", 40, 2)
+	// Veritabanı satırları simulateSmall'ın temizliğiyle silinir; Redis
+	// hücre anahtarları burada, yalnız bu run_id kapsamında (Faz 3.5).
+	t.Cleanup(func() {
+		if _, err := rdb.DeleteRunKeys(context.Background(), runID); err != nil {
+			t.Errorf("temizlik (redis %s): %v", runID, err)
+		}
+	})
 	t.Logf("koşu %s: %d olay, %d enjekte", runID, stats.Events, stats.Injected)
 
 	if stats.Injected == 0 {
@@ -60,12 +71,12 @@ func setupIntegrityRun(t *testing.T, pool *postgres.Pool, rdb *redis.Client) int
 	}
 
 	// Kayıtlar veritabanına yazılır (toplu fazın önkoşulu).
-	stored := drainRecords(t, pool, "it-integrity-rec-"+runID.String(), stats.PublishedRecords, runID)
+	stored := drainRecords(t, pool, topics.Records, "it-integrity-rec-"+runID.String(), stats.PublishedRecords, runID)
 	if stored != stats.PublishedRecords {
 		t.Fatalf("hts_records eksik: %d/%d", stored, stats.PublishedRecords)
 	}
 	// Ground truth da yazılır (F.5 etiketi için).
-	gt := drainGroundTruth(t, pool, "it-integrity-gt-"+runID.String(), stats.PublishedTruths, runID)
+	gt := drainGroundTruth(t, pool, topics.GroundTruth, "it-integrity-gt-"+runID.String(), stats.PublishedTruths, runID)
 	if gt != stats.PublishedTruths {
 		t.Fatalf("ground_truth eksik: %d/%d", gt, stats.PublishedTruths)
 	}
@@ -81,6 +92,7 @@ func setupIntegrityRun(t *testing.T, pool *postgres.Pool, rdb *redis.Client) int
 
 	return integrityRun{
 		runID: runID, scenario: scn, inventory: inv, published: stats.PublishedRecords,
+		topics: topics,
 	}
 }
 
@@ -110,10 +122,11 @@ func runStreamPhase(t *testing.T, pool *postgres.Pool, r integrityRun, group str
 	}
 
 	stream, err := source.NewStream(source.StreamConfig{
-		Brokers:     []string{os.Getenv(envKafkaBrokers)},
-		Group:       group,
-		RunID:       r.runID,
-		IdleTimeout: 10 * time.Second,
+		Brokers:      []string{os.Getenv(envKafkaBrokers)},
+		Group:        group,
+		RunID:        r.runID,
+		RecordsTopic: r.topics.Records,
+		IdleTimeout:  10 * time.Second,
 	}, engine)
 	if err != nil {
 		t.Fatalf("NewStream: %v", err)

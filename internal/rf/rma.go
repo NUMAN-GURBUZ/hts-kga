@@ -1,6 +1,6 @@
 // T-E02-10 — 3GPP TR 38.901 RMa (Rural Macrocell) yol kaybı modeli.
 //
-// Kaynak: TR 38.901 v17.0.0 — Tablo 7.4.1-1 (yol kaybı), Tablo 7.4.2-1 (LOS olasılığı).
+// Kaynak: 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) — Tablo 7.4.1-1 (yol kaybı), Tablo 7.4.2-1 (LOS olasılığı).
 //
 // Kırsal makro hücre: yüksek anten (h_BS 10–150 m), geniş kapsama, seyrek ve
 // alçak yapılaşma. Projede kırsal profilin varsayılan modelidir
@@ -85,19 +85,24 @@ const (
 	rmaDecorrelationNLOSm = 120.0
 )
 
-// RMa uygulanabilirlik aralığı — TR 38.901 Tablo 7.4.1-1.
+// RMa uygulanabilirlik aralığı — 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1.
 //
-// NOT: MaxD2DM = 10 km'dir, ancak kırsal profilde r_max = 20 km'dir
-// (Sprint 1 teknik borcu #3). 10–20 km aralığında model **dışdeğerleme**
-// yapar; CheckValidity bunu görünür kılar.
+// Standartta RMa yatay geçerlilik üst sınırı LOS ve NLOS için FARKLIDIR:
+//   - RMa LOS : 10 m ≤ d_2D ≤ 10.000 m (10 km)
+//   - RMa NLOS: 10 m ≤ d_2D ≤ 5.000 m  (5 km)
+//
+// LOS ve NLOS bileşenlerinin birlikte kullanıldığı kırsal ana deneyde (Senaryo C/D)
+// ortak aday destek sınırı `min(10 km, 5 km) = 5 km` olmalıdır.
 const (
-	rmaMaxD2DM    = 10_000.0
-	rmaMinFreqMHz = 500
-	rmaMaxFreqMHz = 30_000
-	rmaMinHBSm    = 10.0
-	rmaMaxHBSm    = 150.0
-	rmaMinHUTm    = 1.0
-	rmaMaxHUTm    = 10.0
+	rmaMaxD2DLOSM  = 10_000.0
+	rmaMaxD2DNLOSM = 5_000.0
+	rmaMaxD2DM     = rmaMaxD2DLOSM
+	rmaMinFreqMHz  = 500
+	rmaMaxFreqMHz  = 30_000
+	rmaMinHBSm     = 10.0
+	rmaMaxHBSm     = 150.0
+	rmaMinHUTm     = 1.0
+	rmaMaxHUTm     = 10.0
 )
 
 // RMa, kırsal makro hücre yayılım modelidir (TR 38.901).
@@ -107,11 +112,14 @@ type RMa struct{}
 // Name, envanterdeki model etiketini döndürür.
 func (RMa) Name() config.PropagationModel { return config.ModelRMa }
 
-// Range, TR 38.901'de tanımlı uygulanabilirlik aralığını döndürür.
+// Range, 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1'de tanımlı uygulanabilirlik aralığını döndürür.
 func (RMa) Range() ValidityRange {
 	return ValidityRange{
-		MinD2DM: minLinkDistanceM, MaxD2DM: rmaMaxD2DM,
-		MinFreqMHz: rmaMinFreqMHz, MaxFreqMHz: rmaMaxFreqMHz,
+		MinD2DM:     minLinkDistanceM,
+		MaxD2DM:     rmaMaxD2DM,
+		MaxD2DLOSM:  rmaMaxD2DLOSM,
+		MaxD2DNLOSM: rmaMaxD2DNLOSM,
+		MinFreqMHz:  rmaMinFreqMHz, MaxFreqMHz: rmaMaxFreqMHz,
 		MinHBSm: rmaMinHBSm, MaxHBSm: rmaMaxHBSm,
 		MinHUTm: rmaMinHUTm, MaxHUTm: rmaMaxHUTm,
 	}

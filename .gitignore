@@ -23,3 +23,9 @@ Thumbs.db
 
 # make up/down çalışma zamanı dosyaları
 .run/
+
+# Uzun bilimsel sweep testlerinin yeniden üretilebilir çıktıları (Faz 2.4).
+#
+# `make test-long` buraya yazar. docs/results/experiment0/ ise TARİHÎ
+# kanıttır, izlenmez ama korunur ve bu dizinle karıştırılmamalıdır.
+docs/results/experiment0-latest/

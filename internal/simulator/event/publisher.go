@@ -39,16 +39,34 @@ type Sink interface {
 
 // Publisher, kayıt çiftlerini Kafka'ya yayınlar.
 type Publisher struct {
-	sink Sink
+	sink   Sink
+	topics kafka.Topics
 }
 
-// NewPublisher, verilen hedefe yazan bir yayıncı kurar.
+// NewPublisher, verilen hedefe ÜRETİM topic'lerine yazan bir yayıncı kurar.
+//
+// Mevcut çağrı yerleri değişmeden çalışır. Test izolasyonu için
+// NewPublisherWithTopics kullanılır (Faz 2.4).
 func NewPublisher(sink Sink) (*Publisher, error) {
+	return NewPublisherWithTopics(sink, kafka.ProductionTopics())
+}
+
+// NewPublisherWithTopics, topic adlarını açıkça alan yayıncıyı kurar.
+//
+// Entegrasyon testleri bunu `hts.test.<run>.` önekli adlarla çağırır; böylece
+// test mesajları üretim topic'lerine hiç yazılmaz (Faz 2.4 Bölüm 3).
+func NewPublisherWithTopics(sink Sink, topics kafka.Topics) (*Publisher, error) {
 	if sink == nil {
 		return nil, fmt.Errorf("yayıncı: hedef zorunlu")
 	}
-	return &Publisher{sink: sink}, nil
+	if err := topics.Validate(); err != nil {
+		return nil, fmt.Errorf("yayıncı: %w", err)
+	}
+	return &Publisher{sink: sink, topics: topics}, nil
 }
+
+// Topics, yayıncının kullandığı topic adlarıdır.
+func (p *Publisher) Topics() kafka.Topics { return p.topics }
 
 // Publish, kayıt çiftlerini iki topic'e yayınlar.
 //
@@ -64,7 +82,7 @@ func (p *Publisher) Publish(ctx context.Context, pairs ...Pair) error {
 			return fmt.Errorf("yayın: ground truth serileştirilemedi (çift %d): %w", i, err)
 		}
 		messages = append(messages, kafka.Message{
-			Topic: kafka.TopicGroundTruth,
+			Topic: p.topics.GroundTruth,
 			Key:   []byte(strconv.Itoa(pair.Truth.AgentID)),
 			Value: truthValue,
 		})
@@ -77,7 +95,7 @@ func (p *Publisher) Publish(ctx context.Context, pairs ...Pair) error {
 			return fmt.Errorf("yayın: kayıt serileştirilemedi (çift %d): %w", i, err)
 		}
 		messages = append(messages, kafka.Message{
-			Topic: kafka.TopicRecords,
+			Topic: p.topics.Records,
 			Key:   []byte(pair.Record.PseudoMSISDN),
 			Value: recordValue,
 		})

@@ -17,12 +17,32 @@
 // poligon düzeyinde doğrular (yalnız küme kapsaması değil, üretilen halkaların
 // gerçekten iç içe olduğu).
 //
-// # Eşit kütleli hücrelerde sıra
+// # Eşit kütleli hücrelerde Tie-Inclusive HPD (Faz 2.1 Bölüm 1)
 //
-// Simetrik yapılandırmalarda (altın senaryo, σ=0) çok sayıda hücre bit
-// düzeyinde aynı kütleye sahiptir. Yalnızca kütleye göre sıralamak, Go'nun
-// kararsız (unstable) sıralamasıyla koşudan koşuya farklı hücre seçimi
-// demektir — K10 düşerdi. Eşitlik (r, q) ile kırılır.
+// Tekbiçimli (M0) veya halka-içi sabit yoğunluklu (M1) dağılımlarda çok sayıda
+// aday hücre aynı sonsal kütleye sahiptir. Coğrafi `(r, q)` sırasına göre
+// ön-eki kesmek (örn. @50'de yalnızca güney yarı-dilimini seçmek) yapay yön
+// yanlılığı üretir.
+//
+// Bu nedenle HPD üst-seviye kümesi (superlevel set) **tie-inclusive** olarak
+// tanımlanır:
+//
+//	C_α = { c ∈ R : P(c) ≥ p*_α }
+//
+// Hedef kütle α'ya ulaşıldığı sınır yoğunluğu `p*_α`'ya eşit yoğunluktaki
+// **bütün** hücreler kontura birlikte dâhil edilir ve `Contour.Mass` alanı bu
+// üst-seviye kümesinin gerçek sonsal kütlesini raporlar (örn. uniform M0 için
+// @50/@90/@95 seviyelerinin tamamında tam destek bölgesi R seçilir ve Mass = 1.0 olur).
+// `rankByMass` içindeki `(r, q)` sıralaması artık hangi hücrelerin kontura
+// gireceğini belirlemez; yalnızca çıktı diliminin kanonik bellek düzenini (K10)
+// sabitler.
+//
+// # Tam destek (M0) için Centroid ve MAP ayrımı
+//
+// Tekbiçimli M0 dağılımında mod (MAP — Maximum A Posteriori) tekil değildir;
+// R içindeki her hücre aynı yoğunluğa sahiptir. `Contour.Centroid` bu durumda
+// bir MAP nokta tahmini DEĞİL, ayrık aday destek bölgesi R üzerindeki **sonsal
+// beklenen değerdir** (`E[X | M0]`, yani R'nin geometrik ağırlık merkezi).
 
 package core
 
@@ -35,16 +55,39 @@ import (
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/geo"
 )
 
-// Contour, tek bir güven seviyesinin hücre kümesidir.
+// TieMassRelTolerance, sınır yoğunluğundaki sayısal eşitlik toleransıdır.
+//
+// M0'da tüm hücreler bit-düzeyinde özdeş `1/N` kütlesine sahiptir; M1'de halka
+// içi tam örtüşen hücreler bit-düzeyinde özdeş, simetrik sınır hücreleri ise
+// kayan nokta trigonometrisi nedeniyle ~1e-15 bağıl fark taşır. `1e-12` bağıl
+// eşiği bu simetrik eşitlikleri korurken sürekli radyo modellerinin (M2/M3)
+// farklı yoğunluk katmanlarını asla birleştirmez.
+const TieMassRelTolerance = 1e-12
+
+// Contour, tek bir güven seviyesinin tie-inclusive HPD hücre kümesidir.
 type Contour struct {
 	// Level, hedeflenen kümülatif kütledir (0,1] — `estimates.confidence`.
 	Level float64
-	// Cells, seçilen hücrelerdir; kütleye göre azalan, eşitlikte (r,q) sıralı.
+	// Cells, seçilen hücrelerdir (`P(c) >= p*_level`); dilim düzeni kanoniktir.
 	Cells []geo.Axial
-	// Mass, seçilen hücrelerin toplam kütlesidir (≥ Level, son hücre eşiği aşar).
+	// Mass, seçilen hücrelerin gerçek toplam sonsal kütlesidir (`>= Level`).
 	Mass float64
-	// Centroid, seçilen kütlenin ağırlık merkezidir (ENU metre — ADR-10).
+	// Centroid, seçilen kütlenin sonsal beklenen değeridir (`Σ mass_i·center_i / Σ mass_i`,
+	// ENU metre — ADR-10). Tekbiçimli M0 tam destek dağılımında bu nokta MAP tahmini
+	// değil, aday destek bölgesinin geometrik kütle merkezidir.
 	Centroid geo.Point
+}
+
+// ExpectedRandomizedAreaM2, tekbiçimli (M0) bir tam destek bölgesinde rastgeleleştirilmiş
+// (randomized) α-seviye kuralının **analitik beklenen alanını** (`α · |R| · A_hex`) döndürür.
+//
+// ÖNEMLİ: Bu değer yalnızca skaler bir analitik referanstır; gerçek bir poligon,
+// hücre alt kümesi veya gerçek bir ağırlık merkezi (centroid) temsil ETMEZ.
+func ExpectedRandomizedAreaM2(fullSupportCells int, cellAreaM2, level float64) float64 {
+	if fullSupportCells <= 0 || !(cellAreaM2 > 0) || !(level > 0 && level <= 1) {
+		return 0
+	}
+	return level * float64(fullSupportCells) * cellAreaM2
 }
 
 // Contours, kütle haritasından istenen seviyelerin konturlarını çıkarır.
@@ -118,22 +161,46 @@ func rankByMass(mass map[geo.Axial]float64) []rankedCell {
 	return ranked
 }
 
-// selectPrefix, kümülatif kütle hedefi aşana kadarki ön eki döndürür.
+// massesTied, iki pozitif hücre kütlesinin sayısal olarak aynı yoğunluk
+// katmanında olup olmadığını bildirir.
+func massesTied(a, b float64) bool {
+	if a == b {
+		return true
+	}
+	scale := math.Max(math.Abs(a), math.Abs(b))
+	if scale == 0 {
+		return true
+	}
+	return math.Abs(a-b) <= TieMassRelTolerance*scale
+}
+
+// selectPrefix, kümülatif kütle hedefi aşana kadar ilerler ve sınır yoğunluğuyla
+// (`p*_level`) eşit yoğunluğa sahip bütün hücreleri kontura birlikte dâhil eder
+// (Tie-Inclusive HPD, Faz 2.1 Bölüm 1).
 //
-// Eşiği aşan hücre **dâhil edilir**: %90 hedefi, en az %90 kütle demektir.
-// Tolerans (MassTolerance) Σ mass = 1'in kayan nokta payını karşılar; level=1
-// istendiğinde toplam 1−1e-12 olsa bile tüm hücreler seçilir, hata dönmez.
+// Tolerans (`MassTolerance`) `Σ mass = 1`'in kayan nokta payını karşılar; `level=1`
+// istendiğinde toplam `1−1e-12` olsa bile tüm hücreler seçilir, hata dönmez.
 func selectPrefix(ranked []rankedCell, level float64) ([]geo.Axial, float64) {
 	cum, compensation := 0.0, 0.0
-	for i, rc := range ranked {
-		y := rc.mass - compensation
+	kahanAdd := func(m float64) {
+		y := m - compensation
 		t := cum + y
 		compensation = (t - cum) - y
 		cum = t
+	}
+
+	for i, rc := range ranked {
+		kahanAdd(rc.mass)
 
 		if cum >= level-density.MassTolerance {
-			cells := make([]geo.Axial, i+1)
-			for j := 0; j <= i; j++ {
+			thresholdMass := rc.mass
+			end := i
+			for end+1 < len(ranked) && massesTied(ranked[end+1].mass, thresholdMass) {
+				end++
+				kahanAdd(ranked[end].mass)
+			}
+			cells := make([]geo.Axial, end+1)
+			for j := 0; j <= end; j++ {
 				cells[j] = ranked[j].cell
 			}
 			return cells, cum

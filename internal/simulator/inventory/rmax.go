@@ -92,10 +92,16 @@ func AssignRMax(cells []Cell, scn *config.Scenario) error {
 	}
 
 	minM, maxM := 0.0, 0.0
+	maxSupportM := scn.Radio.MaxSupportKM * 1000
+	cappedCount := 0
 	for i := range cells {
-		rMax, err := SolveRMax(cells[i], scn.Network.RxSensitivityDBm)
+		rMax, err := SolveRMax(cells[i], scn.Network.EffectiveRxThresholdDBm())
 		if err != nil {
 			return err
+		}
+		if maxSupportM > 0 && rMax > maxSupportM {
+			rMax = maxSupportM
+			cappedCount++
 		}
 		cells[i].RMaxM = rMax
 
@@ -107,10 +113,13 @@ func AssignRMax(cells []Cell, scn *config.Scenario) error {
 		}
 	}
 
-	slog.Info("r_max link budget'tan çözüldü (T-E02-05)",
+	slog.Info("r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1)",
 		"morphology", string(scn.Profile.Morphology),
 		"model", string(scn.Profile.PropagationModel),
-		"rx_sensitivity_dbm", scn.Network.RxSensitivityDBm,
+		"effective_rx_threshold_dbm", scn.Network.EffectiveRxThresholdDBm(),
+		"max_support_km", scn.Radio.MaxSupportKM,
+		"strict_model_validity", scn.Radio.StrictModelValidity,
+		"domain_capped_cells", cappedCount,
 		"r_max_min_m", minM,
 		"r_max_max_m", maxM,
 		"hücre", len(cells),
@@ -119,22 +128,19 @@ func AssignRMax(cells []Cell, scn *config.Scenario) error {
 	return nil
 }
 
-// warnModelValidity, kapsama yarıçapının yayılım modeli geçerlilik sınırını
-// aşıp aşmadığını denetler ve aşıyorsa uyarır.
-//
-// Kırsal profilde RMa geçerlilik sınırı d_max = 10 km'dir; link budget bunun
-// ötesinde bir yarıçap verirse model dışdeğerleme (extrapolation) ile
-// çalışıyor demektir. Koşuyu durdurmak yerine görünür kılınır: eşik aşımı
-// planın risk tablosunda zaten öngörülmüştür.
+// warnModelValidity, kapsama yarıçapının yayılım modeli TR 38.901 LOS/NLOS
+// geçerlilik sınırlarını aşıp aşmadığını denetler ve aşıyorsa uyarır.
 func warnModelValidity(p config.MorphologyProfile, rMaxM float64) {
-	dMaxM := p.DMaxKM * 1000
-	if rMaxM > dMaxM {
-		slog.Warn("r_max, yayılım modeli geçerlilik sınırını aşıyor",
+	dMaxMixedM := p.MaxMixedDomainM()
+	if rMaxM > dMaxMixedM {
+		slog.Warn("r_max, yayılım modeli karma (LOS+NLOS) geçerlilik sınırını aşıyor",
 			"morphology", string(p.Morphology),
 			"model", string(p.PropagationModel),
 			"r_max_m", rMaxM,
-			"d_max_m", dMaxM,
-			"not", "model bu aralıkta dışdeğerleme yapıyor",
+			"d_max_los_m", p.DMaxKM*1000,
+			"d_max_nlos_m", p.DMaxNLOSKM*1000,
+			"d_max_mixed_m", dMaxMixedM,
+			"not", "model NLOS/LOS sınırının ötesinde dışdeğerleme yapıyor",
 		)
 	}
 }

@@ -34,6 +34,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/twmb/franz-go/pkg/kgo"
 
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka"
@@ -50,6 +51,12 @@ type Decoder[T any] func([]byte) (T, error)
 
 // Writer, satırları veritabanına yazar ve eklenen satır sayısını döndürür.
 type Writer[T any] func(ctx context.Context, rows []T) (int64, error)
+
+// RunIDOf, çözümlenmiş satırdan koşu kimliğini çıkarır.
+//
+// `Config.RunID` ile birlikte verildiğinde yabancı koşuların satırları
+// yazılmadan atılır (bkz. Config.RunID).
+type RunIDOf[T any] func(T) uuid.UUID
 
 // Config, tüketicinin kurulum parametreleridir.
 type Config[T any] struct {
@@ -72,6 +79,35 @@ type Config[T any] struct {
 	// kendiliğinden çıkması, betiği "ne zaman durdurayım" tahmininden
 	// kurtarır. Sürekli çalışan dağıtımlarda 0 bırakılır.
 	IdleTimeout time.Duration
+	// RunID, yalnızca bu koşunun satırlarının yazılacağını bildirir (Faz 2.5).
+	//
+	// # Neden gerekti
+	//
+	// Analiz tüketicisi (`driver.Consumer`) ve bütünlük akışı
+	// (`source.Stream`) çözümledikleri her kaydın `run_id`'sini beklenen
+	// koşuyla karşılaştırıp yabancıları atıyor. Persister bunu YAPMIYORDU.
+	//
+	// Bu, üretim topic'leri koşular arasında paylaşıldığı (retention 7 gün)
+	// ve `scripts/run-scenario.sh` her koşuda YENİ bir tüketici grubu açtığı
+	// (`run-records-$RUN_ID`) için somut bir sonuç doğuruyordu: franz-go'nun
+	// varsayılan sıfırlama offset'i topic'in BAŞIDIR
+	// (`kgo` cfg.resetOffset = NewOffset().AtStart()), dolayısıyla her yeni
+	// koşu tutulan bütün geçmişi yeniden tüketip veritabanına yazıyordu.
+	//
+	// Ölçülen etki (Faz 2.5, geliştirme veritabanı): `run_config`'te karşılığı
+	// olmayan 48 farklı `run_id`, 17.072 yetim `hts_records` ve 14.744 yetim
+	// `ground_truth` satırı. Bilimsel sonuçlar etkilenmedi — her ölçüm sorgusu
+	// `WHERE run_id = $1` süzüyor — ama paylaşılan tablolar kirlendi.
+	//
+	// # Neden opsiyonel
+	//
+	// Sıfır değeri eski davranışı korur (süzgeç yok). Böylece mevcut çağrı
+	// yerleri ve testler değişmeden çalışır; süzgeci isteyen taraf açıkça
+	// `RunID` + `RunIDOf` verir. Sessizce "hiçbir şeyi yazma"ya düşmemesi
+	// için `RunID` verilip `RunIDOf` verilmemesi kurulumda hata döndürür.
+	RunID uuid.UUID
+	// RunIDOf, satırdan koşu kimliğini çıkarır; `RunID` verildiğinde zorunludur.
+	RunIDOf RunIDOf[T]
 	// Logger, isteğe bağlıdır.
 	Logger *slog.Logger
 }
@@ -84,6 +120,7 @@ type Consumer[T any] struct {
 	batch    []T
 	written  int64
 	failed   int64
+	foreign  int64
 	lastSeen time.Time
 }
 
@@ -98,6 +135,10 @@ func New[T any](cfg Config[T]) (*Consumer[T], error) {
 		return nil, fmt.Errorf("persister: grup kimliği zorunlu")
 	case cfg.Decode == nil:
 		return nil, fmt.Errorf("persister: çözümleyici zorunlu")
+	case cfg.RunID != uuid.Nil && cfg.RunIDOf == nil:
+		// Fail-closed: süzgeç istendi ama kimlik çıkarıcı verilmedi. Sessizce
+		// süzgeçsiz devam etmek, çağıranın istediğinin tersini yapardı.
+		return nil, fmt.Errorf("persister: RunID verildi ama RunIDOf verilmedi (ADR-05)")
 	case cfg.Write == nil:
 		return nil, fmt.Errorf("persister: yazıcı zorunlu")
 	}
@@ -140,6 +181,13 @@ func (c *Consumer[T]) Written() int64 { return c.written }
 
 // Failed, çözümlenemeyen mesaj sayısını döndürür.
 func (c *Consumer[T]) Failed() int64 { return c.failed }
+
+// Foreign, yabancı koşuya ait olduğu için atlanan mesaj sayısıdır (Faz 2.5).
+//
+// Sıfırdan büyük olması bir hata değildir: üretim topic'leri koşular arasında
+// paylaşılır. Görünür olması önemlidir — sayı beklenmedik ölçüde büyükse
+// tüketici grubunun topic'in başından başladığı anlaşılır.
+func (c *Consumer[T]) Foreign() int64 { return c.foreign }
 
 // Run, akışı tüketir ve bağlam iptal edilene kadar yazar.
 //
@@ -185,6 +233,13 @@ func (c *Consumer[T]) Run(ctx context.Context) error {
 				c.log.Error("mesaj çözümlenemedi, atlanıyor",
 					"topic", msg.Topic, "partition", msg.Partition,
 					"offset", msg.Offset, "hata", err)
+				return
+			}
+			// Yabancı koşu süzgeci (Faz 2.5). Offset yine ilerletilir:
+			// mesaj okundu ve bilinçli olarak atlandı — tekrar okumak
+			// aynı sonucu verirdi.
+			if c.cfg.RunID != uuid.Nil && c.cfg.RunIDOf(row) != c.cfg.RunID {
+				c.foreign++
 				return
 			}
 			c.batch = append(c.batch, row)

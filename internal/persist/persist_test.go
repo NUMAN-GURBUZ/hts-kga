@@ -7,6 +7,8 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres"
+
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/htswire"
 )
 
@@ -165,6 +167,9 @@ func TestNew_Rejects(t *testing.T) {
 		{"grup yok", func(c *Config[int]) { c.Group = "" }},
 		{"çözümleyici yok", func(c *Config[int]) { c.Decode = nil }},
 		{"yazıcı yok", func(c *Config[int]) { c.Write = nil }},
+		// Faz 2.5: süzgeç istendi ama kimlik çıkarıcı verilmedi. Sessizce
+		// süzgeçsiz devam etmek, çağıranın istediğinin TERSİNİ yapardı.
+		{"RunID var RunIDOf yok", func(c *Config[int]) { c.RunID = uuid.New() }},
 	}
 	for _, tc := range cases {
 		cfg := base
@@ -172,5 +177,73 @@ func TestNew_Rejects(t *testing.T) {
 		if _, err := New(cfg); err == nil {
 			t.Errorf("%s: hata beklenirdi", tc.name)
 		}
+	}
+}
+
+// TestForeignRunFilter, yabancı koşu süzgecinin kararını sınar (Faz 2.5).
+//
+// # Neden bu testin varlığı önemli
+//
+// Süzgeç olmadan her yeni koşu, paylaşılan üretim topic'inde tutulan bütün
+// geçmişi yeniden veritabanına yazıyordu: franz-go'nun varsayılan sıfırlama
+// offset'i topic'in BAŞIDIR ve `run-scenario.sh` her koşuda yeni bir tüketici
+// grubu açar. Ölçülen etki (Faz 2.5): `run_config`'te karşılığı olmayan 48
+// run_id, 17.072 yetim `hts_records` ve 14.744 yetim `ground_truth` satırı.
+//
+// Karar saf bir fonksiyon olmadığı için (tüketici döngüsünün içinde) burada
+// aynı koşul doğrudan sınanır: Kafka'ya ihtiyaç duymadan, kararın tablosu.
+func TestForeignRunFilter(t *testing.T) {
+	want := uuid.New()
+	other := uuid.New()
+
+	cases := []struct {
+		name      string
+		filter    uuid.UUID
+		rowRunID  uuid.UUID
+		wantWrite bool
+	}{
+		{"süzgeç kapalı · yabancı satır yazılır (eski davranış)", uuid.Nil, other, true},
+		{"süzgeç kapalı · kendi satırı yazılır", uuid.Nil, want, true},
+		{"süzgeç açık · kendi satırı yazılır", want, want, true},
+		{"süzgeç açık · yabancı satır ATLANIR", want, other, false},
+		{"süzgeç açık · boş run_id'li satır ATLANIR", want, uuid.Nil, false},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := Config[uuid.UUID]{
+				RunID:   tc.filter,
+				RunIDOf: func(r uuid.UUID) uuid.UUID { return r },
+			}
+			// Tüketici döngüsündeki koşulun aynısı.
+			skipped := cfg.RunID != uuid.Nil && cfg.RunIDOf(tc.rowRunID) != cfg.RunID
+			if got := !skipped; got != tc.wantWrite {
+				t.Errorf("yazılır = %t, beklenen %t", got, tc.wantWrite)
+			}
+		})
+	}
+}
+
+// TestNew_AcceptsRunFilter, süzgeçli kurulumun kabul edildiğini sınar.
+//
+// Reddetme testlerinin yanında bu da gerekli: her şeyi reddeden bir denetim
+// süzgeci kullanılamaz kılar.
+func TestNew_AcceptsRunFilter(t *testing.T) {
+	cfg := Config[postgres.HTSRecordRow]{
+		Brokers: []string{"localhost:9092"},
+		Topic:   "t",
+		Group:   "g",
+		Decode:  DecodeRecordRow,
+		Write:   func(context.Context, []postgres.HTSRecordRow) (int64, error) { return 0, nil },
+		RunID:   uuid.New(),
+		RunIDOf: func(r postgres.HTSRecordRow) uuid.UUID { return r.RunID },
+	}
+	c, err := New(cfg)
+	if err != nil {
+		t.Fatalf("süzgeçli kurulum reddedildi: %v", err)
+	}
+	defer c.Close()
+	if c.Foreign() != 0 {
+		t.Errorf("yeni tüketicide yabancı sayacı %d, 0 beklenirdi", c.Foreign())
 	}
 }

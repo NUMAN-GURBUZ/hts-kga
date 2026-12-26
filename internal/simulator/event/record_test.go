@@ -186,8 +186,8 @@ func TestBuild_NoLocationInRecord(t *testing.T) {
 	}
 }
 
-// TestBuild_PartitionKeyFromPkgSplit, bölüm anahtarının `pkg/split`'ten
-// geldiğini sınar (İ-5 ikizi).
+// TestBuild_PartitionKeyFromPkgSplit, bölüm anahtarının abone bazlı `pkg/split`
+// sözleşmesinden geldiğini ve C_agents ∩ V_agents = ∅ değişmezini sınar.
 func TestBuild_PartitionKeyFromPkgSplit(t *testing.T) {
 	b := newTestBuilder(t, true)
 	splitter, err := split.New(42, split.DefaultCalibrationRatio)
@@ -195,29 +195,46 @@ func TestBuild_PartitionKeyFromPkgSplit(t *testing.T) {
 		t.Fatalf("split.New: %v", err)
 	}
 
-	calib, valid := 0, 0
-	for i := 0; i < 2000; i++ {
-		pair, err := b.Build(observation(i%50, i, 900, true), 0)
+	const numAgents = 500
+	cAgents := make(map[int]struct{})
+	vAgents := make(map[int]struct{})
+	calibEvents, validEvents := 0, 0
+
+	// 500 abone × 5 olay = 2500 olay; her abonenin tüm olayları aynı kümede kalmalı.
+	for i := 0; i < 2500; i++ {
+		agentID := i % numAgents
+		pair, err := b.Build(observation(agentID, i, 900, true), 0)
 		if err != nil {
 			t.Fatalf("Build: %v", err)
 		}
-		if got, want := pair.Truth.PartitionKey, splitter.Of(pair.Truth.EventID); got != want {
-			t.Fatalf("olay %s: bölüm %s, pkg/split %s diyor", pair.Truth.EventID, got, want)
+		want := splitter.OfSubscriber(pair.Record.PseudoMSISDN)
+		if got := pair.Truth.PartitionKey; got != want {
+			t.Fatalf("olay %s (ajan %d): bölüm %s, pkg/split %s diyor",
+				pair.Truth.EventID, agentID, got, want)
 		}
 		switch pair.Truth.PartitionKey {
 		case split.Calibration:
-			calib++
+			calibEvents++
+			cAgents[agentID] = struct{}{}
 		case split.Validation:
-			valid++
+			validEvents++
+			vAgents[agentID] = struct{}{}
 		default:
 			t.Fatalf("tanımsız bölüm: %v", pair.Truth.PartitionKey)
 		}
 	}
 
-	ratio := float64(calib) / float64(calib+valid)
-	t.Logf("bölüm dağılımı: C=%d V=%d (oran %.4f)", calib, valid, ratio)
-	if ratio < 0.77 || ratio > 0.83 {
-		t.Errorf("kalibrasyon oranı %.4f, ~0.80 beklenir", ratio)
+	for agentID := range cAgents {
+		if _, overlap := vAgents[agentID]; overlap {
+			t.Fatalf("SIZINTI: agent_id=%d hem C hem V kümesinde bulundu", agentID)
+		}
+	}
+
+	agentRatio := float64(len(cAgents)) / float64(len(cAgents)+len(vAgents))
+	t.Logf("abone bölüm dağılımı: C_agents=%d V_agents=%d (oran %.4f) · C_events=%d V_events=%d",
+		len(cAgents), len(vAgents), agentRatio, calibEvents, validEvents)
+	if agentRatio < 0.74 || agentRatio > 0.86 {
+		t.Errorf("abone kalibrasyon oranı %.4f, ~0.80 beklenir", agentRatio)
 	}
 }
 
@@ -318,6 +335,30 @@ func TestPseudonym_Deterministic(t *testing.T) {
 	// Kısa tuz reddedilir.
 	if _, err := NewPseudonymizer([]byte("kısa")); err == nil {
 		t.Error("kısa tuz kabul edildi")
+	}
+
+	// Açıkça yönetilen HMAC_KEY_VERSION gizli tuzdan bağımsızdır, varsayılan "v1" alır
+	// ve yanlışlıkla ham tuzun verilmesini fail-closed olarak reddeder.
+	if p1.KeyVersion() != DefaultKeyVersion || p2.KeyVersion() != DefaultKeyVersion {
+		t.Errorf("varsayılan KeyVersion = %q, beklenen %q", p1.KeyVersion(), DefaultKeyVersion)
+	}
+	pRot, err := NewPseudonymizerWithVersion([]byte(testSalt), "exp-2026-v2")
+	if err != nil {
+		t.Fatalf("NewPseudonymizerWithVersion: %v", err)
+	}
+	if pRot.KeyVersion() != "exp-2026-v2" {
+		t.Errorf("KeyVersion = %q, beklenen exp-2026-v2", pRot.KeyVersion())
+	}
+	if strings.Contains(pRot.KeyVersion(), testSalt[:8]) {
+		t.Fatalf("KeyVersion ham tuz parçası içeriyor: %s", pRot.KeyVersion())
+	}
+	// Yanlışlıkla gizli tuzun kendisi HMAC_KEY_VERSION olarak verilirse reddedilmeli!
+	if _, err := NewPseudonymizerWithVersion([]byte(testSalt), testSalt); err == nil {
+		t.Fatal("HMAC_KEY_VERSION olarak ham HMAC_SALT verilmesi reddedilmeliydi")
+	}
+	// Boşluk veya aşırı uzun değer reddedilmeli
+	if _, err := ValidateKeyVersion("bad version", []byte(testSalt)); err == nil {
+		t.Fatal("boşluk içeren HMAC_KEY_VERSION reddedilmeliydi")
 	}
 }
 

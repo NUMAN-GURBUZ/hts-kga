@@ -31,11 +31,14 @@ import (
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/config"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/observability"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/observability/health"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/rf"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/runmeta"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/event"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/inventory"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/run"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/redis"
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/codeid"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/geo"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka"
 )
@@ -127,10 +130,75 @@ func execute() error {
 	if err != nil {
 		return fmt.Errorf("envanter kurulamadı: %w", err)
 	}
+	// Kaynak kod kimliği, koşu kaydı YAZILMADAN ÖNCE yakalanır (Faz 2.5).
+	//
+	// `run_config.git_sha` için kanonik kaynak `codeID.GitHead`'dir.
+	// `postgres.GitSHA()` yalnızca yedektir: `debug.ReadBuildInfo()` üzerinden
+	// `vcs.revision` okur ve ölçüldü ki Go, `go run ./cmd/simulator` ile
+	// çalıştırılan programlara vcs.* ayarlarını GÖMMÜYOR. Pilot betiği ve
+	// `make simulate` `go run` kullandığı için git_sha'ya "unknown" yazılıyor,
+	// pilot uyumluluk kapısı da "unknown" kabul etmiyordu — yani pilot kendi
+	// taze koşusunu reddedecekti. Geçmişteki 75 koşunun hepsinde
+	// git_sha='unknown' olmasının nedeni de budur.
+	codeID, err := codeid.CaptureAuto()
+	if err != nil {
+		return fmt.Errorf("kaynak kod kimliği (code_identity) üretilemedi: %w", err)
+	}
+	gitSHA := codeID.GitSHAOr(postgres.GitSHA())
+
 	store := inventory.Store{DB: pool, Cache: rdb}
-	if err := store.Persist(initCtx, inv, scn, postgres.GitSHA()); err != nil {
+	if err := store.Persist(initCtx, inv, scn, gitSHA); err != nil {
 		return fmt.Errorf("envanter yazılamadı: %w", err)
 	}
+
+	// ─── Yayılım modeli geçerlilik denetimi (ADR-38) ─────────────────────────
+	//
+	// Koşu başında bir kez, envanterin tamamı üzerinde. Ölçüt TR 38.901'in
+	// kendi sınırlarıdır (rf.PathLossModel.Range), senaryo config'i değil.
+	// İhlal koşuyu DURDURMAZ — kırsal profilde RMa'nın 10 km sınırının aşılması
+	// bilinen bir teknik borçtur — ama görünür ve kayıtlı kalır.
+	validity, err := inventory.CheckInventory(inv.Cells, rf.UTHeightM)
+	if err != nil {
+		return fmt.Errorf("geçerlilik denetimi: %w", err)
+	}
+	if validity.OK() {
+		logger.Info("yayılım modeli geçerlilik denetimi", "sonuç", validity.Summary())
+	} else {
+		if scn.Radio.StrictModelValidity {
+			return fmt.Errorf("strict_model_validity=true iken geçerlilik ihlali saptandı: %s", validity.Summary())
+		}
+		logger.Warn("yayılım modeli geçerlilik aralığı dışında (ADR-38, duyarlılık kipi)",
+			"sonuç", validity.Summary(),
+			"not", "model bu aralıkta dışdeğerleme yapıyor; sonuçlar bu notla okunmalıdır")
+		for _, issue := range validity.Issues {
+			logger.Warn("geçerlilik ihlali", "ayrıntı", issue.String())
+		}
+	}
+	if err := pool.SetModelValidity(initCtx, runID, validity); err != nil {
+		return fmt.Errorf("geçerlilik raporu yazılamadı: %w", err)
+	}
+
+	// ─── Koşu kökeni (provenance) — Faz 2.3, migration 009 ───────────────────
+	//
+	// "Bu veriyi hangi kod, hangi parametrelerle üretti?" sorusunun yanıtı
+	// koşunun kendisiyle birlikte saklanır. Deney katmanının pilot uyumluluk
+	// kapısı (cmd/experiment, HTS_PILOT_MAIN_MATRIX=true) bu iki alanın
+	// varlığını ve aktif senaryoyla eşleşmesini zorunlu kılar; eksikse
+	// fail-closed reddeder.
+	//
+	// Yazım koşu BAŞINDA yapılır, sonunda değil: yarım kalan bir koşu da
+	// hangi kodla başlatıldığını taşımalıdır.
+	cfgHash := runmeta.ConfigHashOf(scn)
+	if err := pool.SetRunProvenance(initCtx, runID, cfgHash, codeID); err != nil {
+		return fmt.Errorf("koşu kökeni yazılamadı: %w", err)
+	}
+	logger.Info("koşu kökeni yazıldı (Faz 2.3, migration 009)",
+		"config_hash", cfgHash,
+		"git_sha", gitSHA,
+		"git_head", codeID.GitHead,
+		"worktree_dirty", codeID.WorktreeDirty,
+		"source_tree_sha256", codeID.SourceTreeSHA256,
+		"go_version", codeID.GoVersion)
 
 	// ─── Koşu ────────────────────────────────────────────────────────────────
 	producer, err := kafka.NewProducer(strings.Split(envOr("KAFKA_BROKERS", "localhost:9092"), ","))
@@ -139,7 +207,17 @@ func execute() error {
 	}
 	defer producer.Close()
 
+	// Topic adları ortamdan çözülür (Faz 2.4 Bölüm 3). Önek verilmezse
+	// üretim adları kullanılır; HTS_KAFKA_TEST_MODE=1 iken önek zorunludur
+	// ve üretim adlarına geri düşülmez (fail-closed).
+	topics, err := kafka.TopicsFromEnv(os.Getenv)
+	if err != nil {
+		return err
+	}
+	logger.Info("kafka topic adları çözüldü", "topics", topics.String(), "test_topic", topics.IsTest())
+
 	runner, err := run.New(run.Config{
+		Topics:        topics,
 		RunID:         runID,
 		Scenario:      scn,
 		Inventory:     inv,

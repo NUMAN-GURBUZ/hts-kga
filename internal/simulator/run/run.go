@@ -43,6 +43,7 @@ import (
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/inventory"
 	"github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/radio"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/geo"
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/split"
 	"github.com/NUMAN-GURBUZ/hts-kga/pkg/ta"
 )
@@ -99,6 +100,12 @@ type Config struct {
 	// Workers, ajan güncellemesinde kullanılacak goroutine sayısıdır; 0 ise
 	// çekirdek sayısı kullanılır.
 	Workers int
+	// Topics, yayın yapılacak Kafka topic adlarıdır.
+	//
+	// Sıfır değeri üretim adlarını (`hts.records` / `hts.groundtruth`)
+	// kullanır; mevcut çağrı yerleri değişmeden çalışır. Entegrasyon testleri
+	// `hts.test.<run>.` önekli adlar verir (Faz 2.4 Bölüm 3).
+	Topics kafka.Topics
 	// Logger, isteğe bağlıdır.
 	Logger *slog.Logger
 }
@@ -191,7 +198,7 @@ func New(cfg Config) (*Runner, error) {
 		return nil, err
 	}
 
-	publisher, err := event.NewPublisher(cfg.Sink)
+	publisher, err := event.NewPublisherWithTopics(cfg.Sink, cfg.topicsOrProduction())
 	if err != nil {
 		return nil, fmt.Errorf("koşu: yayıncı: %w", err)
 	}
@@ -357,4 +364,19 @@ func (r *Runner) flush(ctx context.Context, batch []event.Pair, stats *Stats) er
 		stats.PublishedTruths++
 	}
 	return nil
+}
+
+// topicsOrProduction, yapılandırılmış topic adlarını ya da üretim
+// varsayılanlarını döndürür.
+//
+// Sıfır değerinin üretim anlamına gelmesi bilinçlidir: bu paketin mevcut
+// çağrı yerleri (ve golden testleri) topic adı vermiyor ve davranışları
+// değişmemelidir. İzolasyon, adı AÇIKÇA veren tarafın sorumluluğundadır —
+// entegrasyon testleri `make test-integration` üzerinden verir ve
+// `kafka.TopicsFromEnv` test kipinde üretime geri düşmeyi reddeder.
+func (c Config) topicsOrProduction() kafka.Topics {
+	if c.Topics.Records == "" || c.Topics.GroundTruth == "" {
+		return kafka.ProductionTopics()
+	}
+	return c.Topics
 }

@@ -1,6 +1,6 @@
 // T-E02-10 — 3GPP TR 38.901 UMa (Urban Macrocell) yol kaybı modeli.
 //
-// Kaynak: TR 38.901 v17.0.0
+// Kaynak: 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026)
 //   - Yol kaybı  : Tablo 7.4.1-1, "UMa" satırları
 //   - LOS olasılığı: Tablo 7.4.2-1
 //
@@ -63,15 +63,19 @@ const (
 	umaDecorrelationNLOSm = 50.0
 )
 
-// UMa uygulanabilirlik aralığı — TR 38.901 Tablo 7.4.1-1.
+// UMa uygulanabilirlik aralığı — 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1.
+//   - UMa LOS : 10 m ≤ d_2D ≤ 5.000 m (5 km)
+//   - UMa NLOS: 10 m ≤ d_2D ≤ 5.000 m (5 km)
 const (
-	umaMaxD2DM    = 5000.0
-	umaMinFreqMHz = 500
-	umaMaxFreqMHz = 100_000
-	umaMinHBSm    = 25.0
-	umaMaxHBSm    = 25.0
-	umaMinHUTm    = 1.5
-	umaMaxHUTm    = 22.5
+	umaMaxD2DLOSM  = 5000.0
+	umaMaxD2DNLOSM = 5000.0
+	umaMaxD2DM     = umaMaxD2DLOSM
+	umaMinFreqMHz  = 500
+	umaMaxFreqMHz  = 100_000
+	umaMinHBSm     = 25.0
+	umaMaxHBSm     = 25.0
+	umaMinHUTm     = 1.5
+	umaMaxHUTm     = 22.5
 )
 
 // UMa, kentsel makro hücre yayılım modelidir (TR 38.901).
@@ -81,14 +85,17 @@ type UMa struct{}
 // Name, envanterdeki model etiketini döndürür.
 func (UMa) Name() config.PropagationModel { return config.ModelUMa }
 
-// Range, TR 38.901'de tanımlı uygulanabilirlik aralığını döndürür.
+// Range, 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1'de tanımlı uygulanabilirlik aralığını döndürür.
 //
 // h_BS aralığı tek noktadır (25 m): UMa standartta yalnızca bu yükseklik için
 // kalibre edilmiştir. Kentsel profil zaten 25 m kullanır (ADR-17).
 func (UMa) Range() ValidityRange {
 	return ValidityRange{
-		MinD2DM: minLinkDistanceM, MaxD2DM: umaMaxD2DM,
-		MinFreqMHz: umaMinFreqMHz, MaxFreqMHz: umaMaxFreqMHz,
+		MinD2DM:     minLinkDistanceM,
+		MaxD2DM:     umaMaxD2DM,
+		MaxD2DLOSM:  umaMaxD2DLOSM,
+		MaxD2DNLOSM: umaMaxD2DNLOSM,
+		MinFreqMHz:  umaMinFreqMHz, MaxFreqMHz: umaMaxFreqMHz,
 		MinHBSm: umaMinHBSm, MaxHBSm: umaMaxHBSm,
 		MinHUTm: umaMinHUTm, MaxHUTm: umaMaxHUTm,
 	}

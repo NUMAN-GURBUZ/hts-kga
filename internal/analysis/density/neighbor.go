@@ -117,3 +117,35 @@ func Neighbour(serving params.Cell, neighbours []params.Cell, p geo.Point, cfg C
 	}
 	return NormalCDF(margin / (cfg.SigmaEffDB() * sqrt2))
 }
+
+// NeighbourChecked, strict model-validity açıkken hem serving hem de menzil içi
+// komşu hücrelerin 3GPP TR 38.901 V19.5.0 Release 19 (ETSI Eylül 2026) Tablo 7.4.1-1 geçerlilik aralığında
+// kaldığını doğrulayarak komşu kısıtı ağırlığını döndürür.
+func NeighbourChecked(serving params.Cell, neighbours []params.Cell, p geo.Point, cfg Config) (float64, error) {
+	servingPower, err := ReceivedPowerDBmChecked(serving, p, cfg.UTHeightM)
+	if err != nil {
+		return 0, err
+	}
+	if len(neighbours) == 0 {
+		return 1, nil
+	}
+	best := math.Inf(-1)
+	anyInDomain := false
+	for _, n := range neighbours {
+		if geo.Distance(p, n.Site) > n.RMaxM {
+			continue
+		}
+		power, err := ReceivedPowerDBmChecked(n, p, cfg.UTHeightM)
+		if err != nil {
+			return 0, err
+		}
+		anyInDomain = true
+		if power > best {
+			best = power
+		}
+	}
+	if !anyInDomain {
+		return 1, nil
+	}
+	return NormalCDF((servingPower - best) / (cfg.SigmaEffDB() * sqrt2)), nil
+}

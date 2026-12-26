@@ -55,6 +55,12 @@ type StreamConfig struct {
 	RunID uuid.UUID
 	// IdleTimeout, akış boşta kalınca çıkış süresidir; 0 ise süresiz.
 	IdleTimeout time.Duration
+	// RecordsTopic, abone olunacak kayıt topic'idir.
+	//
+	// Boşsa üretim adı (`hts.records`) kullanılır. Entegrasyon testleri
+	// `hts.test.<run>.records` verir (Faz 2.4 Bölüm 3). Ground truth
+	// topic'i burada bilinçli olarak yoktur: bu servis ona hiç abone olmaz.
+	RecordsTopic string
 	// Logger, isteğe bağlıdır.
 	Logger *slog.Logger
 }
@@ -92,9 +98,13 @@ func NewStream(cfg StreamConfig, engine *detector.Engine) (*Stream, error) {
 	if err != nil {
 		return nil, fmt.Errorf("bütünlük akışı: %w", err)
 	}
+	recordsTopic := cfg.RecordsTopic
+	if recordsTopic == "" {
+		recordsTopic = kafka.TopicRecords
+	}
 	client, err := kgo.NewClient(append(base,
 		kgo.ConsumerGroup(cfg.Group),
-		kgo.ConsumeTopics(kafka.TopicRecords),
+		kgo.ConsumeTopics(recordsTopic),
 		kgo.DisableAutoCommit(),
 	)...)
 	if err != nil {
