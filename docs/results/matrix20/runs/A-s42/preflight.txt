@@ -1,0 +1,12 @@
+time=2026-12-16T20:02:35+03:00
+System clock synchronized: yes
+              NTP service: active
+free_mb=2977
+kafka_heartbeat_errors_4h=0
+LeaderId:               1
+HighWatermark:          279818
+MaxFollowerLag:         0
+MaxFollowerLagTimeMs:   0
+Topic: hts.matrix20.records	TopicId: umwDcg4QS_yVENPuRIw-8g	PartitionCount: 4	ReplicationFactor: 1	Configs: retention.ms=3600000,segment.ms=600000
+Topic: hts.matrix20.groundtruth	TopicId: FBg4GhBhQRqgYcIPbtmxOA	PartitionCount: 4	ReplicationFactor: 1	Configs: retention.ms=3600000,segment.ms=600000
+codeid_source_tree=dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597

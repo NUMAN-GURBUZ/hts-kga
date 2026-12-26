@@ -1,0 +1,9 @@
+pilot r2 çıktıları: 66/66 OK
+experiment0: AYNI
+run_config kimlikleri (80): AYNI
+üretim DB sayımları: AYNI
+pilot manifest kimlikleri: acc576449c8a 
+üretim Kafka offset'leri: AYNI
+redis db0 (üretim) koşu sayısı: 0
+CodeIdentity "tracked_diff_sha256": "5e2646e0a78292b437641ba768088d069cd1179537cfd8ad8bc340c2b2b561d2",
+CodeIdentity "source_tree_sha256": "dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597",

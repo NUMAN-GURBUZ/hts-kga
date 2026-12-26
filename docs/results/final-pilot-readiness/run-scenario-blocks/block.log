@@ -1,0 +1,13 @@
+{"time":"2026-12-16T11:58:02.871522234+03:00","level":"INFO","msg":"health server başlatılıyor","addr":":8084"}
+{"time":"2026-12-16T11:58:02.879678907+03:00","level":"INFO","msg":"persister başlatıldı","mod":"groundtruth","grup":"run-gt-gecersiz-kimlik","health":":8084"}
+{"time":"2026-12-16T11:58:02.879731609+03:00","level":"INFO","msg":"kafka topic adları çözüldü","topics":"records=hts.test.integ.faz36probe.records groundtruth=hts.test.integ.faz36probe.groundtruth","test_topic":true}
+{"time":"2026-12-16T11:58:02.879994316+03:00","level":"ERROR","msg":"persister durdu","hata":"HTS_RUN_ID geçersiz (\"gecersiz-kimlik\"): invalid UUID length: 15"}
+exit status 1
+{"time":"2026-12-16T11:58:02.894826798+03:00","level":"INFO","msg":"health server başlatılıyor","addr":":8083"}
+{"time":"2026-12-16T11:58:02.903762588+03:00","level":"INFO","msg":"persister başlatıldı","mod":"records","grup":"run-records-gecersiz-kimlik","health":":8083"}
+{"time":"2026-12-16T11:58:02.903879259+03:00","level":"INFO","msg":"kafka topic adları çözüldü","topics":"records=hts.test.integ.faz36probe.records groundtruth=hts.test.integ.faz36probe.groundtruth","test_topic":true}
+{"time":"2026-12-16T11:58:02.904353608+03:00","level":"ERROR","msg":"persister durdu","hata":"HTS_RUN_ID geçersiz (\"gecersiz-kimlik\"): invalid UUID length: 15"}
+exit status 1
+{"time":"2026-12-16T11:58:03.102357998+03:00","level":"ERROR","msg":"bütünlük denetimi durdu","hata":"HTS_RUN_ID geçerli bir UUID olmalı (ADR-05): invalid UUID length: 15"}
+exit status 1
+HATA: akış fazı başarısız (records=1 groundtruth=1 integrity=1)

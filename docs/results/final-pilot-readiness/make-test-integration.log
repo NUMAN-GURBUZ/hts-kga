@@ -1,0 +1,580 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+✅ kafka test topic oneki: hts.test.integ.
+HTS_TEST_PG_DSN="postgres://hts_admin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}@localhost:5432/hts_kga_test?sslmode=disable" \
+HTS_TEST_REDIS_ADDR="localhost:6379" \
+HTS_TEST_KAFKA_BROKERS="localhost:9092" \
+HTS_TEST_GATEWAY_DSN="postgres://svc_gateway:gateway_dev_pw@localhost:5432/hts_kga_test?sslmode=disable" \
+POSTGRES_DB="hts_kga_test" \
+HTS_KAFKA_TEST_MODE=1 \
+HTS_KAFKA_TOPIC_PREFIX="hts.test.integ." \
+HTS_REDIS_DB=1 \
+KAFKA_SASL_USER=svc_test \
+KAFKA_SASL_PASSWORD="***" \
+go test  -count=1 -v ./tests/integration/...
+=== RUN   TestAnalysisPipeline_EndToEnd
+=== RUN   TestAnalysisPipeline_EndToEnd/urban_ta.yaml
+2026/12/16 17:56:39 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:39 INFO envanter yüklendi run_id=64921c75-2dd1-4ef4-a757-598f0d829435 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri: records=hts.test.integ.f033aa3302ca.records groundtruth=hts.test.integ.f033aa3302ca.groundtruth
+    analysis_pipeline_test.go:281: Kafka'ya 120 olay yayınlandı
+    analysis_pipeline_test.go:368: 120 olay işlendi, 600 satır yazıldı (4s)
+    analysis_pipeline_test.go:378: verify_integrity · hts_records_without_ground_truth OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · ground_truth_without_hts_records OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · published_vs_stored_records      SKIP (120)
+    analysis_pipeline_test.go:378: verify_integrity · estimates_per_analyzed_event     SKIP (600)
+    analysis_pipeline_test.go:378: verify_integrity · inspected_vs_published_records   SKIP (0)
+    analysis_pipeline_test.go:378: verify_integrity · model_validity_recorded          OK (0)
+    analysis_pipeline_test.go:379: referansiyel bütünlük: 120 olay, estimates ⋈ hts_records ⋈ ground_truth tam eşleşti
+    analysis_pipeline_test.go:386: alan çapraz kontrolü: 600 satır, ortalama fark %0.0736, en büyük fark %0.0770
+    analysis_pipeline_test.go:407: K8 · B0      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=361 ort_bayt=5798
+    analysis_pipeline_test.go:407: K8 · B1      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=68 ort_bayt=1110
+    analysis_pipeline_test.go:407: K8 · M@50%   satır=120 onarılan=0 p95_part_count=4.0 maks=6 ort_köşe=99 ort_bayt=1620
+    analysis_pipeline_test.go:407: K8 · M@90%   satır=120 onarılan=0 p95_part_count=3.0 maks=4 ort_köşe=173 ort_bayt=2809
+    analysis_pipeline_test.go:407: K8 · M@95%   satır=120 onarılan=0 p95_part_count=3.0 maks=4 ort_köşe=186 ort_bayt=3020
+    analysis_pipeline_test.go:415: K8 · repaired_ratio = %0.0000 (0/600)
+=== RUN   TestAnalysisPipeline_EndToEnd/urban_no_ta.yaml
+2026/12/16 17:56:43 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:43 INFO envanter yüklendi run_id=5bc1aabd-0417-42e7-92bd-e68ba0c94635 scenario=B morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri: records=hts.test.integ.007e81e6363b.records groundtruth=hts.test.integ.007e81e6363b.groundtruth
+    analysis_pipeline_test.go:281: Kafka'ya 120 olay yayınlandı
+    analysis_pipeline_test.go:368: 120 olay işlendi, 600 satır yazıldı (6s)
+    analysis_pipeline_test.go:378: verify_integrity · hts_records_without_ground_truth OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · ground_truth_without_hts_records OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · published_vs_stored_records      SKIP (120)
+    analysis_pipeline_test.go:378: verify_integrity · estimates_per_analyzed_event     SKIP (600)
+    analysis_pipeline_test.go:378: verify_integrity · inspected_vs_published_records   SKIP (0)
+    analysis_pipeline_test.go:378: verify_integrity · model_validity_recorded          OK (0)
+    analysis_pipeline_test.go:379: referansiyel bütünlük: 120 olay, estimates ⋈ hts_records ⋈ ground_truth tam eşleşti
+    analysis_pipeline_test.go:386: alan çapraz kontrolü: 600 satır, ortalama fark %0.0736, en büyük fark %0.0771
+    analysis_pipeline_test.go:407: K8 · B0      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=361 ort_bayt=5798
+    analysis_pipeline_test.go:407: K8 · B1      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=68 ort_bayt=1110
+    analysis_pipeline_test.go:407: K8 · M@50%   satır=120 onarılan=0 p95_part_count=3.0 maks=6 ort_köşe=290 ort_bayt=4659
+    analysis_pipeline_test.go:407: K8 · M@90%   satır=120 onarılan=0 p95_part_count=3.0 maks=4 ort_köşe=798 ort_bayt=12807
+    analysis_pipeline_test.go:407: K8 · M@95%   satır=120 onarılan=0 p95_part_count=3.0 maks=8 ort_köşe=880 ort_bayt=14108
+    analysis_pipeline_test.go:415: K8 · repaired_ratio = %0.0000 (0/600)
+=== RUN   TestAnalysisPipeline_EndToEnd/rural_ta.yaml
+2026/12/16 17:56:50 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=rural model=RMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:50 INFO envanter yüklendi run_id=09d5caa9-426d-400d-862b-1611dce29d92 scenario=C morphology=rural sites=109 cells=327 effective_isd_m=3648.6009526681282 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri: records=hts.test.integ.d340c77dc162.records groundtruth=hts.test.integ.d340c77dc162.groundtruth
+    analysis_pipeline_test.go:281: Kafka'ya 120 olay yayınlandı
+    analysis_pipeline_test.go:368: 120 olay işlendi, 600 satır yazıldı (4s)
+    analysis_pipeline_test.go:378: verify_integrity · hts_records_without_ground_truth OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · ground_truth_without_hts_records OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · published_vs_stored_records      SKIP (120)
+    analysis_pipeline_test.go:378: verify_integrity · estimates_per_analyzed_event     SKIP (600)
+    analysis_pipeline_test.go:378: verify_integrity · inspected_vs_published_records   SKIP (0)
+    analysis_pipeline_test.go:378: verify_integrity · model_validity_recorded          OK (0)
+    analysis_pipeline_test.go:379: referansiyel bütünlük: 120 olay, estimates ⋈ hts_records ⋈ ground_truth tam eşleşti
+    analysis_pipeline_test.go:386: alan çapraz kontrolü: 600 satır, ortalama fark %0.0736, en büyük fark %0.0799
+    analysis_pipeline_test.go:407: K8 · B0      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=361 ort_bayt=5798
+    analysis_pipeline_test.go:407: K8 · B1      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=68 ort_bayt=1110
+    analysis_pipeline_test.go:407: K8 · M@50%   satır=120 onarılan=0 p95_part_count=4.0 maks=6 ort_köşe=28 ort_bayt=481
+    analysis_pipeline_test.go:407: K8 · M@90%   satır=120 onarılan=0 p95_part_count=5.0 maks=5 ort_köşe=70 ort_bayt=1159
+    analysis_pipeline_test.go:407: K8 · M@95%   satır=120 onarılan=0 p95_part_count=4.0 maks=5 ort_köşe=81 ort_bayt=1330
+    analysis_pipeline_test.go:415: K8 · repaired_ratio = %0.0000 (0/600)
+=== RUN   TestAnalysisPipeline_EndToEnd/rural_no_ta.yaml
+2026/12/16 17:56:54 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=rural model=RMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:54 INFO envanter yüklendi run_id=c478e760-5525-4647-b2d0-b46a13c30f42 scenario=D morphology=rural sites=109 cells=327 effective_isd_m=3648.6009526681282 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri: records=hts.test.integ.f322f5feec55.records groundtruth=hts.test.integ.f322f5feec55.groundtruth
+    analysis_pipeline_test.go:281: Kafka'ya 120 olay yayınlandı
+    analysis_pipeline_test.go:368: 120 olay işlendi, 600 satır yazıldı (5s)
+    analysis_pipeline_test.go:378: verify_integrity · hts_records_without_ground_truth OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · ground_truth_without_hts_records OK (0)
+    analysis_pipeline_test.go:378: verify_integrity · published_vs_stored_records      SKIP (120)
+    analysis_pipeline_test.go:378: verify_integrity · estimates_per_analyzed_event     SKIP (600)
+    analysis_pipeline_test.go:378: verify_integrity · inspected_vs_published_records   SKIP (0)
+    analysis_pipeline_test.go:378: verify_integrity · model_validity_recorded          OK (0)
+    analysis_pipeline_test.go:379: referansiyel bütünlük: 120 olay, estimates ⋈ hts_records ⋈ ground_truth tam eşleşti
+    analysis_pipeline_test.go:386: alan çapraz kontrolü: 600 satır, ortalama fark %0.0736, en büyük fark %0.0801
+    analysis_pipeline_test.go:407: K8 · B0      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=361 ort_bayt=5798
+    analysis_pipeline_test.go:407: K8 · B1      satır=120 onarılan=0 p95_part_count=1.0 maks=1 ort_köşe=68 ort_bayt=1110
+    analysis_pipeline_test.go:407: K8 · M@50%   satır=120 onarılan=0 p95_part_count=1.0 maks=2 ort_köşe=80 ort_bayt=1297
+    analysis_pipeline_test.go:407: K8 · M@90%   satır=120 onarılan=0 p95_part_count=2.0 maks=5 ort_köşe=177 ort_bayt=2857
+    analysis_pipeline_test.go:407: K8 · M@95%   satır=120 onarılan=0 p95_part_count=2.0 maks=4 ort_köşe=193 ort_bayt=3117
+    analysis_pipeline_test.go:415: K8 · repaired_ratio = %0.0000 (0/600)
+--- PASS: TestAnalysisPipeline_EndToEnd (25.68s)
+    --- PASS: TestAnalysisPipeline_EndToEnd/urban_ta.yaml (4.87s)
+    --- PASS: TestAnalysisPipeline_EndToEnd/urban_no_ta.yaml (6.65s)
+    --- PASS: TestAnalysisPipeline_EndToEnd/rural_ta.yaml (4.07s)
+    --- PASS: TestAnalysisPipeline_EndToEnd/rural_no_ta.yaml (10.09s)
+=== RUN   TestKT9_1_RunIDRequired
+2026/12/16 17:57:04 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:04 INFO envanter yüklendi run_id=72d0b204-766b-44f4-ab30-44f5e6735647 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+=== RUN   TestKT9_1_RunIDRequired//api/v1/cells
+=== RUN   TestKT9_1_RunIDRequired//api/v1/estimates?subscriber=x
+=== RUN   TestKT9_1_RunIDRequired//api/v1/findings
+=== RUN   TestKT9_1_RunIDRequired//api/v1/metrics
+=== RUN   TestKT9_1_RunIDRequired//api/v1/integrity-metrics
+=== RUN   TestKT9_1_RunIDRequired//api/v1/aggregate/cell-activity
+--- PASS: TestKT9_1_RunIDRequired (0.36s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/cells (0.01s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/estimates?subscriber=x (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/findings (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/metrics (0.07s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/integrity-metrics (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/aggregate/cell-activity (0.00s)
+=== RUN   TestKT9_2_GeometryLimit
+=== RUN   TestKT9_2_GeometryLimit/sınır_aşıldı_(501)_→_400_+_açıklama
+=== RUN   TestKT9_2_GeometryLimit/tam_sınırda_(500)_→_200
+=== RUN   TestKT9_2_GeometryLimit/süzgeçle_daraltma_sınırı_aşmayı_çözer
+--- PASS: TestKT9_2_GeometryLimit (0.67s)
+    --- PASS: TestKT9_2_GeometryLimit/sınır_aşıldı_(501)_→_400_+_açıklama (0.25s)
+    --- PASS: TestKT9_2_GeometryLimit/tam_sınırda_(500)_→_200 (0.24s)
+    --- PASS: TestKT9_2_GeometryLimit/süzgeçle_daraltma_sınırı_aşmayı_çözer (0.17s)
+=== RUN   TestKT9_3_ValidGeoJSON
+2026/12/16 17:57:05 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:05 INFO envanter yüklendi run_id=5ad6b1dd-1749-4bc2-b31d-7574daf6b227 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/cells
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/findings
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/estimates
+--- PASS: TestKT9_3_ValidGeoJSON (0.20s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/cells (0.04s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/findings (0.01s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/estimates (0.01s)
+=== RUN   TestKT9_4_BBoxNarrowsResult
+2026/12/16 17:57:05 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:05 INFO envanter yüklendi run_id=4b14ff72-3eaf-4830-90b9-7a453a1b56d2 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    gateway_test.go:568: bbox süzgeci: 327 → 15 hücre
+--- PASS: TestKT9_4_BBoxNarrowsResult (0.17s)
+=== RUN   TestKT9_5_KAnonymity
+2026/12/16 17:57:06 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:06 INFO envanter yüklendi run_id=e2cb11a0-1611-4581-923e-2f1b7bd8b0e7 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    gateway_test.go:636: k=5 · döndürülen 1 hücre · bastırılan 1
+--- PASS: TestKT9_5_KAnonymity (0.24s)
+=== RUN   TestKT9_6_AuditTrail
+2026/12/16 17:57:06 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:06 INFO envanter yüklendi run_id=a282c694-3dd2-481b-b288-cee2e99df53e scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+--- PASS: TestKT9_6_AuditTrail (0.26s)
+=== RUN   TestKT9_7_BlindTestHoldsAtAPI
+2026/12/16 17:57:06 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:06 INFO envanter yüklendi run_id=d2fccb36-f269-432a-9e69-4bf3c49fa656 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    gateway_test.go:708: kör test korunuyor: ERROR: permission denied for table ground_truth (SQLSTATE 42501)
+--- PASS: TestKT9_7_BlindTestHoldsAtAPI (0.29s)
+=== RUN   TestStreamOrderIsMonotonePerSubscriber
+    integrity_test.go:211: test topic'leri: records=hts.test.integ.acc7f97cec97.records groundtruth=hts.test.integ.acc7f97cec97.groundtruth
+2026/12/16 17:57:06 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:07 INFO envanter yüklendi run_id=9e859308-01fb-4a7f-95a7-5754eac32451 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:57:07 INFO koşu ilerliyor tick=288 toplam_tick=576 gün=1 olay=406 geçen=0s
+2026/12/16 17:57:07 INFO koşu ilerliyor tick=576 toplam_tick=576 gün=2 olay=858 geçen=0s
+    integrity_test.go:211: koşu 9e859308-01fb-4a7f-95a7-5754eac32451: 858 olay, 17 enjekte
+2026/12/16 17:57:27 INFO akış boşta, bütünlük tüketicisi duruyor boşta=10s incelenen=856 kanonik=4 bastırılmış=0
+    integrity_test.go:230: kural 3: 1 bulgu, 1 enjekte olay
+    integrity_test.go:245: precision = %100 (yanlış pozitif yok) — akış sıralaması varsayımı geçerli
+    integrity_test.go:257: kural 3 recall = 1.000 (teorik tavan ~0,65 — kaydırma 2sa, olay aralığı 2,4sa)
+--- PASS: TestStreamOrderIsMonotonePerSubscriber (20.48s)
+=== RUN   TestIntegrityFindingsAreIdempotent
+    integrity_test.go:275: test topic'leri: records=hts.test.integ.156065c890bd.records groundtruth=hts.test.integ.156065c890bd.groundtruth
+2026/12/16 17:57:27 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:57:27 INFO envanter yüklendi run_id=53bedb9f-f3dd-4ac7-a231-6930c31b00ad scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:57:27 INFO koşu ilerliyor tick=288 toplam_tick=576 gün=1 olay=406 geçen=0s
+2026/12/16 17:57:27 INFO koşu ilerliyor tick=576 toplam_tick=576 gün=2 olay=858 geçen=0s
+    integrity_test.go:275: koşu 53bedb9f-f3dd-4ac7-a231-6930c31b00ad: 858 olay, 17 enjekte
+2026/12/16 17:57:47 INFO akış boşta, bütünlük tüketicisi duruyor boşta=10s incelenen=856 kanonik=4 bastırılmış=0
+2026/12/16 17:58:00 INFO akış boşta, bütünlük tüketicisi duruyor boşta=10s incelenen=856 kanonik=4 bastırılmış=0
+    integrity_test.go:299: idempotanslık: 4 bulgu (4 kanonik), iki geçişte değişmedi
+--- PASS: TestIntegrityFindingsAreIdempotent (33.07s)
+=== RUN   TestShadowSQLAgreesWithDetector
+    integrity_test.go:313: test topic'leri: records=hts.test.integ.f5c47db528a1.records groundtruth=hts.test.integ.f5c47db528a1.groundtruth
+2026/12/16 17:58:00 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:58:00 INFO envanter yüklendi run_id=09b08f55-c548-4ced-a169-b1e7cf0a504f scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:58:00 INFO koşu ilerliyor tick=288 toplam_tick=576 gün=1 olay=406 geçen=0s
+2026/12/16 17:58:00 INFO koşu ilerliyor tick=576 toplam_tick=576 gün=2 olay=858 geçen=0s
+    integrity_test.go:313: koşu 09b08f55-c548-4ced-a169-b1e7cf0a504f: 858 olay, 17 enjekte
+2026/12/16 17:58:20 INFO akış boşta, bütünlük tüketicisi duruyor boşta=10s incelenen=856 kanonik=4 bastırılmış=0
+2026/12/16 17:58:20 INFO toplu faz tamamlandı abone=40 kayıt=856 kanonik=7 bastırılmış=0 yazılan=7
+    integrity_test.go:381: gölge SQL uyumu — kural 1: 3, kural 5: 7
+--- PASS: TestShadowSQLAgreesWithDetector (20.12s)
+=== RUN   TestIntegrityPipeline_ProducesMeasurableFindings
+    integrity_test.go:398: test topic'leri: records=hts.test.integ.c3a982d48ce2.records groundtruth=hts.test.integ.c3a982d48ce2.groundtruth
+2026/12/16 17:58:20 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:58:20 INFO envanter yüklendi run_id=19953a1f-3ec3-4c05-bbe6-7a79dae4feff scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:58:20 INFO koşu ilerliyor tick=288 toplam_tick=576 gün=1 olay=406 geçen=0s
+2026/12/16 17:58:20 INFO koşu ilerliyor tick=576 toplam_tick=576 gün=2 olay=858 geçen=0s
+    integrity_test.go:398: koşu 19953a1f-3ec3-4c05-bbe6-7a79dae4feff: 858 olay, 17 enjekte
+2026/12/16 17:58:40 INFO akış boşta, bütünlük tüketicisi duruyor boşta=10s incelenen=856 kanonik=4 bastırılmış=0
+2026/12/16 17:58:40 INFO toplu faz tamamlandı abone=40 kayıt=856 kanonik=7 bastırılmış=0 yazılan=7
+    integrity_test.go:418: 1:envanter tutarsızlığı: 3 kanonik bulgu
+    integrity_test.go:418: 3:zaman tutarsızlığı: 1 kanonik bulgu
+    integrity_test.go:418: 5:cihaz aktivitesi tutarsızlığı: 7 kanonik bulgu
+    integrity_test.go:450: 
+        K7 — bütünlük tespiti (koşu 19953a1f-3ec3-4c05-bbe6-7a79dae4feff, senaryo A)
+        eşik: precision ≥ 90% · ölçülebilirlik: ≥ 30 kanonik bulgu (ADR-31/9)
+        
+        kural ad                                bulgu    doğru  enjekte  precision         Wilson %95     recall durum
+        1    envanter tutarsızlığı                 3        3        3     1.0000     [0.439, 1.000]     1.0000 yetersiz (3 bulgu)
+        2    kinematik tutarsızlık                 0        0        4          —                  —     0.0000 ölçülemedi (kanonik bulgu yok)
+        3    zaman tutarsızlığı                    1        1        1     1.0000     [0.207, 1.000]     1.0000 yetersiz (1 bulgu)
+        4    yörünge boşluğu                       0        0        2          —                  —     0.0000 kapsam dışı (ADR-30)
+        5    cihaz aktivitesi tutarsızlığı         7        7        7     1.0000     [0.646, 1.000]     1.0000 yetersiz (7 bulgu)
+        
+        karışıklık matrisi (satır: tespit eden · sütun: gerçek enjeksiyon)
+        tespit_eden    enjekte_edilen    kanonik  bastırılmış
+        kural 1        kural 1                 3            0
+        kural 3        kural 3                 1            0
+        kural 5        kural 5                 7            0
+        
+    integrity_test.go:451: K7 — ölçülemedi: 1 (yetersiz), 2, 3 (yetersiz), 5 (yetersiz) · kapsam dışı (ADR-30): 4
+--- PASS: TestIntegrityPipeline_ProducesMeasurableFindings (20.06s)
+=== RUN   TestBatchPhaseRequiresStreamPhase
+    integrity_test.go:471: test topic'leri: records=hts.test.integ.f4545d4e86b2.records groundtruth=hts.test.integ.f4545d4e86b2.groundtruth
+2026/12/16 17:58:40 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:58:40 INFO envanter yüklendi run_id=b6219749-c0b4-402a-a734-a33b5279ab52 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:58:40 INFO koşu ilerliyor tick=288 toplam_tick=576 gün=1 olay=406 geçen=0s
+2026/12/16 17:58:40 INFO koşu ilerliyor tick=576 toplam_tick=576 gün=2 olay=858 geçen=0s
+    integrity_test.go:471: koşu b6219749-c0b4-402a-a734-a33b5279ab52: 858 olay, 17 enjekte
+    integrity_test.go:490: önkoşul doğru reddetti: toplu faz önkoşulu: koşu b6219749-c0b4-402a-a734-a33b5279ab52 için inspected_records yazılmamış — akış fazı (kural 1 ve 3) koşmadı. Talep defteri eksik olurdu ve kural 2 bilinmeyen konumlu kayıtları zincire alırdı (ADR-27/3, ADR-28/6)
+--- PASS: TestBatchPhaseRequiresStreamPhase (6.99s)
+=== RUN   TestInventoryStore_EndToEnd
+=== RUN   TestInventoryStore_EndToEnd/urban_ta.yaml
+2026/12/16 17:58:47 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:58:47 INFO envanter yüklendi run_id=6b8d2d2b-f28a-4ad4-9b93-3b7885bcd2a4 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    inventory_store_test.go:144: urban_ta.yaml: 109 site / 327 hücre — PostgreSQL 327, Redis 327 hücre + 109 site
+=== RUN   TestInventoryStore_EndToEnd/rural_ta.yaml
+2026/12/16 17:58:47 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=rural model=RMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:58:47 INFO envanter yüklendi run_id=8e3619f4-745e-4dd5-94ea-8ad2fdbc82c9 scenario=C morphology=rural sites=109 cells=327 effective_isd_m=3648.6009526681282 r_max_m=5000
+    inventory_store_test.go:144: rural_ta.yaml: 109 site / 327 hücre — PostgreSQL 327, Redis 327 hücre + 109 site
+--- PASS: TestInventoryStore_EndToEnd (0.06s)
+    --- PASS: TestInventoryStore_EndToEnd/urban_ta.yaml (0.03s)
+    --- PASS: TestInventoryStore_EndToEnd/rural_ta.yaml (0.02s)
+=== RUN   TestInventoryStore_ForeignKeyEnforced
+--- PASS: TestInventoryStore_ForeignKeyEnforced (0.02s)
+=== RUN   TestInventoryStore_TransactionRollback
+2026/12/16 17:58:47 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+--- PASS: TestInventoryStore_TransactionRollback (0.02s)
+=== RUN   TestKafkaIsolation_TestTopicsAreUsed
+    kafka_topics_test.go:155: test topic'leri: records=hts.test.integ.127dc6f9ee09.records groundtruth=hts.test.integ.127dc6f9ee09.groundtruth
+--- PASS: TestKafkaIsolation_TestTopicsAreUsed (0.09s)
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yok
+    kafka_topics_test.go:202: reddedildi: kafka test kipi: HTS_KAFKA_TOPIC_PREFIX zorunludur ama tanımlı değil — üretim topic'lerine (hts.records / hts.groundtruth) geri düşülmez (fail-closed, Faz 2.4)
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_üretim_adı
+    kafka_topics_test.go:202: reddedildi: kafka test kipi: HTS_KAFKA_TOPIC_PREFIX="hts." "hts.test." ile başlamalıdır — test topic'leri tek bir kökten türetilir ki temizlik ve ACL kuralları onları üretimden ayırt edebilsin
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yanlış_kök
+    kafka_topics_test.go:202: reddedildi: kafka test kipi: HTS_KAFKA_TOPIC_PREFIX="deneme." "hts.test." ile başlamalıdır — test topic'leri tek bir kökten türetilir ki temizlik ve ACL kuralları onları üretimden ayırt edebilsin
+--- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix (0.00s)
+    --- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yok (0.00s)
+    --- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_üretim_adı (0.00s)
+    --- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yanlış_kök (0.00s)
+=== RUN   TestKafkaIsolation_ProductionTopicsUntouched
+    kafka_topics_test.go:220: test topic'leri: records=hts.test.integ.ccf8b24cf732.records groundtruth=hts.test.integ.ccf8b24cf732.groundtruth
+    kafka_topics_test.go:279: üretim offset'leri değişmedi (8 partition denetlendi) · test topic'lerine 20 mesaj yazıldı
+--- PASS: TestKafkaIsolation_ProductionTopicsUntouched (0.38s)
+=== RUN   TestKafkaIsolation_ProductionWriteIsDeniedByBroker
+=== RUN   TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.records
+    kafka_topics_test.go:325: reddedildi (hts.records): kafka yayını (1 mesaj): TOPIC_AUTHORIZATION_FAILED: Not authorized to access topics: [Topic authorization failed.]
+=== RUN   TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.groundtruth
+    kafka_topics_test.go:325: reddedildi (hts.groundtruth): kafka yayını (1 mesaj): TOPIC_AUTHORIZATION_FAILED: Not authorized to access topics: [Topic authorization failed.]
+--- PASS: TestKafkaIsolation_ProductionWriteIsDeniedByBroker (0.03s)
+    --- PASS: TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.records (0.02s)
+    --- PASS: TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.groundtruth (0.01s)
+=== RUN   TestP1_AnalysisRole_UpdateAnalyzedEventsAllowed
+    p1_analysis_role_test.go:100: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:125: PASS analyzed_events UPDATE (svc_analysis) → 4242
+--- PASS: TestP1_AnalysisRole_UpdateAnalyzedEventsAllowed (0.03s)
+=== RUN   TestP1_AnalysisRole_ProductionSetterWorks
+    p1_analysis_role_test.go:133: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:159: PASS SetAnalyzedEvents (üretim yolu, RoleAnalysis) → 777
+--- PASS: TestP1_AnalysisRole_ProductionSetterWorks (0.05s)
+=== RUN   TestP1_AnalysisRole_OtherColumnsDenied
+    p1_analysis_role_test.go:166: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.run_id                      permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.scenario                    permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.morphology                  permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.seed                        permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.git_sha                     permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.lambda                      permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.started_at                  permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.finished_at                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.config_yaml                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.published_events            permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.inspected_records           permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.model_validity              permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.config_hash                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.code_identity               permission denied for table run_config
+    p1_analysis_role_test.go:224: katalog: tablo_UPDATE=false analyzed_events_UPDATE=true UPDATE_yetkili_sütun=1
+--- PASS: TestP1_AnalysisRole_OtherColumnsDenied (0.04s)
+=== RUN   TestP1_AnalysisRole_InsertDeleteDenied
+    p1_analysis_role_test.go:232: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:241: RED (beklenen) INSERT run_config                             permission denied for table run_config
+    p1_analysis_role_test.go:244: RED (beklenen) DELETE run_config                             permission denied for table run_config
+--- PASS: TestP1_AnalysisRole_InsertDeleteDenied (0.03s)
+=== RUN   TestP1_AnalysisRole_GroundTruthStillDenied
+    p1_analysis_role_test.go:260: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:266: RED (beklenen) SELECT ground_truth                           permission denied for table ground_truth
+    p1_analysis_role_test.go:270: RED (beklenen) INSERT ground_truth                           permission denied for table ground_truth
+    p1_analysis_role_test.go:272: RED (beklenen) UPDATE ground_truth                           permission denied for table ground_truth
+--- PASS: TestP1_AnalysisRole_GroundTruthStillDenied (0.03s)
+=== RUN   TestP1_AnalysisRole_ExistingReadsKept
+    p1_analysis_role_test.go:291: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM run_config
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM cells
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM hts_records
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM estimates
+--- PASS: TestP1_AnalysisRole_ExistingReadsKept (0.03s)
+=== RUN   TestP1_ProductionPipeline_AnalysisRoleEndToEnd
+    p1_pipeline_e2e_test.go:63: test topic'leri: records=hts.test.integ.76c406465921.records groundtruth=hts.test.integ.76c406465921.groundtruth
+    p1_pipeline_e2e_test.go:64: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_pipeline_e2e_test.go:111: run_id=49bbf075-f0c2-4192-a156-c8dfbbc1dd7d (yabancı süzgeç sınaması için foreign=38852fd2-16b0-48ea-a0dc-b430682846fe)
+    p1_pipeline_e2e_test.go:158: persister: records yazılan=3060 yabancı=1 · gt yazılan=3073 yabancı=1 · foreign DB satırı=0
+    p1_pipeline_e2e_test.go:199: analiz: işlenen=266 analyzed_events=266 estimates=1330 (=5×)
+    p1_pipeline_e2e_test.go:207: önkoşul simülasyon_tamamlandı    passed=true 2026-12-16 14:58:55Z
+    p1_pipeline_e2e_test.go:207: önkoşul kayıtlar_yazıldı         passed=true 3060 kayıt
+    p1_pipeline_e2e_test.go:207: önkoşul ground_truth_yazıldı     passed=true 3073 satır (13 kayıtsız: kural 4 + kapsama dışı)
+    p1_pipeline_e2e_test.go:207: önkoşul analiz_tamamlandı        passed=true 266 olay, 1330 tahmin satırı
+    p1_pipeline_e2e_test.go:217:   hts_records_without_ground_truth   OK    (0)
+    p1_pipeline_e2e_test.go:217:   ground_truth_without_hts_records   OK    (0)
+    p1_pipeline_e2e_test.go:217:   published_vs_stored_records        OK    (3060)
+    p1_pipeline_e2e_test.go:217:   estimates_per_analyzed_event       OK    (1330)
+    p1_pipeline_e2e_test.go:217:   inspected_vs_published_records     OK    (3060)
+    p1_pipeline_e2e_test.go:217:   model_validity_recorded            OK    (0)
+    p1_pipeline_e2e_test.go:219: verify_integrity model_validity_recorded            OK 0
+    p1_pipeline_e2e_test.go:219: verify_integrity hts_records_without_ground_truth   OK 0
+    p1_pipeline_e2e_test.go:219: verify_integrity ground_truth_without_hts_records   OK 0
+    p1_pipeline_e2e_test.go:219: verify_integrity published_vs_stored_records        OK 3060
+    p1_pipeline_e2e_test.go:219: verify_integrity estimates_per_analyzed_event       OK 1330
+    p1_pipeline_e2e_test.go:219: verify_integrity inspected_vs_published_records     OK 3060
+    p1_pipeline_e2e_test.go:231: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_pipeline_e2e_test.go:233: RED (beklenen) SELECT ground_truth (e2e sonrası)             permission denied for table ground_truth
+--- PASS: TestP1_ProductionPipeline_AnalysisRoleEndToEnd (50.17s)
+=== RUN   TestP32_ExperimentCalibrationAndValidation_EndToEnd
+    p32_experiment_e2e_test.go:63: isteğe bağlı kalibrasyon/VAL uçtan uca testi: HTS_RUN_P32_E2E=1 ile çalıştırın
+--- SKIP: TestP32_ExperimentCalibrationAndValidation_EndToEnd (0.00s)
+=== RUN   TestPersisters_EndToEnd
+    persist_test.go:245: test topic'leri: records=hts.test.integ.66ffe88cde52.records groundtruth=hts.test.integ.66ffe88cde52.groundtruth
+2026/12/16 17:59:38 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:59:38 INFO envanter yüklendi run_id=3f2ef4d7-8af3-48f8-8437-be63be7895fe scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:59:38 INFO koşu ilerliyor tick=288 toplam_tick=288 gün=1 olay=406 geçen=0s
+    persist_test.go:256: koşu 3f2ef4d7-8af3-48f8-8437-be63be7895fe: 406 olay, 405 kayıt, 406 ground truth
+    persist_test.go:271: verify_integrity · hts_records_without_ground_truth OK (0)
+    persist_test.go:271: verify_integrity · ground_truth_without_hts_records OK (0)
+    persist_test.go:271: verify_integrity · published_vs_stored_records      OK (405)
+    persist_test.go:271: verify_integrity · estimates_per_analyzed_event     SKIP (0)
+    persist_test.go:271: verify_integrity · inspected_vs_published_records   SKIP (0)
+    persist_test.go:271: verify_integrity · model_validity_recorded          OK (0)
+    persist_test.go:285: kural 4 ile silinen kayıt: 1 · kapsama dışı: 0
+    persist_test.go:318: takma ad: 40 farklı değer (40 ajan)
+--- PASS: TestPersisters_EndToEnd (6.99s)
+=== RUN   TestPersisters_Idempotent
+    persist_test.go:329: test topic'leri: records=hts.test.integ.d6041d032bb5.records groundtruth=hts.test.integ.d6041d032bb5.groundtruth
+2026/12/16 17:59:45 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:59:45 INFO envanter yüklendi run_id=21a2bc6d-ea8d-4af7-8fc5-f25b5fd8c5d2 scenario=B morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:59:45 INFO koşu ilerliyor tick=288 toplam_tick=288 gün=1 olay=196 geçen=0s
+    persist_test.go:349: iki kez tüketildi, satır sayısı sabit: 195
+--- PASS: TestPersisters_Idempotent (3.59s)
+=== RUN   TestBlindTest_AnalysisCannotReadGroundTruth
+    persist_test.go:374: beklenen ret: ERROR: permission denied for table ground_truth (SQLSTATE 42501)
+--- PASS: TestBlindTest_AnalysisCannotReadGroundTruth (0.03s)
+=== RUN   TestRedisIsolation_SeparateLogicalDB
+    redis_namespace_test.go:52: redis logical DB index: 1 (geliştirme: 0)
+--- PASS: TestRedisIsolation_SeparateLogicalDB (0.00s)
+=== RUN   TestRedisIsolation_KeysAreRunScoped
+    redis_namespace_test.go:145: A koşusu gitti (tarama reddedildi: redis hücre taraması: koşu 2b7e6642-efe0-4322-8f94-29f2e61f4204 için hücre yok)
+    redis_namespace_test.go:147: A silindi (1 anahtar), B korundu (1 hücre)
+--- PASS: TestRedisIsolation_KeysAreRunScoped (0.00s)
+=== RUN   TestRedisIsolation_NoGlobalFlush
+--- PASS: TestRedisIsolation_NoGlobalFlush (0.00s)
+=== RUN   TestValidation_Preconditions
+    validation_test.go:202: test topic'leri: records=hts.test.integ.a5c486f59260.records groundtruth=hts.test.integ.a5c486f59260.groundtruth
+2026/12/16 17:59:49 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:59:49 INFO envanter yüklendi run_id=d1c2d762-5e29-49a1-8401-96558fc7a581 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 17:59:49 INFO koşu ilerliyor tick=288 toplam_tick=288 gün=1 olay=605 geçen=0s
+    validation_test.go:202: koşu d1c2d762-5e29-49a1-8401-96558fc7a581 hazır: 605 olay, 602 kayıt, 79 analiz edilen
+    validation_test.go:210: önkoşul · simülasyon_tamamlandı    2026-12-16 14:59:49Z
+    validation_test.go:210: önkoşul · kayıtlar_yazıldı         602 kayıt
+    validation_test.go:210: önkoşul · ground_truth_yazıldı     605 satır (3 kayıtsız: kural 4 + kapsama dışı)
+    validation_test.go:210: önkoşul · analiz_tamamlandı        79 olay, 395 tahmin satırı
+    validation_test.go:220: beklenen ret: koşu d1c2d762-5e29-49a1-8401-96558fc7a581 doğrulamaya hazır değil: analiz_tamamlandı (estimates 395, beklenen 430 (86 olay × 5 satır))
+--- PASS: TestValidation_Preconditions (12.58s)
+=== RUN   TestValidation_LambdaPilotSweep
+=== RUN   TestValidation_LambdaPilotSweep/urban_ta.yaml
+    validation_test.go:244: test topic'leri: records=hts.test.integ.deb5b8c767c8.records groundtruth=hts.test.integ.deb5b8c767c8.groundtruth
+2026/12/16 18:00:01 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 18:00:01 INFO envanter yüklendi run_id=adc3faa3-c720-409c-9779-85a60b6ca005 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 18:00:01 INFO koşu ilerliyor tick=288 toplam_tick=288 gün=1 olay=605 geçen=0s
+    validation_test.go:244: koşu adc3faa3-c720-409c-9779-85a60b6ca005 hazır: 605 olay, 602 kayıt, 79 analiz edilen
+    validation_test.go:259: urban_ta.yaml · tanı: 520 olay · arama bölgesi 180.0° → üst sınır %99.6 (ızgara) / %99.6 (geometrik) · fiziksel hüzme 65.0° → hüzme içinde %62.3 · r_max ötesinde %0.4 · eksenden medyan sapma 21.4° · üst sınır dayanağı: search_region_grid
+2026/12/16 18:00:20 INFO λ taraması model=M3 lambda=0.5 kapsama=0.775
+2026/12/16 18:00:25 INFO λ taraması model=M3 lambda=1 kapsama=0.8884615384615384
+2026/12/16 18:00:31 INFO λ taraması model=M3 lambda=1.5 kapsama=0.9346153846153846
+2026/12/16 18:00:37 INFO λ taraması model=M3 lambda=2 kapsama=0.9365384615384615
+2026/12/16 18:00:42 INFO λ taraması model=M3 lambda=3 kapsama=0.9384615384615385
+    validation_test.go:267: λ taraması (urban_ta.yaml, 523 olay):
+    validation_test.go:269:   λ=0.50 → kapsama 0.7750
+    validation_test.go:269:   λ=1.00 → kapsama 0.8885
+    validation_test.go:269:   λ=1.50 → kapsama 0.9346
+    validation_test.go:269:   λ=2.00 → kapsama 0.9365
+    validation_test.go:269:   λ=3.00 → kapsama 0.9385
+    validation_test.go:286:   eğri açıklığı: 0.1635 (λ=0,5 → λ=3,0)
+    validation_test.go:293:   arama bölgesi 180.0° → üst sınır 0.9962 (dayanak: search_region_grid)
+    validation_test.go:295:   fiziksel hüzme 65.0° → hüzme içinde 0.6231 (üst sınır DEĞİL, ADR-36)
+    validation_test.go:297:   kapsama/üst sınır oranı: 0.942 (λ=3,0'da 0.9385 / 0.9962)
+=== RUN   TestValidation_LambdaPilotSweep/urban_no_ta.yaml
+    validation_test.go:244: test topic'leri: records=hts.test.integ.5f036b6610e8.records groundtruth=hts.test.integ.5f036b6610e8.groundtruth
+2026/12/16 18:00:43 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 18:00:43 INFO envanter yüklendi run_id=12a86a20-2583-4714-939f-2dac7fc6e09e scenario=B morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 18:00:43 INFO koşu ilerliyor tick=288 toplam_tick=288 gün=1 olay=605 geçen=0s
+    validation_test.go:244: koşu 12a86a20-2583-4714-939f-2dac7fc6e09e hazır: 605 olay, 602 kayıt, 79 analiz edilen
+    validation_test.go:259: urban_no_ta.yaml · tanı: 520 olay · arama bölgesi 180.0° → üst sınır %99.6 (ızgara) / %99.6 (geometrik) · fiziksel hüzme 65.0° → hüzme içinde %62.3 · r_max ötesinde %0.4 · eksenden medyan sapma 21.4° · üst sınır dayanağı: search_region_grid
+2026/12/16 18:01:07 INFO λ taraması model=M3 lambda=0.5 kapsama=0.7673076923076924
+2026/12/16 18:01:15 INFO λ taraması model=M3 lambda=1 kapsama=0.9019230769230769
+2026/12/16 18:01:22 INFO λ taraması model=M3 lambda=1.5 kapsama=0.9769230769230769
+2026/12/16 18:01:29 INFO λ taraması model=M3 lambda=2 kapsama=0.9865384615384616
+2026/12/16 18:01:37 INFO λ taraması model=M3 lambda=3 kapsama=0.9884615384615385
+    validation_test.go:267: λ taraması (urban_no_ta.yaml, 523 olay):
+    validation_test.go:269:   λ=0.50 → kapsama 0.7673
+    validation_test.go:269:   λ=1.00 → kapsama 0.9019
+    validation_test.go:269:   λ=1.50 → kapsama 0.9769
+    validation_test.go:269:   λ=2.00 → kapsama 0.9865
+    validation_test.go:269:   λ=3.00 → kapsama 0.9885
+    validation_test.go:286:   eğri açıklığı: 0.2212 (λ=0,5 → λ=3,0)
+    validation_test.go:293:   arama bölgesi 180.0° → üst sınır 0.9962 (dayanak: search_region_grid)
+    validation_test.go:295:   fiziksel hüzme 65.0° → hüzme içinde 0.6231 (üst sınır DEĞİL, ADR-36)
+    validation_test.go:297:   kapsama/üst sınır oranı: 0.992 (λ=3,0'da 0.9885 / 0.9962)
+--- PASS: TestValidation_LambdaPilotSweep (95.48s)
+    --- PASS: TestValidation_LambdaPilotSweep/urban_ta.yaml (41.29s)
+    --- PASS: TestValidation_LambdaPilotSweep/urban_no_ta.yaml (54.20s)
+=== RUN   TestValidation_FullPipeline
+    validation_test.go:324: test topic'leri: records=hts.test.integ.a1fa8a2d9223.records groundtruth=hts.test.integ.a1fa8a2d9223.groundtruth
+2026/12/16 18:01:37 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 18:01:37 INFO envanter yüklendi run_id=ed285877-1a95-45ec-957c-742203efcfd5 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 18:01:37 INFO koşu ilerliyor tick=288 toplam_tick=288 gün=1 olay=809 geçen=0s
+    validation_test.go:324: koşu ed285877-1a95-45ec-957c-742203efcfd5 hazır: 809 olay, 804 kayıt, 149 analiz edilen
+2026/12/16 18:01:50 INFO kalibrasyon başlıyor (Faz 1.3 Guarded Coarse-Bracket Bisection) calibration_run_id=ed285877-1a95-45ec-957c-742203efcfd5 model=M3 senaryo=A morfoloji=urban radyo_modeli=UMa örneklem=655 abone_sayısı=64 λ_aralığı="[0.50, 3.00]" ε_λ=0.01 hedef=0.9 tolerans=0.005 maks_iterasyon=12
+2026/12/16 18:01:58 INFO kalibrasyon değerlendirmesi model=M3 adım=1 lambda=0.5 kapsama=0.7561349693251533 fark=-0.14386503067484668
+2026/12/16 18:02:05 INFO kalibrasyon değerlendirmesi model=M3 adım=2 lambda=0.9166666666666666 kapsama=0.8634969325153374 fark=-0.03650306748466259
+2026/12/16 18:02:12 INFO kalibrasyon değerlendirmesi model=M3 adım=3 lambda=1.3333333333333333 kapsama=0.9156441717791411 fark=0.015644171779141125
+2026/12/16 18:02:19 INFO kalibrasyon değerlendirmesi model=M3 adım=4 lambda=1.75 kapsama=0.9294478527607362 fark=0.029447852760736137
+2026/12/16 18:02:26 INFO kalibrasyon değerlendirmesi model=M3 adım=5 lambda=2.1666666666666665 kapsama=0.9294478527607362 fark=0.029447852760736137
+2026/12/16 18:02:33 INFO kalibrasyon değerlendirmesi model=M3 adım=6 lambda=2.5833333333333335 kapsama=0.9294478527607362 fark=0.029447852760736137
+2026/12/16 18:02:39 INFO kalibrasyon değerlendirmesi model=M3 adım=7 lambda=3 kapsama=0.9294478527607362 fark=0.029447852760736137
+2026/12/16 18:02:46 INFO kalibrasyon değerlendirmesi model=M3 adım=8 lambda=1.125 kapsama=0.8819018404907976 fark=-0.01809815950920246
+2026/12/16 18:02:53 INFO kalibrasyon değerlendirmesi model=M3 adım=9 lambda=1.2291666666666665 kapsama=0.8957055214723927 fark=-0.004294478527607337
+2026/12/16 18:03:00 INFO kalibrasyon değerlendirmesi model=M3 adım=10 lambda=1.28125 kapsama=0.911042944785276 fark=0.01104294478527601
+2026/12/16 18:03:07 INFO kalibrasyon değerlendirmesi model=M3 adım=11 lambda=1.2552083333333333 kapsama=0.9095092024539877 fark=0.009509202453987675
+2026/12/16 18:03:14 INFO kalibrasyon değerlendirmesi model=M3 adım=12 lambda=1.2421875 kapsama=0.9003067484662577 fark=0.00030674846625766694
+2026/12/16 18:03:21 INFO kalibrasyon değerlendirmesi model=M3 adım=13 lambda=1.2356770833333333 kapsama=0.8957055214723927 fark=-0.004294478527607337
+    validation_test.go:340: kalibrasyon [M3 · senaryo=A · urban/UMa · cal_run=ed285877-1a95-45ec-957c-742203efcfd5 · tohum=42 · split=subscriber-sha256-v2]: λ* = 1.242188 (ε_λ=0.0100 · başlangıç [0.50, 3.00] → bitiş [1.235677, 1.242188]) · micro=0.9003 macro=0.9110 (hedef=0.90, aşım=+0.0003, sıçrama=0.0046) · bracketed=true search_conv=true target_met=true straddle=false acceptable=true mono_warn=false · KABUL EDİLDİ (target_met_within_tolerance) · 6 bisection (13 değerlendirme) · 655 olay (64 bağımsız abone) · 1m37.568s
+            #01 [coarse  ] λ=0.500000 → kapsama 0.7561
+            #02 [coarse  ] λ=0.916667 → kapsama 0.8635
+            #03 [coarse  ] λ=1.333333 → kapsama 0.9156
+            #04 [coarse  ] λ=1.750000 → kapsama 0.9294
+            #05 [coarse  ] λ=2.166667 → kapsama 0.9294
+            #06 [coarse  ] λ=2.583333 → kapsama 0.9294
+            #07 [coarse  ] λ=3.000000 → kapsama 0.9294
+            #08 [bisect  ] λ=1.125000 → kapsama 0.8819
+            #09 [bisect  ] λ=1.229167 → kapsama 0.8957
+            #10 [bisect  ] λ=1.281250 → kapsama 0.9110
+            #11 [bisect  ] λ=1.255208 → kapsama 0.9095
+            #12 [bisect  ] λ=1.242188 → kapsama 0.9003
+            #13 [bisect  ] λ=1.235677 → kapsama 0.8957
+        
+2026/12/16 18:03:28 INFO önkoşul denetim=simülasyon_tamamlandı sonuç=geçti ayrıntı="2026-12-16 15:01:37Z"
+2026/12/16 18:03:28 INFO önkoşul denetim=kayıtlar_yazıldı sonuç=geçti ayrıntı="804 kayıt"
+2026/12/16 18:03:28 INFO önkoşul denetim=ground_truth_yazıldı sonuç=geçti ayrıntı="809 satır (5 kayıtsız: kural 4 + kapsama dışı)"
+2026/12/16 18:03:28 INFO önkoşul denetim=analiz_tamamlandı sonuç=geçti ayrıntı="149 olay, 745 tahmin satırı"
+2026/12/16 18:03:28 INFO doğrulama ölçümü yazıldı küme=V satır=5
+    validation_test.go:374: 
+        koşu ed285877-1a95-45ec-957c-742203efcfd5 (senaryo A)
+          λ* = 1.2422
+          B0      n=149    kapsama=0.9933  medyan alan=78.9125 km²  r50=422 m  r95=2668 m  p95_parça=1
+          B1      n=149    kapsama=0.4966  medyan alan=14.2500 km²  r50=2936 m  r95=3088 m  p95_parça=1
+          M@50%   n=149    kapsama=0.2416  medyan alan=0.0196 km²  r50=192 m  r95=854 m  p95_parça=4
+          M@90%   n=149    kapsama=0.4765  medyan alan=0.0413 km²  r50=194 m  r95=860 m  p95_parça=3
+          M@95%   n=149    kapsama=0.4832  medyan alan=0.0457 km²  r50=195 m  r95=873 m  p95_parça=2
+          daralma: M@90 vs B0 %99.9 (K2 ≥ %75) · vs B1 %99.7 (K3)
+        
+    validation_test.go:386: K1 · kapsama@90% = 0.4765 (eşik %85–95)
+    validation_test.go:397: K2 · M@90 vs B0 daralma = %99.9 (eşik ≥ %75)
+    validation_test.go:398: K3 · M@90 vs B1 daralma = %99.7 (eşik: TA var ≥ %50)
+--- PASS: TestValidation_FullPipeline (111.01s)
+=== RUN   TestValidation_HaversineCrossCheck
+    validation_test.go:438: test topic'leri: records=hts.test.integ.eb55b99f09cd.records groundtruth=hts.test.integ.eb55b99f09cd.groundtruth
+2026/12/16 18:03:28 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 18:03:28 INFO envanter yüklendi run_id=65824530-8c71-4cba-8e0c-60269ae0fc36 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+2026/12/16 18:03:28 INFO koşu ilerliyor tick=288 toplam_tick=288 gün=1 olay=519 geçen=0s
+    validation_test.go:438: koşu 65824530-8c71-4cba-8e0c-60269ae0fc36 hazır: 519 olay, 516 kayıt, 69 analiz edilen
+    validation_test.go:480: F.3 çapraz kontrolü: 69 satır, en büyük bağıl fark %0.2421 (PostGIS elipsoit ↔ Haversine küre)
+--- PASS: TestValidation_HaversineCrossCheck (12.59s)
+=== RUN   TestValidation_MetricsRejectMixedPartition
+--- PASS: TestValidation_MetricsRejectMixedPartition (0.01s)
+=== RUN   TestValidation_RejectsUnfinishedRun
+2026/12/16 18:03:40 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 18:03:40 INFO envanter yüklendi run_id=8fd1e60e-057f-4b60-b192-e7e4e2d013c5 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    validation_test.go:549: beklenen ret: koşu 8fd1e60e-057f-4b60-b192-e7e4e2d013c5 doğrulamaya hazır değil: simülasyon_tamamlandı (finished_at boş — koşu yarıda kalmış ya da hâlâ sürüyor); kayıtlar_yazıldı (published_events boş — simülatör koşuyu kapatmamış); analiz_tamamlandı (analyzed_events boş — analiz motoru kapanışta sayacı yazmamış)
+--- PASS: TestValidation_RejectsUnfinishedRun (0.09s)
+=== RUN   TestVerifyIntegrity_EstimatesCheckIsSamplingAware
+    verify_integrity_test.go:102: sayaç yazılmadan:
+    verify_integrity_test.go:103:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:103:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:103:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:103:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:103:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:103:   model_validity_recorded            WARN  (0)
+    verify_integrity_test.go:117: analyzed_events = 4, estimates = 0:
+    verify_integrity_test.go:118:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:118:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:118:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:118:   estimates_per_analyzed_event       FAIL  (0)
+    verify_integrity_test.go:118:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:118:   model_validity_recorded            WARN  (0)
+--- PASS: TestVerifyIntegrity_EstimatesCheckIsSamplingAware (0.03s)
+=== RUN   TestVerifyIntegrity_ChecksAreComplete
+    verify_integrity_test.go:140:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:140:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:140:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:140:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:140:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:140:   model_validity_recorded            WARN  (0)
+--- PASS: TestVerifyIntegrity_ChecksAreComplete (0.02s)
+=== RUN   TestVerifyIntegrity_ModelValidityCheck
+=== RUN   TestVerifyIntegrity_ModelValidityCheck/temiz_envanter
+    verify_integrity_test.go:203:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:203:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:203:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:203:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:203:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:203:   model_validity_recorded            WARN  (0)
+    verify_integrity_test.go:210:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:210:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:210:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:210:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:210:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:210:   model_validity_recorded            OK    (0)
+=== RUN   TestVerifyIntegrity_ModelValidityCheck/kırsal_RMa_dışdeğerlemesi
+    verify_integrity_test.go:203:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:203:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:203:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:203:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:203:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:203:   model_validity_recorded            WARN  (0)
+    verify_integrity_test.go:210:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:210:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:210:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:210:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:210:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:210:   model_validity_recorded            INFO  (1)
+--- PASS: TestVerifyIntegrity_ModelValidityCheck (0.03s)
+    --- PASS: TestVerifyIntegrity_ModelValidityCheck/temiz_envanter (0.02s)
+    --- PASS: TestVerifyIntegrity_ModelValidityCheck/kırsal_RMa_dışdeğerlemesi (0.01s)
+=== RUN   TestVerifyIntegrity_PublishedVsStored
+    verify_integrity_test.go:230:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:230:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:230:   published_vs_stored_records        SKIP  (0)
+    verify_integrity_test.go:230:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:230:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:230:   model_validity_recorded            WARN  (0)
+    verify_integrity_test.go:238:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:238:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:238:   published_vs_stored_records        FAIL  (0)
+    verify_integrity_test.go:238:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:238:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:238:   model_validity_recorded            WARN  (0)
+    verify_integrity_test.go:247:   hts_records_without_ground_truth   OK    (0)
+    verify_integrity_test.go:247:   ground_truth_without_hts_records   OK    (0)
+    verify_integrity_test.go:247:   published_vs_stored_records        OK    (0)
+    verify_integrity_test.go:247:   estimates_per_analyzed_event       SKIP  (0)
+    verify_integrity_test.go:247:   inspected_vs_published_records     SKIP  (0)
+    verify_integrity_test.go:247:   model_validity_recorded            WARN  (0)
+--- PASS: TestVerifyIntegrity_PublishedVsStored (0.03s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	422.043s

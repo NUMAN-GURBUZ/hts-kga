@@ -1,0 +1,9 @@
+hts_records=298117
+ground_truth=299296
+estimates=28115
+cells=327
+integrity_findings=3157
+integrity_metrics=5
+metrics=5
+audit_log=0
+redis_db0_run_keys=328 redis_db1_run_keys=0

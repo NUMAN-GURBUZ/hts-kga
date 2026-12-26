@@ -1,0 +1,64 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+✅ kafka test topic oneki: hts.test.integ.
+HTS_TEST_PG_DSN="postgres://hts_admin:***@localhost:5432/hts_kga_test?sslmode=disable" \
+HTS_TEST_REDIS_ADDR="localhost:6379" \
+HTS_TEST_KAFKA_BROKERS="localhost:9092" \
+HTS_TEST_GATEWAY_DSN="postgres://svc_gateway:gateway_dev_pw@localhost:5432/hts_kga_test?sslmode=disable" \
+POSTGRES_DB="hts_kga_test" \
+HTS_KAFKA_TEST_MODE=1 \
+HTS_KAFKA_TOPIC_PREFIX="hts.test.integ." \
+HTS_REDIS_DB=1 \
+KAFKA_SASL_USER=svc_test \
+KAFKA_SASL_PASSWORD="***" \
+go test -run=TestP1_ -count=1 -v ./tests/integration/...
+=== RUN   TestP1_AnalysisRole_UpdateAnalyzedEventsAllowed
+    p1_analysis_role_test.go:100: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:110: svc_analysis analyzed_events yazamadı (P-1 sürüyor): ERROR: permission denied for table run_config (SQLSTATE 42501)
+--- FAIL: TestP1_AnalysisRole_UpdateAnalyzedEventsAllowed (0.10s)
+=== RUN   TestP1_AnalysisRole_ProductionSetterWorks
+    p1_analysis_role_test.go:133: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:150: SetAnalyzedEvents svc_analysis ile başarısız (P-1): analiz sayacı yazılamadı (559b99c1-32c3-45cd-b436-2bdfbddef3b3): ERROR: permission denied for table run_config (SQLSTATE 42501)
+--- FAIL: TestP1_AnalysisRole_ProductionSetterWorks (0.13s)
+=== RUN   TestP1_AnalysisRole_OtherColumnsDenied
+    p1_analysis_role_test.go:166: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.run_id                      permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.scenario                    permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.morphology                  permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.seed                        permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.git_sha                     permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.lambda                      permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.started_at                  permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.finished_at                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.config_yaml                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.published_events            permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.inspected_records           permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.model_validity              permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.config_hash                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.code_identity               permission denied for table run_config
+    p1_analysis_role_test.go:219: svc_analysis analyzed_events sütununda UPDATE'e sahip değil
+    p1_analysis_role_test.go:222: svc_analysis'in UPDATE yetkili sütun sayısı 0, 1 bekleniyordu
+    p1_analysis_role_test.go:224: katalog: tablo_UPDATE=false analyzed_events_UPDATE=false UPDATE_yetkili_sütun=0
+--- FAIL: TestP1_AnalysisRole_OtherColumnsDenied (0.16s)
+=== RUN   TestP1_AnalysisRole_InsertDeleteDenied
+    p1_analysis_role_test.go:232: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:241: RED (beklenen) INSERT run_config                             permission denied for table run_config
+    p1_analysis_role_test.go:244: RED (beklenen) DELETE run_config                             permission denied for table run_config
+--- PASS: TestP1_AnalysisRole_InsertDeleteDenied (0.09s)
+=== RUN   TestP1_AnalysisRole_GroundTruthStillDenied
+    p1_analysis_role_test.go:260: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:266: RED (beklenen) SELECT ground_truth                           permission denied for table ground_truth
+    p1_analysis_role_test.go:270: RED (beklenen) INSERT ground_truth                           permission denied for table ground_truth
+    p1_analysis_role_test.go:272: RED (beklenen) UPDATE ground_truth                           permission denied for table ground_truth
+--- PASS: TestP1_AnalysisRole_GroundTruthStillDenied (0.11s)
+=== RUN   TestP1_AnalysisRole_ExistingReadsKept
+    p1_analysis_role_test.go:291: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM run_config
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM cells
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM hts_records
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM estimates
+--- PASS: TestP1_AnalysisRole_ExistingReadsKept (0.10s)
+FAIL
+FAIL	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	0.708s
+FAIL
+make: *** [Makefile:173: test-integration] Error 1
+exit=2

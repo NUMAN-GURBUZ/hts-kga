@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# run1.sh <label>  — tek senaryo: run-scenario.sh + senaryo özeti. Çıkış kodu = betiğin kodu.
+set -uo pipefail
+cd /home/numan/Desktop/HTS
+LBL="$1"; OUT=docs/results/pilot-seed42-r2/sim; mkdir -p $OUT
+set -a; . ./.env; set +a; export PGPASSWORD=$POSTGRES_PASSWORD
+q(){ psql -h localhost -U $POSTGRES_USER -d $POSTGRES_DB -tAX -c "$1"; }
+avail=$(df --output=avail -BM / | tail -1 | tr -dc 0-9)
+if [ "$avail" -lt 2300 ]; then echo "DİSK YETERSİZ: ${avail}M (< 0,7 GB senaryo + 1,5 GB taban)"; exit 9; fi
+date -Is > $OUT/$LBL.started
+bash scripts/run-scenario.sh configs/$LBL.yaml $OUT > $OUT/$LBL.console 2>&1; rc=$?
+date -Is > $OUT/$LBL.finished
+/tmp/claude-1000/s/015757130415/scratchpad/redact.sh $OUT/$LBL.log $OUT/$LBL.console
+R=$(grep -oP 'run_id=\K[0-9a-f-]{36}' $OUT/$LBL.log | head -1)
+S=$OUT/$LBL.summary.txt
+{
+echo "label=$LBL script_exit=$rc run_id=$R started=$(cat $OUT/$LBL.started) finished=$(cat $OUT/$LBL.finished)"
+[ -n "$R" ] && {
+echo "run_config: $(q "SELECT scenario||' seed='||seed||' git_sha='||git_sha||' config_hash='||config_hash||' published='||published_events||' analyzed='||coalesce(analyzed_events::text,'NULL')||' inspected='||coalesce(inspected_records::text,'NULL') FROM run_config WHERE run_id='$R'")"
+echo "code_identity: $(q "SELECT code_identity FROM run_config WHERE run_id='$R'")"
+echo "counts: rec=$(q "SELECT count(*) FROM hts_records WHERE run_id='$R'") gt=$(q "SELECT count(*) FROM ground_truth WHERE run_id='$R'") est=$(q "SELECT count(*) FROM estimates WHERE run_id='$R'") cells=$(q "SELECT count(*) FROM cells WHERE run_id='$R'")"
+grep -E '"msg":"(persister kapatıldı|analysis-engine kapatıldı|simülasyon tamamlandı|akış fazı tamamlandı|toplu faz tamamlandı)"' $OUT/$LBL.log | sed -E 's/^\{"time":"[^"]*","level":"[A-Z]+",//' | cut -c1-260
+echo "errors: $(grep -c '"level":"ERROR"' $OUT/$LBL.log)  missing_cell_warn: $(grep -c 'envanterde yok' $OUT/$LBL.log)"
+echo "--- validation (son satırlar)"; sed -n '/kalibrasyon ve ölçüm/,/bütünlük denetimi/p' $OUT/$LBL.log | grep -vE '^\{' | tail -25
+echo "--- verify_integrity"; q "SELECT check_name||' '||status||' '||count FROM verify_integrity('$R')"
+}
+echo "disk_avail: $(df -h --output=avail / | tail -1)"
+} > $S 2>&1
+cat $S
+exit $rc

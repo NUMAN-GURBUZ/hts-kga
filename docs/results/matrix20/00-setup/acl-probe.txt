@@ -1,0 +1,14 @@
+READ  svc_simulator -> hts.matrix20.records : DENY
+READ  svc_simulator -> hts.matrix20.groundtruth : DENY
+READ  svc_records_persister -> hts.matrix20.records : ALLOW
+READ  svc_records_persister -> hts.matrix20.groundtruth : DENY
+READ  svc_gt_persister -> hts.matrix20.records : DENY
+READ  svc_gt_persister -> hts.matrix20.groundtruth : ALLOW
+READ  svc_analysis -> hts.matrix20.records : ALLOW
+READ  svc_analysis -> hts.matrix20.groundtruth : DENY
+READ  svc_integrity -> hts.matrix20.records : ALLOW
+READ  svc_integrity -> hts.matrix20.groundtruth : DENY
+WRITE svc_analysis -> hts.matrix20.groundtruth : DENY
+WRITE svc_integrity -> hts.matrix20.groundtruth : DENY
+WRITE svc_records_persister -> hts.matrix20.groundtruth : DENY
+WRITE svc_gt_persister -> hts.matrix20.records : DENY

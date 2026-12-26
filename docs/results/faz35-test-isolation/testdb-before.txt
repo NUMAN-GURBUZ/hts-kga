@@ -1,0 +1,12 @@
+run_config=72
+yetim_hts_records_run=74
+yetim_gt_run=46
+hts_records=88330
+ground_truth=85237
+estimates=745
+cells=23544
+integrity_findings=416
+metrics=0
+integrity_metrics=70
+db_size=171053871
+redis_db1_kosu=6

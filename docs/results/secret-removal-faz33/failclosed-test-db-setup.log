@@ -1,0 +1,4 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+/bin/sh: 1: POSTGRES_PASSWORD: POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin
+/bin/sh: 3: POSTGRES_PASSWORD: POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin
+make: *** [Makefile:154: test-db-setup] Error 2

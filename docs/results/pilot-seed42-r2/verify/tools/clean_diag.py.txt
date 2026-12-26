@@ -1,0 +1,11 @@
+import csv, sys
+d, S = sys.argv[1], sys.argv[2]
+for L in sys.argv[3:]:
+    lab = {r[0]: int(r[1]) for r in csv.reader(open(f'{S}/labels-{L}.csv'))}
+    acc = {}
+    for r in csv.DictReader(open(f'{d}/{L}-events.csv')):
+        rule = lab.get(r['event_id'], -1)
+        k = (r['model'], 'temiz' if rule == 0 else ('enjekte' if rule > 0 else 'etiketsiz'))
+        a = acc.setdefault(k, [0, 0, 0, 0]); a[0] += r['covered_50'] == 'true'; a[1] += r['covered_90'] == 'true'; a[2] += r['covered_95'] == 'true'; a[3] += 1
+    for (m, c), a in sorted(acc.items()):
+        print(f"{L} {m} {c:8s} n={a[3]:6d} @50={a[0]/a[3]:.4f} @90={a[1]/a[3]:.4f} @95={a[2]/a[3]:.4f}")

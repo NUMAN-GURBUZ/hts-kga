@@ -1,0 +1,16 @@
+sunucu_db_sayısı=21
+hts_no_gt_test_db=19
+test_run_config=72
+test_hts_records=88330
+test_ground_truth=85237
+test_estimates=745
+test_cells=23544
+test_integrity_findings=416
+test_integrity_metrics=70
+test_metrics=0
+test_yetim_hts_records_run=74
+test_yetim_gt_run=46
+redis_db1_anahtar=2296
+redis_db0_anahtar=0
+ts_scheduler=15
+disk_bos=2.6G

@@ -1,0 +1,2 @@
+sonra: run_config=2 hts_records=28410 redis_db1=0 test_topic=0
+son durum: run_config=2 hts_records=28410 redis_db1=0 test_topic=0

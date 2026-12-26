@@ -1,0 +1,18 @@
+{"time":"2026-12-12T17:16:09.531729308+03:00","level":"INFO","msg":"metrics sunucusu başlatılıyor","addr":":2114"}
+{"time":"2026-12-12T17:16:09.548537835+03:00","level":"INFO","msg":"önkoşul","denetim":"simülasyon_tamamlandı","sonuç":"geçti","ayrıntı":"2026-12-12 14:15:26Z"}
+{"time":"2026-12-12T17:16:09.548564844+03:00","level":"INFO","msg":"önkoşul","denetim":"kayıtlar_yazıldı","sonuç":"geçti","ayrıntı":"3060 kayıt"}
+{"time":"2026-12-12T17:16:09.548581016+03:00","level":"INFO","msg":"önkoşul","denetim":"ground_truth_yazıldı","sonuç":"geçti","ayrıntı":"3073 satır (13 kayıtsız: kural 4 + kapsama dışı)"}
+{"time":"2026-12-12T17:16:09.548583084+03:00","level":"INFO","msg":"önkoşul","denetim":"analiz_tamamlandı","sonuç":"geçti","ayrıntı":"248 olay, 1240 tahmin satırı"}
+{"time":"2026-12-12T17:16:09.548791746+03:00","level":"WARN","msg":"bu koşuda kalibrasyon çalıştırılmadı: run_config.lambda_star boş, metrikler analiz motorunun kullandığı λ ile üretilmiş tahminler üzerinde hesaplanıyor (ADR-02; motorun λ'sı analysis-engine günlüğündedir)"}
+{"time":"2026-12-12T17:16:09.599352841+03:00","level":"INFO","msg":"doğrulama ölçümü yazıldı","küme":"V","satır":5}
+{"time":"2026-12-12T17:16:09.618291781+03:00","level":"INFO","msg":"bütünlük ölçümü yazıldı (F.5)","kural":5,"özet":"K7 — ölçülemedi: 1 (yetersiz), 2, 3 (yetersiz), 5 (yetersiz) · kapsam dışı (ADR-30): 4"}
+koşu 19ac9440-0e61-4855-9c7e-26afec810071 (senaryo A)
+  λ* = yok (kalibre edilmemiş)
+  B0      n=248    kapsama=1.0000  medyan alan=78.9125 km²  r50=427 m  r95=1335 m  p95_parça=1
+  B1      n=248    kapsama=0.5847  medyan alan=14.2477 km²  r50=2848 m  r95=3065 m  p95_parça=1
+  M@50%   n=248    kapsama=0.4718  medyan alan=0.0392 km²  r50=155 m  r95=656 m  p95_parça=4
+  M@90%   n=248    kapsama=0.8871  medyan alan=0.0979 km²  r50=163 m  r95=667 m  p95_parça=3
+  M@95%   n=248    kapsama=0.9516  medyan alan=0.1153 km²  r50=165 m  r95=675 m  p95_parça=3
+  daralma: M@90 vs B0 %99.9 (K2 ≥ %75) · vs B1 %99.3 (K3)
+  K7 — ölçülemedi: 1 (yetersiz), 2, 3 (yetersiz), 5 (yetersiz) · kapsam dışı (ADR-30): 4
+{"time":"2026-12-12T17:16:09.61833306+03:00","level":"INFO","msg":"doğrulama tamamlandı","run_id":"19ac9440-0e61-4855-9c7e-26afec810071","senaryo":"A","satır":5,"süre":81000000}

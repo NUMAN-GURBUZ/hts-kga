@@ -1,0 +1,22 @@
+{"time":"2026-12-12T22:45:28.110757341+03:00","level":"INFO","msg":"ablation deneyi başlatılıyor (ADR-42, Faz 1.3)","experiment_run_id":"97a436b7-4440-4a11-ab69-9c9d5f8a6d3d","calibration_run_id":"97a436b7-4440-4a11-ab69-9c9d5f8a6d3d","senaryo":"A","morphology":"urban","radio_model":"UMa","experiment_seed":42,"calibration_seed":42,"git_head":"9fd90d67c023de58f4beb3cc002fac3934c7165d","worktree_dirty":true,"source_tree_sha256":"acc576449c8a3df9319963cf18f3f8ec216e44ca351077231377958d123f86c3","hmac_key_version":"v1","include_angular":false,"lambda_m2":0.9817708333333333,"lambda_m3":0.8385416666666666,"bootstrap_replicates":200,"örneklem_sayısı":856}
+
+===========================================================================================================================
+ HTS-KGA FAZ 2.1 M0–M3 ABLATION SONUÇLARI (Senaryo: A · urban/UMa · N=854 · V_Abone=27 · B=200 · EqualEvents=true)
+===========================================================================================================================
+Model | Lambda    | Micro@90 | Bootstrap Micro CI  | Macro@90 | Bootstrap Macro CI  | Skew>2% | Med Alan@90 | Med Hata 
+---------------------------------------------------------------------------------------------------------------------------
+M0    | N/A       |   99.88% | [ 99.64%, 100.00%] |   99.89% | [ 99.67%, 100.00%] | false   |  39.2548 km²|  1810.3 m
+M1    | N/A       |   92.04% | [ 89.25%,  94.61%] |   91.47% | [ 88.39%,  94.36%] | false   |   0.1147 km²|   222.4 m
+M2    | 0.981771  |   89.70% | [ 83.58%,  95.69%] |   89.10% | [ 83.56%,  95.30%] | false   |   8.3485 km²|  1837.8 m
+M3    | 0.838542  |   87.47% | [ 82.26%,  91.92%] |   87.15% | [ 81.90%,  91.81%] | false   |   0.0909 km²|   174.3 m
+  [M0 Tie-Inclusive Notu] Tam Destek Alanı=39.2548 km² · Tam Destek Kapsama=99.88% · Analitik Beklenen (0.90·|R|)=35.3293 km² (poligon değildir)
+---------------------------------------------------------------------------------------------------------------------------
+ OPERATÖR GEOMETRİK TABAN ÇİZGİLERİ (M0–M3 Modellerinden Ayrı Referans — Kalibrasyonsuz / TA'sız)
+  B0  | Kapsama= 99.88% (Makro= 99.89%) | Medyan Alan= 78.9125 km² | Medyan Hata=  428.3 m | 360° daire (r_max yarıçaplı naif hücre diski, TA ve radyo kullanmaz)
+  B1  | Kapsama= 58.55% (Makro= 57.78%) | Medyan Alan= 14.2472 km² | Medyan Hata= 2827.2 m | 65° fiziksel 3 dB sektör dilimi (r_max yarıçaplı, TA ve radyo kullanmaz)
+===========================================================================================================================
+✅ Çıktılar kaydedildi:
+  - Özet (M0–M3): /tmp/TestP32_ExperimentCalibrationAndValidation_EndToEnd3940288149/002/p32-summary.csv
+  - Taban Çizgileri (B0/B1): /tmp/TestP32_ExperimentCalibrationAndValidation_EndToEnd3940288149/002/p32-baselines.csv
+  - Olaylar: /tmp/TestP32_ExperimentCalibrationAndValidation_EndToEnd3940288149/002/p32-events.csv
+  - Meta: /tmp/TestP32_ExperimentCalibrationAndValidation_EndToEnd3940288149/002/p32-meta.json

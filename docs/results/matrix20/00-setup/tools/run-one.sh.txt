@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# HTS-KGA matrix20 — TEK koşu yürütücüsü (senaryo × seed).
+#   run-one.sh <A|B|C|D> <seed>
+# Ön kontroller → geçici config → run-scenario.sh → pilot-calibrate → pilot-evaluate,
+# ardından post-run.sh (doğrulama → dışa aktarma → gzip → temizlik → VACUUM).
+# İlk hatada durur, FAILED yazar, ham veriyi SİLMEZ ve yeniden denemez. Repo dışındadır.
+set -uo pipefail
+SCEN="${1:?senaryo (A|B|C|D)}"; SEED="${2:?seed}"
+M=/home/numan/hts-matrix20
+. "$M/common.sh"
+mkdir -p "$RD"/{sim,exp,verify}
+if [ -f "$RD/STATE" ]; then echo "Bu koşunun durumu zaten var: $(cat "$RD/STATE") — tekrar çalıştırılmaz"; exit 3; fi
+[ -f "$STATE_LOG" ] || printf 'time\tscenario\tseed\trun_id\tstate\tnote\n' > "$STATE_LOG"
+state PENDING "preflight"
+
+# ── 0. Ön kontroller ─────────────────────────────────────────────────────────
+{
+  echo "time=$(now)"
+  timedatectl | grep -E "synchronized|NTP service"
+  echo "free_mb=$(freemb)"
+  echo "kafka_heartbeat_errors_4h=$(docker logs --since 4h hts-kafka 2>&1 | grep -c 'Unable to send a heartbeat')"
+  k kafka-metadata-quorum.sh --bootstrap-server localhost:9094 describe --status 2>&1 | grep -E "LeaderId|HighWatermark|MaxFollowerLag"
+  k kafka-topics.sh --bootstrap-server localhost:9094 --describe --topic ${PREFIX}records 2>&1 | head -1
+  k kafka-topics.sh --bootstrap-server localhost:9094 --describe --topic ${PREFIX}groundtruth 2>&1 | head -1
+} > "$RD/preflight.txt" 2>&1
+grep -q "System clock synchronized: yes" "$RD/preflight.txt" || fail "saat senkron değil"
+grep -q "kafka_heartbeat_errors_4h=0" "$RD/preflight.txt" || fail "Kafka heartbeat hatası"
+grep -q "LeaderId" "$RD/preflight.txt" || fail "Kafka metadata quorum yanıt vermedi"
+[ "$(grep -c "PartitionCount: 4" "$RD/preflight.txt")" = 2 ] || fail "deney topic'leri erişilemedi"
+[ "$(freemb)" -ge "$MIN_FREE_MB" ] || fail "boş disk < ${MIN_FREE_MB} MB"
+CID=$(/tmp/claude-1000/s/015757130415/scratchpad/codeidprobe/probe 2>/dev/null | grep -oP '"source_tree_sha256": "\K[0-9a-f]+')
+[ "$CID" = "$EXPECT_CODEID" ] || fail "CodeIdentity değişti: ${CID:-okunamadı}"
+echo "codeid_source_tree=$CID" >> "$RD/preflight.txt"
+
+# ── 1. Geçici config (configs/ değişmez) ─────────────────────────────────────
+sed -E "s/^(  seed: )42( .*)?$/\1${SEED}\2/" "configs/$LBL.yaml" > "$CFG"
+[ "$(grep -cE "^  seed: ${SEED}( |$)" "$CFG")" = 1 ] || fail "geçici config seed satırı yazılamadı"
+[ "$(diff "configs/$LBL.yaml" "$CFG" | grep -c '^[<>]')" -le 2 ] || fail "geçici config seed dışında farklı"
+CFG_SHA=$(sha256sum "$CFG" | cut -d' ' -f1)
+cp "$CFG" "$RD/config.yaml"
+echo "config=$CFG sha256=$CFG_SHA base=configs/$LBL.yaml base_sha256=$(sha256sum configs/$LBL.yaml | cut -d' ' -f1)" > "$RD/config.txt"
+
+sizes before
+for t in hts_records ground_truth estimates; do echo "$t=$(q "SELECT count(*) FROM $t")"; done > "$RD/counts-before.txt"
+q "SELECT count(*) FROM run_config" > "$RD/run_config-count-before.txt"
+
+# ── 2. run-scenario.sh (deney topic'leri) ────────────────────────────────────
+state RUNNING "run-scenario"
+date -Is > "$RD/sim/started"
+HTS_KAFKA_TOPIC_PREFIX=$PREFIX bash scripts/run-scenario.sh "$CFG" "$RD/sim" > "$RD/sim/console.log" 2>&1; rc=$?
+date -Is > "$RD/sim/finished"
+mask "$RD"/sim/*.log
+RUN_ID=$(cat "$RD/sim/${LBL}-s${SEED}.run_id" 2>/dev/null || grep -oP 'run_id=\K[0-9a-f-]{36}' "$RD"/sim/*.log | head -1)
+echo "$RUN_ID" > "$RD/run_id"
+[ "$rc" = 0 ] || fail "run-scenario.sh exit=$rc"
+grep -q "records=${PREFIX}records" "$RD/sim/${LBL}-s${SEED}.log" || echo "UYARI: topic adı logda görülmedi" >> "$RD/notes.txt"
+k kafka-get-offsets.sh --bootstrap-server localhost:9094 --topic ${PREFIX}records,${PREFIX}groundtruth > "$RD/verify/matrix-topic-offsets-after-sim.txt" 2>&1
+
+# Köken: seed, config_hash, CodeIdentity
+q "SELECT row_to_json(r) FROM (SELECT run_id, scenario, morphology, seed, git_sha, config_hash, code_identity, published_events, analyzed_events, inspected_records, started_at, finished_at FROM run_config WHERE run_id='$RUN_ID') r" > "$RD/verify/run_config.json"
+DBSEED=$(q "SELECT seed FROM run_config WHERE run_id='$RUN_ID'")
+DBSC=$(q "SELECT scenario FROM run_config WHERE run_id='$RUN_ID'")
+DBCID=$(q "SELECT code_identity->>'source_tree_sha256' FROM run_config WHERE run_id='$RUN_ID'")
+[ "$DBSEED" = "$SEED" ] || fail "run_config.seed=$DBSEED ≠ $SEED"
+[ "$DBSC" = "$SCEN" ] || fail "run_config.scenario=$DBSC ≠ $SCEN"
+[ "$DBCID" = "$EXPECT_CODEID" ] || fail "run_config CodeIdentity=$DBCID ≠ beklenen"
+state COMPLETED "simulation+persist+analysis"
+
+# ── 3. pilot-calibrate (kendi CAL kümesi) ────────────────────────────────────
+state RUNNING "pilot-calibrate"
+make pilot-calibrate CONFIG="$CFG" RUN_ID="$RUN_ID" OUT="$RD/exp/$SCEN" > "$RD/exp/$SCEN-calibrate.log" 2>&1; rc=$?
+mask "$RD/exp/$SCEN-calibrate.log"
+[ "$rc" = 0 ] || fail "pilot-calibrate exit=$rc"
+[ -s "$RD/exp/$SCEN-calibration.json" ] || fail "kalibrasyon manifesti yok"
+
+# ── 4. pilot-evaluate (kilitli manifest) ─────────────────────────────────────
+state RUNNING "pilot-evaluate"
+sha256sum "$RD/exp/$SCEN-calibration.json" > "$RD/exp/$SCEN-calibration.json.sha256"
+make pilot-evaluate CONFIG="$CFG" RUN_ID="$RUN_ID" OUT="$RD/exp/$SCEN" CALIBRATION_FILE="$RD/exp/$SCEN-calibration.json" > "$RD/exp/$SCEN-evaluate.log" 2>&1; rc=$?
+mask "$RD/exp/$SCEN-evaluate.log"
+[ "$rc" = 0 ] || fail "pilot-evaluate exit=$rc"
+sha256sum -c "$RD/exp/$SCEN-calibration.json.sha256" >/dev/null || fail "manifest değerlendirme sırasında değişti"
+for f in meta.json events.csv summary.csv baselines.csv; do [ -s "$RD/exp/$SCEN-$f" ] || fail "çıktı eksik: $SCEN-$f"; done
+
+exec bash "$M/post-run.sh" "$SCEN" "$SEED" --chained

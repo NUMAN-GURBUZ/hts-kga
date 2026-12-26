@@ -1,0 +1,2 @@
+önce: run_config=2 hts_records=28410 redis_db1=0
+run1 sonrası: run_config=2 hts_records=28410 redis_db1=0

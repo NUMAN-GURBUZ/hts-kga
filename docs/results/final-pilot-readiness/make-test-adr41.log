@@ -1,0 +1,52 @@
+=== ADR-41 Gerçek PostgreSQL Entegrasyon Doğrulaması ===
+HTS_REQUIRE_LIVE_DB=1 \
+POSTGRES_HOST=${POSTGRES_HOST:-localhost} \
+POSTGRES_PORT=${POSTGRES_PORT:-5432} \
+POSTGRES_DB=${POSTGRES_DB:-hts_kga} \
+POSTGRES_USER=${POSTGRES_USER:-hts_admin} \
+POSTGRES_PASSWORD="${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}" \
+HTS_ANALYSIS_DB_USER=${HTS_ANALYSIS_DB_USER:-svc_analysis} \
+HTS_ANALYSIS_DB_PASSWORD=${HTS_ANALYSIS_DB_PASSWORD:-***} \
+HTS_INTEGRITY_DB_USER=${HTS_INTEGRITY_DB_USER:-svc_integrity} \
+HTS_INTEGRITY_DB_PASSWORD=${HTS_INTEGRITY_DB_PASSWORD:-***} \
+go test -v -count=1 -v ./tests/isolation/ -run "Test[A-K]_.*"
+=== RUN   TestD_AnalysisMissingUser
+    k6_runtime_role_test.go:38: Test D (OK): veritabanı kimlik bilgisi eksik: HTS_ANALYSIS_DB_USER ortam değişkeni zorunludur (fail-closed, ADR-41)
+--- PASS: TestD_AnalysisMissingUser (0.00s)
+=== RUN   TestE_AnalysisMissingPassword
+    k6_runtime_role_test.go:57: Test E (OK): veritabanı kimlik bilgisi eksik: HTS_ANALYSIS_DB_PASSWORD ortam değişkeni zorunludur (fail-closed, ADR-41)
+--- PASS: TestE_AnalysisMissingPassword (0.00s)
+=== RUN   TestA_AnalysisCorrectRole
+    k6_runtime_role_test.go:139: Test A (OK): svc_analysis rolüyle havuz doğrulandı
+--- PASS: TestA_AnalysisCorrectRole (0.02s)
+=== RUN   TestB_AnalysisWrongRoleRejected
+    k6_runtime_role_test.go:160: Test B (OK): hts_admin bağlantısı beklendiği gibi reddedildi: postgres ping başarısız: postgres rol uyuşmazlığı: beklenen "svc_analysis", mevcut current_user="hts_admin" (fail-closed, ADR-41)
+--- PASS: TestB_AnalysisWrongRoleRejected (0.02s)
+=== RUN   TestC_GroundTruthAccessDenied
+    k6_runtime_role_test.go:187: Test C (OK): ground_truth SELECT erişimi PostgreSQL tarafından engellendi: ERROR: permission denied for table ground_truth (SQLSTATE 42501)
+--- PASS: TestC_GroundTruthAccessDenied (0.03s)
+=== RUN   TestF_IntegrityWrongRoleRejected
+    k6_runtime_role_test.go:205: Test F (OK): svc_analysis ile svc_integrity beklentisi reddedildi: postgres ping başarısız: postgres rol uyuşmazlığı: beklenen "svc_integrity", mevcut current_user="svc_analysis" (fail-closed, ADR-41)
+--- PASS: TestF_IntegrityWrongRoleRejected (0.02s)
+=== RUN   TestG_SuperuserAlwaysRejected
+    k6_runtime_role_test.go:230: Test G (OK): superuser bağlantısı fail-closed olarak reddedildi: postgres ping başarısız: postgres güvenlik ihlali: "hts_admin" rolü superuser ayrıcalığına sahip; kör test gereği superuser bağlantısı kabul edilemez (fail-closed, ADR-41)
+--- PASS: TestG_SuperuserAlwaysRejected (0.02s)
+=== RUN   TestH_MissingGroundTruthTableRejected
+    k6_runtime_role_test.go:289: scratch_db=hts_test_nogt_8fea8dbd1d12 (izole test sunucusu, bağlantı DB'si hts_kga_test)
+    k6_runtime_role_test.go:313: Test H (OK): ground_truth tablosu eksik olduğunda bağlantı beklendiği gibi fail-closed reddedildi: postgres ping başarısız: postgres kör test hatası: public.ground_truth tablosu bulunamadı, yetki doğrulanamıyor (fail-closed, ADR-41)
+    k6_runtime_role_test.go:288: temizlik: hts_test_nogt_8fea8dbd1d12 silindi (pg_database'de 0 satır)
+--- PASS: TestH_MissingGroundTruthTableRejected (0.10s)
+=== RUN   TestH_CleanupAfterForcedFailure
+    k6_runtime_role_test.go:360: başarısız TestH (alt süreç çıkışı: exit status 1) sonrası hts_test_nogt_ea136d9686a6 silinmiş: pg_database'de 0 satır
+--- PASS: TestH_CleanupAfterForcedFailure (0.08s)
+=== RUN   TestI_SpecialCharactersInPassword
+    k6_runtime_role_test.go:498: Test I (OK): Özel karakterli parola URL RFC 3986 formatında başarıyla işlendi
+--- PASS: TestI_SpecialCharactersInPassword (0.00s)
+=== RUN   TestJ_IntegrityCorrectRole
+    k6_runtime_role_test.go:517: Test J (OK): svc_integrity rolüyle havuz doğrulandı
+--- PASS: TestJ_IntegrityCorrectRole (0.01s)
+=== RUN   TestK_IntegrityGroundTruthAccessDenied
+    k6_runtime_role_test.go:543: Test K (OK): ground_truth SELECT erişimi PostgreSQL tarafından engellendi: ERROR: permission denied for table ground_truth (SQLSTATE 42501)
+--- PASS: TestK_IntegrityGroundTruthAccessDenied (0.02s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	0.307s

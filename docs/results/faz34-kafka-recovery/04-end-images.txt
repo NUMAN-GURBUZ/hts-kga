@@ -1,0 +1,8 @@
+apache/kafka:3.9.0 fbc7d7c428e3 627MB
+golang:1.26-alpine 0178a641fbb4 364MB
+grafana/grafana:11.6.1 52c3e20686b8 875MB
+hello-world:latest c3cbe1cc1aa5 25.9kB
+hts-kga-analysis-engine:latest 23e0eab0da9f 79.4MB
+prom/prometheus:v3.4.1 9abc6cf6aea7 427MB
+redis:7-alpine 6ab0b6e73817 57.8MB
+timescale/timescaledb-ha:pg15-latest a8e3322e1cf9 4.52GB

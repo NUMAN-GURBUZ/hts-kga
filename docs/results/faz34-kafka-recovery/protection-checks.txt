@@ -1,0 +1,12 @@
+pilot r2 çıktıları: 66/66 OK
+experiment0: AYNI
+run_config kimlikleri (80): AYNI
+üretim DB sayımları: AYNI
+pilot manifest kimlikleri: acc576449c8a 
+üretim Kafka offset'leri: AYNI (restart öncesi = sonrası = test sonrası)
+üretim Kafka offset'leri Faz 3.2 sonuyla da AYNI
+tüketici grubu: 269 (öncesi 269; testler kendi gruplarını açar)
+test topic kalıntısı: 0
+hts_no_gt_test_* sayısı: 19
+test DB run_config: 72
+CodeIdentity "source_tree_sha256": "dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597",

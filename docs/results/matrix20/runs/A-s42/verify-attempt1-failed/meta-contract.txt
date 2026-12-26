@@ -1,0 +1,16 @@
+experiment_run_id=OK
+calibration_run_id_same_run=OK
+seed=OK
+cross_seed_evaluation_false=OK
+equal_evaluated_event_sets=OK
+include_angular_false=OK
+strict_model_validity=OK
+validation_subscribers_sufficient=OK
+calibration_manifest_sha256=FAIL
+lambda_source_calibration_file=OK
+code_identity=OK
+lambdas_M2_M3=OK
+models_M0_M3_present=OK
+evaluated_event_count= 66869  subscriber_count= 225
+model_lambdas= {"M2": 0.9296875, "M3": 1.02734375}
+config_hash= ecfe7ab59403bf224d9a476141a2de156664fcb612ee2848978c8692369075d9

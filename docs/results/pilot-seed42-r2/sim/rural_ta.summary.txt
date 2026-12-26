@@ -1,0 +1,31 @@
+label=rural_ta script_exit=0 run_id=d9baed7e-9cab-4fb1-9047-eba0bdfa0838 started=2026-12-12T17:30:07+03:00 finished=2026-12-12T17:31:53+03:00
+run_config: C seed=42 git_sha=9fd90d67c023de58f4beb3cc002fac3934c7165d config_hash=43af337566c3ed960ce68acaf1e79dd336f1e53646601cd7965a0eb3a0d66e3a published=298117 analyzed=3340 inspected=298117
+code_identity: {"git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d", "go_version": "go1.26.5", "worktree_dirty": true, "source_tree_sha256": "acc576449c8a3df9319963cf18f3f8ec216e44ca351077231377958d123f86c3", "tracked_diff_sha256": "b23351af2dcf4f95153e58e937877c018a42a157ccc3cc117f34723914ee911b"}
+counts: rec=298117 gt=299296 est=16700 cells=327
+"msg":"simülasyon tamamlandı","run_id":"d9baed7e-9cab-4fb1-9047-eba0bdfa0838","olay":299296,"kayıt":298117,"ground_truth":299296,"enjeksiyon":5854,"kapsama_dışı_olay":0,"kapsama_dışı_oran":0,"süre":20000000000}
+"msg":"akış fazı tamamlandı","incelenen":298117,"kanonik":1912,"bastırılmış":0,"geçersiz":0,"yabancı_koşu":953237,"çözümlenemeyen":0,"izlenen_abone":1000}
+"msg":"persister kapatıldı","mod":"groundtruth","yazılan":299296,"çözümlenemeyen":0,"yabancı_koşu":953614}
+"msg":"persister kapatıldı","mod":"records","yazılan":298117,"çözümlenemeyen":0,"yabancı_koşu":953237}
+"msg":"toplu faz tamamlandı","abone":1000,"kayıt":298117,"kanonik":1321,"bastırılmış":13,"yazılan":1334}
+"msg":"analysis-engine kapatıldı","işlenen_olay":3340,"tahmin_satırı":16700,"örneklemde":3340,"elenen":294759}
+errors: 0  missing_cell_warn: 18
+--- validation (son satırlar)
+→ kalibrasyon ve ölçüm (F.1-F.5)
+koşu d9baed7e-9cab-4fb1-9047-eba0bdfa0838 (senaryo C)
+  λ* = yok (kalibre edilmemiş)
+  B0      n=3340   kapsama=0.9964  medyan alan=78.9125 km²  r50=1560 m  r95=3916 m  p95_parça=1
+  B1      n=3340   kapsama=0.5844  medyan alan=14.2491 km²  r50=2128 m  r95=2913 m  p95_parça=1
+  M@50%   n=3340   kapsama=0.5090  medyan alan=0.2159 km²  r50=629 m  r95=2128 m  p95_parça=8
+  M@90%   n=3340   kapsama=0.8982  medyan alan=0.5682 km²  r50=647 m  r95=1954 m  p95_parça=5
+  M@95%   n=3340   kapsama=0.9539  medyan alan=0.6868 km²  r50=652 m  r95=1931 m  p95_parça=4
+  daralma: M@90 vs B0 %99.3 (K2 ≥ %75) · vs B1 %96.0 (K3)
+  K7 — geçti: 1, 2, 3, 5 · kapsam dışı (ADR-30): 4
+→ bütünlük denetimi
+--- verify_integrity
+hts_records_without_ground_truth OK 0
+ground_truth_without_hts_records OK 0
+published_vs_stored_records OK 298117
+estimates_per_analyzed_event OK 16700
+inspected_vs_published_records OK 298117
+model_validity_recorded OK 0
+disk_avail:  4.3G

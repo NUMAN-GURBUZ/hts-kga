@@ -1,0 +1,1 @@
+config=/home/numan/hts-matrix20/configs/urban_ta-s42.yaml sha256=b038f233321c3d5bdb644110e92746a5ae62908a6c81a7d210b51f40cfd49324 base=configs/urban_ta.yaml base_sha256=b038f233321c3d5bdb644110e92746a5ae62908a6c81a7d210b51f40cfd49324

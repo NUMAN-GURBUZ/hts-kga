@@ -1,0 +1,64 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+✅ kafka test topic oneki: hts.test.integ.
+HTS_TEST_PG_DSN="postgres://hts_admin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}@localhost:5432/hts_kga_test?sslmode=disable" \
+HTS_TEST_REDIS_ADDR="localhost:6379" \
+HTS_TEST_KAFKA_BROKERS="localhost:9092" \
+HTS_TEST_GATEWAY_DSN="postgres://svc_gateway:gateway_dev_pw@localhost:5432/hts_kga_test?sslmode=disable" \
+POSTGRES_DB="hts_kga_test" \
+HTS_KAFKA_TEST_MODE=1 \
+HTS_KAFKA_TOPIC_PREFIX="hts.test.integ." \
+HTS_REDIS_DB=1 \
+KAFKA_SASL_USER=svc_test \
+KAFKA_SASL_PASSWORD="***" \
+go test -run=TestP32_ -timeout=20m -v -count=1 -v ./tests/integration/...
+=== RUN   TestP32_ExperimentCalibrationAndValidation_EndToEnd
+    p32_experiment_e2e_test.go:66: test topic'leri: records=hts.test.integ.810e1a41a52d.records groundtruth=hts.test.integ.810e1a41a52d.groundtruth
+    p32_experiment_e2e_test.go:114: run_id=a042f8a9-c5fa-48ee-99c8-3c308f8afff6
+    p32_experiment_e2e_test.go:160: CAL: 2204 olay / 73 abone · VAL: 856 olay / 27 abone · kesişim=0
+    p32_experiment_e2e_test.go:208: ret yolu: çıkış=exit status 1, mesaj yetersiz VAL'ı (27 abone) adlandırıyor, çıktı yazılmadı
+    p32_experiment_e2e_test.go:183: p32-experiment-calibrate 10 dk içinde bitmedi
+        {"time":"2026-12-16T11:57:35.344843245+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":1,"lambda":0.5,"kapsama":0.7544338335607094,"fark":-0.14556616643929066}
+        {"time":"2026-12-16T11:58:06.157314056+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":2,"lambda":0.9166666666666666,"kapsama":0.8876762164620282,"fark":-0.01232378353797181}
+        {"time":"2026-12-16T11:58:31.875358168+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":3,"lambda":1.3333333333333333,"kapsama":0.9540700318326512,"fark":0.05407003183265113}
+        {"time":"2026-12-16T11:58:56.482979403+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":4,"lambda":1.75,"kapsama":0.9763528876762164,"fark":0.0763528876762164}
+        {"time":"2026-12-16T11:59:20.695860131+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":5,"lambda":2.1666666666666665,"kapsama":0.9877216916780355,"fark":0.08772169167803545}
+        {"time":"2026-12-16T11:59:44.084561284+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":6,"lambda":2.5833333333333335,"kapsama":0.9909049567985448,"fark":0.09090495679854482}
+        {"time":"2026-12-16T12:00:07.314206974+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":7,"lambda":3,"kapsama":0.9909049567985448,"fark":0.09090495679854482}
+        {"time":"2026-12-16T12:00:32.016713447+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":8,"lambda":1.125,"kapsama":0.9286039108685766,"fark":0.02860391086857661}
+        {"time":"2026-12-16T12:00:56.928587111+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":9,"lambda":1.0208333333333333,"kapsama":0.904956798544793,"fark":0.0049567985447930285}
+        {"time":"2026-12-16T12:01:21.276753959+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":10,"lambda":0.96875,"kapsama":0.8981355161437017,"fark":-0.001864483856298338}
+        {"time":"2026-12-16T12:01:45.717364154+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":11,"lambda":0.9947916666666666,"kapsama":0.9045020463847203,"fark":0.004502046384720293}
+        {"time":"2026-12-16T12:02:10.063939542+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":12,"lambda":0.9817708333333333,"kapsama":0.9017735334242838,"fark":0.0017735334242837686}
+        {"time":"2026-12-16T12:02:34.397696449+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M2","adım":13,"lambda":0.9752604166666666,"kapsama":0.9008640291041382,"fark":0.0008640291041381865}
+        kalibrasyon [M2 · senaryo=A · urban/UMa · cal_run=a042f8a9-c5fa-48ee-99c8-3c308f8afff6 · tohum=42 · split=subscriber-sha256-v2]: λ* = 0.975260 (ε_λ=0.0100 · başlangıç [0.50, 3.00] → bitiş [0.968750, 0.975260]) · micro=0.9009 macro=0.8981 (hedef=0.90, aşım=+0.0009, sıçrama=0.0027) · bracketed=true search_conv=true target_met=true straddle=false acceptable=true mono_warn=false · KABUL EDİLDİ (target_met_within_tolerance) · 6 bisection (13 değerlendirme) · 2204 olay (73 bağımsız abone) · 5m56.832s
+            #01 [coarse  ] λ=0.500000 → kapsama 0.7544
+            #02 [coarse  ] λ=0.916667 → kapsama 0.8877
+            #03 [coarse  ] λ=1.333333 → kapsama 0.9541
+            #04 [coarse  ] λ=1.750000 → kapsama 0.9764
+            #05 [coarse  ] λ=2.166667 → kapsama 0.9877
+            #06 [coarse  ] λ=2.583333 → kapsama 0.9909
+            #07 [coarse  ] λ=3.000000 → kapsama 0.9909
+            #08 [bisect  ] λ=1.125000 → kapsama 0.9286
+            #09 [bisect  ] λ=1.020833 → kapsama 0.9050
+            #10 [bisect  ] λ=0.968750 → kapsama 0.8981
+            #11 [bisect  ] λ=0.994792 → kapsama 0.9045
+            #12 [bisect  ] λ=0.981771 → kapsama 0.9018
+            #13 [bisect  ] λ=0.975260 → kapsama 0.9009
+        {"time":"2026-12-16T12:02:58.733413727+03:00","level":"INFO","msg":"kalibrasyon başlıyor (Faz 1.3 Guarded Coarse-Bracket Bisection)","calibration_run_id":"a042f8a9-c5fa-48ee-99c8-3c308f8afff6","model":"M3","senaryo":"A","morfoloji":"urban","radyo_modeli":"UMa","örneklem":2204,"abone_sayısı":73,"λ_aralığı":"[0.50, 3.00]","ε_λ":0.01,"hedef":0.9,"tolerans":0.005,"maks_iterasyon":12}
+        {"time":"2026-12-16T12:03:19.623776791+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":1,"lambda":0.5,"kapsama":0.7735334242837654,"fark":-0.12646657571623465}
+        {"time":"2026-12-16T12:03:39.395703632+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":2,"lambda":0.9166666666666666,"kapsama":0.8876762164620282,"fark":-0.01232378353797181}
+        {"time":"2026-12-16T12:03:59.10553494+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":3,"lambda":1.3333333333333333,"kapsama":0.9249658935879945,"fark":0.024965893587994503}
+        {"time":"2026-12-16T12:04:18.740229242+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":4,"lambda":1.75,"kapsama":0.9340609367894498,"fark":0.03406093678944977}
+        {"time":"2026-12-16T12:04:38.44561672+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":5,"lambda":2.1666666666666665,"kapsama":0.9304229195088677,"fark":0.030422919508867663}
+        {"time":"2026-12-16T12:04:58.103691877+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":6,"lambda":2.5833333333333335,"kapsama":0.9281491587085039,"fark":0.028149158708503874}
+        {"time":"2026-12-16T12:05:17.738687804+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":7,"lambda":3,"kapsama":0.927694406548431,"fark":0.027694406548431028}
+        {"time":"2026-12-16T12:05:37.35968502+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":8,"lambda":1.125,"kapsama":0.9122328331059573,"fark":0.012232833105957241}
+        {"time":"2026-12-16T12:05:57.023768897+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":9,"lambda":1.9583333333333333,"kapsama":0.931787175989086,"fark":0.03178717598908598}
+        {"time":"2026-12-16T12:06:16.688229902+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":10,"lambda":2.375,"kapsama":0.9326966803092315,"fark":0.03269668030923145}
+        {"time":"2026-12-16T12:06:36.421201289+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":11,"lambda":2.791666666666667,"kapsama":0.9290586630286494,"fark":0.029058663028649345}
+        {"time":"2026-12-16T12:06:56.018833142+03:00","level":"INFO","msg":"kalibrasyon değerlendirmesi","model":"M3","adım":12,"lambda":1.0208333333333333,"kapsama":0.9063210550250114,"fark":0.006321055025011346}
+--- FAIL: TestP32_ExperimentCalibrationAndValidation_EndToEnd (619.70s)
+FAIL
+FAIL	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	619.711s
+FAIL
+make: *** [Makefile:177: test-integration] Error 1

@@ -1,0 +1,348 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+✅ kafka test topic oneki: hts.test.integ.
+HTS_TEST_PG_DSN="postgres://hts_admin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}@localhost:5432/hts_kga_test?sslmode=disable" \
+HTS_TEST_REDIS_ADDR="localhost:6379" \
+HTS_TEST_KAFKA_BROKERS="localhost:9092" \
+HTS_TEST_GATEWAY_DSN="postgres://svc_gateway:gateway_dev_pw@localhost:5432/hts_kga_test?sslmode=disable" \
+POSTGRES_DB="hts_kga_test" \
+HTS_KAFKA_TEST_MODE=1 \
+HTS_KAFKA_TOPIC_PREFIX="hts.test.integ." \
+HTS_REDIS_DB=1 \
+KAFKA_SASL_USER=svc_test \
+KAFKA_SASL_PASSWORD="***" \
+go test  -count=1 -v ./tests/integration/...
+=== RUN   TestAnalysisPipeline_EndToEnd
+=== RUN   TestAnalysisPipeline_EndToEnd/urban_ta.yaml
+2026/12/16 10:43:08 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 10:43:08 INFO envanter yüklendi run_id=a538cec5-f733-4dce-85d8-474f2bf7f90d scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri oluşturulamadı: context deadline exceeded
+=== RUN   TestAnalysisPipeline_EndToEnd/urban_no_ta.yaml
+2026/12/16 10:43:38 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 10:43:38 INFO envanter yüklendi run_id=c07742db-6016-49f7-8c62-e566b938dea0 scenario=B morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri oluşturulamadı: context deadline exceeded
+=== RUN   TestAnalysisPipeline_EndToEnd/rural_ta.yaml
+2026/12/16 10:44:08 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=rural model=RMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 10:44:08 INFO envanter yüklendi run_id=520c9bbc-7bc6-446d-85ab-37b1571feadc scenario=C morphology=rural sites=109 cells=327 effective_isd_m=3648.6009526681282 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri oluşturulamadı: context deadline exceeded
+=== RUN   TestAnalysisPipeline_EndToEnd/rural_no_ta.yaml
+2026/12/16 10:44:38 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=rural model=RMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 10:44:38 INFO envanter yüklendi run_id=66c1e4d9-5b5f-4ea3-80a5-dba3ba47776e scenario=D morphology=rural sites=109 cells=327 effective_isd_m=3648.6009526681282 r_max_m=5000
+    analysis_pipeline_test.go:256: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestAnalysisPipeline_EndToEnd (120.31s)
+    --- FAIL: TestAnalysisPipeline_EndToEnd/urban_ta.yaml (30.10s)
+    --- FAIL: TestAnalysisPipeline_EndToEnd/urban_no_ta.yaml (30.08s)
+    --- FAIL: TestAnalysisPipeline_EndToEnd/rural_ta.yaml (30.06s)
+    --- FAIL: TestAnalysisPipeline_EndToEnd/rural_no_ta.yaml (30.07s)
+=== RUN   TestKT9_1_RunIDRequired
+=== RUN   TestKT9_1_RunIDRequired//api/v1/cells
+=== RUN   TestKT9_1_RunIDRequired//api/v1/estimates?subscriber=x
+=== RUN   TestKT9_1_RunIDRequired//api/v1/findings
+=== RUN   TestKT9_1_RunIDRequired//api/v1/metrics
+=== RUN   TestKT9_1_RunIDRequired//api/v1/integrity-metrics
+=== RUN   TestKT9_1_RunIDRequired//api/v1/aggregate/cell-activity
+--- PASS: TestKT9_1_RunIDRequired (0.02s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/cells (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/estimates?subscriber=x (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/findings (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/metrics (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/integrity-metrics (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/aggregate/cell-activity (0.00s)
+=== RUN   TestKT9_2_GeometryLimit
+=== RUN   TestKT9_2_GeometryLimit/sınır_aşıldı_(501)_→_400_+_açıklama
+=== RUN   TestKT9_2_GeometryLimit/tam_sınırda_(500)_→_200
+=== RUN   TestKT9_2_GeometryLimit/süzgeçle_daraltma_sınırı_aşmayı_çözer
+--- PASS: TestKT9_2_GeometryLimit (0.37s)
+    --- PASS: TestKT9_2_GeometryLimit/sınır_aşıldı_(501)_→_400_+_açıklama (0.13s)
+    --- PASS: TestKT9_2_GeometryLimit/tam_sınırda_(500)_→_200 (0.16s)
+    --- PASS: TestKT9_2_GeometryLimit/süzgeçle_daraltma_sınırı_aşmayı_çözer (0.09s)
+=== RUN   TestKT9_3_ValidGeoJSON
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/cells
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/findings
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/estimates
+--- PASS: TestKT9_3_ValidGeoJSON (0.03s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/cells (0.01s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/findings (0.00s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/estimates (0.00s)
+=== RUN   TestKT9_4_BBoxNarrowsResult
+    gateway_test.go:477: bbox süzgeci: 327 → 15 hücre
+--- PASS: TestKT9_4_BBoxNarrowsResult (0.02s)
+=== RUN   TestKT9_5_KAnonymity
+    gateway_test.go:545: k=5 · döndürülen 0 hücre · bastırılan 138
+--- PASS: TestKT9_5_KAnonymity (0.02s)
+=== RUN   TestKT9_6_AuditTrail
+--- PASS: TestKT9_6_AuditTrail (0.03s)
+=== RUN   TestKT9_7_BlindTestHoldsAtAPI
+    gateway_test.go:617: kör test korunuyor: ERROR: permission denied for table ground_truth (SQLSTATE 42501)
+--- PASS: TestKT9_7_BlindTestHoldsAtAPI (0.03s)
+=== RUN   TestStreamOrderIsMonotonePerSubscriber
+    integrity_test.go:204: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestStreamOrderIsMonotonePerSubscriber (30.01s)
+=== RUN   TestIntegrityFindingsAreIdempotent
+    integrity_test.go:268: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestIntegrityFindingsAreIdempotent (30.01s)
+=== RUN   TestShadowSQLAgreesWithDetector
+    integrity_test.go:306: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestShadowSQLAgreesWithDetector (30.01s)
+=== RUN   TestIntegrityPipeline_ProducesMeasurableFindings
+    integrity_test.go:391: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestIntegrityPipeline_ProducesMeasurableFindings (30.01s)
+=== RUN   TestBatchPhaseRequiresStreamPhase
+    integrity_test.go:464: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestBatchPhaseRequiresStreamPhase (30.01s)
+=== RUN   TestInventoryStore_EndToEnd
+=== RUN   TestInventoryStore_EndToEnd/urban_ta.yaml
+2026/12/16 10:47:39 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 10:47:39 INFO envanter yüklendi run_id=b16be141-178c-45ee-a096-a8c7a73ab439 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    inventory_store_test.go:144: urban_ta.yaml: 109 site / 327 hücre — PostgreSQL 327, Redis 327 hücre + 109 site
+=== RUN   TestInventoryStore_EndToEnd/rural_ta.yaml
+2026/12/16 10:47:39 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=rural model=RMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 10:47:39 INFO envanter yüklendi run_id=0ebd78c6-659e-4540-af0c-64b1e9e1d111 scenario=C morphology=rural sites=109 cells=327 effective_isd_m=3648.6009526681282 r_max_m=5000
+    inventory_store_test.go:144: rural_ta.yaml: 109 site / 327 hücre — PostgreSQL 327, Redis 327 hücre + 109 site
+--- PASS: TestInventoryStore_EndToEnd (0.05s)
+    --- PASS: TestInventoryStore_EndToEnd/urban_ta.yaml (0.03s)
+    --- PASS: TestInventoryStore_EndToEnd/rural_ta.yaml (0.02s)
+=== RUN   TestInventoryStore_ForeignKeyEnforced
+--- PASS: TestInventoryStore_ForeignKeyEnforced (0.01s)
+=== RUN   TestInventoryStore_TransactionRollback
+2026/12/16 10:47:39 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+--- PASS: TestInventoryStore_TransactionRollback (0.01s)
+=== RUN   TestKafkaIsolation_TestTopicsAreUsed
+    kafka_topics_test.go:155: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestKafkaIsolation_TestTopicsAreUsed (30.00s)
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yok
+    kafka_topics_test.go:202: reddedildi: kafka test kipi: HTS_KAFKA_TOPIC_PREFIX zorunludur ama tanımlı değil — üretim topic'lerine (hts.records / hts.groundtruth) geri düşülmez (fail-closed, Faz 2.4)
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_üretim_adı
+    kafka_topics_test.go:202: reddedildi: kafka test kipi: HTS_KAFKA_TOPIC_PREFIX="hts." "hts.test." ile başlamalıdır — test topic'leri tek bir kökten türetilir ki temizlik ve ACL kuralları onları üretimden ayırt edebilsin
+=== RUN   TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yanlış_kök
+    kafka_topics_test.go:202: reddedildi: kafka test kipi: HTS_KAFKA_TOPIC_PREFIX="deneme." "hts.test." ile başlamalıdır — test topic'leri tek bir kökten türetilir ki temizlik ve ACL kuralları onları üretimden ayırt edebilsin
+--- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix (0.00s)
+    --- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yok (0.00s)
+    --- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_üretim_adı (0.00s)
+    --- PASS: TestKafkaIsolation_FailsClosedWithoutPrefix/test_kipi_açık,_önek_yanlış_kök (0.00s)
+=== RUN   TestKafkaIsolation_ProductionTopicsUntouched
+    kafka_topics_test.go:220: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestKafkaIsolation_ProductionTopicsUntouched (30.00s)
+=== RUN   TestKafkaIsolation_ProductionWriteIsDeniedByBroker
+=== RUN   TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.records
+    kafka_topics_test.go:323: yazma reddedildi ama gerekçe yetki hatası görünmüyor: kafka yayını (1 mesaj): unable to initialize a producer ID due to request failures: COORDINATOR_LOAD_IN_PROGRESS: The coordinator is loading and hence can't process requests.
+    kafka_topics_test.go:325: reddedildi (hts.records): kafka yayını (1 mesaj): unable to initialize a producer ID due to request failures: COORDINATOR_LOAD_IN_PROGRESS: The coordinator is loading and hence can't process requests.
+=== RUN   TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.groundtruth
+    kafka_topics_test.go:323: yazma reddedildi ama gerekçe yetki hatası görünmüyor: kafka yayını (1 mesaj): unable to initialize a producer ID due to request failures: COORDINATOR_LOAD_IN_PROGRESS: The coordinator is loading and hence can't process requests.
+    kafka_topics_test.go:325: reddedildi (hts.groundtruth): kafka yayını (1 mesaj): unable to initialize a producer ID due to request failures: COORDINATOR_LOAD_IN_PROGRESS: The coordinator is loading and hence can't process requests.
+--- PASS: TestKafkaIsolation_ProductionWriteIsDeniedByBroker (48.18s)
+    --- PASS: TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.records (20.00s)
+    --- PASS: TestKafkaIsolation_ProductionWriteIsDeniedByBroker/hts.groundtruth (28.18s)
+=== RUN   TestP1_AnalysisRole_UpdateAnalyzedEventsAllowed
+    p1_analysis_role_test.go:100: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:125: PASS analyzed_events UPDATE (svc_analysis) → 4242
+--- PASS: TestP1_AnalysisRole_UpdateAnalyzedEventsAllowed (0.02s)
+=== RUN   TestP1_AnalysisRole_ProductionSetterWorks
+    p1_analysis_role_test.go:133: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:159: PASS SetAnalyzedEvents (üretim yolu, RoleAnalysis) → 777
+--- PASS: TestP1_AnalysisRole_ProductionSetterWorks (0.03s)
+=== RUN   TestP1_AnalysisRole_OtherColumnsDenied
+    p1_analysis_role_test.go:166: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.run_id                      permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.scenario                    permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.morphology                  permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.seed                        permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.git_sha                     permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.lambda                      permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.started_at                  permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.finished_at                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.config_yaml                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.published_events            permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.inspected_records           permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.model_validity              permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.config_hash                 permission denied for table run_config
+    p1_analysis_role_test.go:200: RED (beklenen) UPDATE run_config.code_identity               permission denied for table run_config
+    p1_analysis_role_test.go:224: katalog: tablo_UPDATE=false analyzed_events_UPDATE=true UPDATE_yetkili_sütun=1
+--- PASS: TestP1_AnalysisRole_OtherColumnsDenied (0.03s)
+=== RUN   TestP1_AnalysisRole_InsertDeleteDenied
+    p1_analysis_role_test.go:232: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:241: RED (beklenen) INSERT run_config                             permission denied for table run_config
+    p1_analysis_role_test.go:244: RED (beklenen) DELETE run_config                             permission denied for table run_config
+--- PASS: TestP1_AnalysisRole_InsertDeleteDenied (0.02s)
+=== RUN   TestP1_AnalysisRole_GroundTruthStillDenied
+    p1_analysis_role_test.go:260: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:266: RED (beklenen) SELECT ground_truth                           permission denied for table ground_truth
+    p1_analysis_role_test.go:270: RED (beklenen) INSERT ground_truth                           permission denied for table ground_truth
+    p1_analysis_role_test.go:272: RED (beklenen) UPDATE ground_truth                           permission denied for table ground_truth
+--- PASS: TestP1_AnalysisRole_GroundTruthStillDenied (0.02s)
+=== RUN   TestP1_AnalysisRole_ExistingReadsKept
+    p1_analysis_role_test.go:291: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM run_config
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM cells
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM hts_records
+    p1_analysis_role_test.go:307: PASS SELECT count(*) FROM estimates
+--- PASS: TestP1_AnalysisRole_ExistingReadsKept (0.02s)
+=== RUN   TestP1_ProductionPipeline_AnalysisRoleEndToEnd
+    p1_pipeline_e2e_test.go:63: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestP1_ProductionPipeline_AnalysisRoleEndToEnd (30.01s)
+=== RUN   TestP32_ExperimentCalibrationAndValidation_EndToEnd
+    p32_experiment_e2e_test.go:63: isteğe bağlı kalibrasyon/VAL uçtan uca testi: HTS_RUN_P32_E2E=1 ile çalıştırın
+--- SKIP: TestP32_ExperimentCalibrationAndValidation_EndToEnd (0.00s)
+=== RUN   TestPersisters_EndToEnd
+    persist_test.go:194: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestPersisters_EndToEnd (30.01s)
+=== RUN   TestPersisters_Idempotent
+    persist_test.go:278: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestPersisters_Idempotent (30.01s)
+=== RUN   TestBlindTest_AnalysisCannotReadGroundTruth
+    persist_test.go:323: beklenen ret: ERROR: permission denied for table ground_truth (SQLSTATE 42501)
+--- PASS: TestBlindTest_AnalysisCannotReadGroundTruth (0.02s)
+=== RUN   TestRedisIsolation_SeparateLogicalDB
+    redis_namespace_test.go:52: redis logical DB index: 1 (geliştirme: 0)
+--- PASS: TestRedisIsolation_SeparateLogicalDB (0.00s)
+=== RUN   TestRedisIsolation_KeysAreRunScoped
+    redis_namespace_test.go:145: A koşusu gitti (tarama reddedildi: redis hücre taraması: koşu 360f73e2-3734-402c-8b1f-976429bd644a için hücre yok)
+    redis_namespace_test.go:147: A silindi (1 anahtar), B korundu (1 hücre)
+--- PASS: TestRedisIsolation_KeysAreRunScoped (0.00s)
+=== RUN   TestRedisIsolation_NoGlobalFlush
+--- PASS: TestRedisIsolation_NoGlobalFlush (0.00s)
+=== RUN   TestValidation_Preconditions
+    validation_test.go:202: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestValidation_Preconditions (30.01s)
+=== RUN   TestValidation_LambdaPilotSweep
+=== RUN   TestValidation_LambdaPilotSweep/urban_ta.yaml
+    validation_test.go:244: test topic'leri oluşturulamadı: context deadline exceeded
+=== RUN   TestValidation_LambdaPilotSweep/urban_no_ta.yaml
+    validation_test.go:244: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestValidation_LambdaPilotSweep (60.01s)
+    --- FAIL: TestValidation_LambdaPilotSweep/urban_ta.yaml (30.01s)
+    --- FAIL: TestValidation_LambdaPilotSweep/urban_no_ta.yaml (30.00s)
+=== RUN   TestValidation_FullPipeline
+    validation_test.go:324: test topic'leri oluşturulamadı: context deadline exceeded
+--- FAIL: TestValidation_FullPipeline (30.01s)
+=== RUN   TestValidation_HaversineCrossCheck
+panic: test timed out after 10m0s
+	running tests:
+		TestValidation_HaversineCrossCheck (11s)
+
+goroutine 1616 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2802 +0x354
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:215 +0x2d
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x32a94151c6c8, {0xe994bb?, 0x0?}, 0xed0f78)
+	/usr/local/go/src/testing/testing.go:2109 +0x4e5
+testing.runTests.func1(0x32a94151c6c8)
+	/usr/local/go/src/testing/testing.go:2585 +0x3e
+testing.tRunner(0x32a94151c6c8, 0x32a94165fc58)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+testing.runTests({0xe95883, 0x1f}, {0xea9add, 0x31}, 0x32a941382150, {0x1608600, 0x2c, 0x2c}, {0xc2c0aeb926c264f2, 0x8bb2da17a4, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x505
+testing.(*M).Run(0x32a94144ca00)
+	/usr/local/go/src/testing/testing.go:2443 +0x6ac
+main.main()
+	_testmain.go:132 +0x9b
+
+goroutine 1584 [chan receive]:
+github.com/twmb/franz-go/pkg/kgo.(*broker).waitResp(0x32a9414f0f70, {0xee57f0, 0x32a941746460}, {0xeee918, 0x32a94166a0f0})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:316 +0xe8
+github.com/twmb/franz-go/pkg/kgo.(*retryable).Request(0x32a94166a1b0, {0xee57f0, 0x32a941746460}, {0xeee918, 0x32a94166a0f0})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:1686 +0x12a
+github.com/twmb/franz-go/pkg/kgo.(*Client).handleAdminReq(0x32a941601008, {0xee57f0, 0x32a941746460}, {0xeee918, 0x32a94166a0f0})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:2344 +0x2a5
+github.com/twmb/franz-go/pkg/kgo.(*Client).shardedRequest(0x32a941601008, {0xee5828?, 0x32a9414a11f0?}, {0xeee918, 0x32a94166a0f0})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:1852 +0xbd6
+github.com/twmb/franz-go/pkg/kgo.(*Client).Request(0x32a941746410?, {0xee5828?, 0x32a9414a11f0?}, {0xeee918?, 0x32a94166a0f0?})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:1462 +0x27
+github.com/twmb/franz-go/pkg/kmsg.(*CreateTopicsRequest).RequestWith(...)
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go/pkg/kmsg@v1.13.1/generated.go:18077
+github.com/twmb/franz-go/pkg/kadm.(*Client).createTopics(0x32a94181c760, {0xee5828, 0x32a9414a11f0}, 0x0, 0x4, 0xffff, 0x0, {0x32a9413cd8b8, 0x2, 0x2})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go/pkg/kadm@v1.18.0/topics.go:208 +0x3bf
+github.com/twmb/franz-go/pkg/kadm.(*Client).CreateTopics(...)
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go/pkg/kadm@v1.18.0/topics.go:165
+github.com/NUMAN-GURBUZ/hts-kga/tests/integration.requireTestTopics(0x32a9416ea008)
+	/home/numan/Desktop/HTS/tests/integration/kafka_topics_test.go:98 +0x696
+github.com/NUMAN-GURBUZ/hts-kga/tests/integration.simulateSmall(0x32a9416ea008, 0x32a94166c028, {0xee0870, 0x32a94181c520}, {0xe82fe7, 0xd}, 0x32, 0x1)
+	/home/numan/Desktop/HTS/tests/integration/persist_test.go:49 +0xd2
+github.com/NUMAN-GURBUZ/hts-kga/tests/integration.prepareRun(0x32a9416ea008, {0xe82fe7, 0xd}, 0x32, 0x1)
+	/home/numan/Desktop/HTS/tests/integration/validation_test.go:59 +0xe7
+github.com/NUMAN-GURBUZ/hts-kga/tests/integration.TestValidation_HaversineCrossCheck(0x32a9416ea008)
+	/home/numan/Desktop/HTS/tests/integration/validation_test.go:438 +0x4f
+testing.tRunner(0x32a9416ea008, 0xed0f78)
+	/usr/local/go/src/testing/testing.go:2036 +0xea
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0x4c5
+
+goroutine 1602 [select]:
+github.com/twmb/franz-go/pkg/kgo.(*Client).pushMetrics(0x32a941601008)
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/metrics_714.go:29 +0xce
+created by github.com/twmb/franz-go/pkg/kgo.NewClient in goroutine 1584
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:603 +0xde9
+
+goroutine 1615 [IO wait]:
+internal/poll.runtime_pollWait(0x7412e97cba00, 0x72)
+	/usr/local/go/src/runtime/netpoll.go:351 +0x85
+internal/poll.(*pollDesc).wait(0x32a9416b4280?, 0x32a941518ce8?, 0x0)
+	/usr/local/go/src/internal/poll/fd_poll_runtime.go:84 +0x27
+internal/poll.(*pollDesc).waitRead(...)
+	/usr/local/go/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0x32a9416b4280, {0x32a941518ce8, 0x4, 0x4})
+	/usr/local/go/src/internal/poll/fd_unix.go:165 +0x2ae
+net.(*netFD).Read(0x32a9416b4280, {0x32a941518ce8?, 0x32a941518c60?, 0x4c86e0?})
+	/usr/local/go/src/net/fd_posix.go:68 +0x25
+net.(*conn).Read(0x32a94166c388, {0x32a941518ce8?, 0xe309c0?, 0x32a9416abe01?})
+	/usr/local/go/src/net/net.go:196 +0x45
+io.ReadAtLeast({0xedd660, 0x32a94166c388}, {0x32a941518ce8, 0x4, 0x4}, 0x4)
+	/usr/local/go/src/io/io.go:335 +0x8e
+io.ReadFull(...)
+	/usr/local/go/src/io/io.go:354
+github.com/twmb/franz-go/pkg/kgo.(*brokerCxn).readConn.func2()
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:1450 +0x187
+created by github.com/twmb/franz-go/pkg/kgo.(*brokerCxn).readConn in goroutine 1614
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:1443 +0x2c5
+
+goroutine 1603 [select]:
+github.com/twmb/franz-go/pkg/kgo.(*Client).shardedRequest.func1()
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:1811 +0xc8
+created by github.com/twmb/franz-go/pkg/kgo.(*Client).shardedRequest in goroutine 1584
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:1809 +0x179
+
+goroutine 1185 [select]:
+github.com/twmb/franz-go/pkg/kgo.(*Client).reapConnectionsLoop(0x32a941601008)
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:766 +0x148
+created by github.com/twmb/franz-go/pkg/kgo.NewClient in goroutine 1584
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:602 +0xda7
+
+goroutine 1184 [select]:
+github.com/twmb/franz-go/pkg/kgo.(*Client).updateMetadataLoop(0x32a941601008)
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/metadata.go:196 +0x1d1
+created by github.com/twmb/franz-go/pkg/kgo.NewClient in goroutine 1584
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/client.go:601 +0xd65
+
+goroutine 1183 [select]:
+github.com/jackc/pgx/v5/pgxpool.(*Pool).backgroundHealthCheck(0x32a9416be0e0)
+	/home/numan/go/pkg/mod/github.com/jackc/pgx/v5@v5.10.0/pgxpool/pool.go:493 +0xc8
+github.com/jackc/pgx/v5/pgxpool.NewWithConfig.func5()
+	/home/numan/go/pkg/mod/github.com/jackc/pgx/v5@v5.10.0/pgxpool/pool.go:336 +0x3d
+created by github.com/jackc/pgx/v5/pgxpool.NewWithConfig in goroutine 1584
+	/home/numan/go/pkg/mod/github.com/jackc/pgx/v5@v5.10.0/pgxpool/pool.go:333 +0x43e
+
+goroutine 1585 [select]:
+github.com/jackc/pgx/v5/pgxpool.(*Pool).backgroundHealthCheck(0x32a9417a6000)
+	/home/numan/go/pkg/mod/github.com/jackc/pgx/v5@v5.10.0/pgxpool/pool.go:493 +0xc8
+github.com/jackc/pgx/v5/pgxpool.NewWithConfig.func5()
+	/home/numan/go/pkg/mod/github.com/jackc/pgx/v5@v5.10.0/pgxpool/pool.go:336 +0x3d
+created by github.com/jackc/pgx/v5/pgxpool.NewWithConfig in goroutine 1584
+	/home/numan/go/pkg/mod/github.com/jackc/pgx/v5@v5.10.0/pgxpool/pool.go:333 +0x43e
+
+goroutine 1614 [select]:
+github.com/twmb/franz-go/pkg/kgo.(*brokerCxn).readConn(0x32a941518c60, {0xee57f0, 0x32a941746460}, 0x5d21dba00, {0x10?, 0x32a9414944f0?, 0x1610980?})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:1466 +0x365
+github.com/twmb/franz-go/pkg/kgo.(*brokerCxn).readResponse(0x32a941518c60, {0xee57f0?, 0x32a941746460?}, 0x13, 0x7, 0x4, 0x1, 0x5d21dba00?, 0x77, 0x1bd14a, ...)
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:1541 +0x7d
+github.com/twmb/franz-go/pkg/kgo.(*brokerCxn).handleResp(0x32a941518c60, {{0xee57f0, 0x32a941746460}, 0x4, 0x1, {0xeee970, 0x32a94166a840}, 0x32a941672d00, 0x5d21dba00, 0x77, ...})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:1840 +0xdb
+github.com/twmb/franz-go/pkg/kgo.(*brokerCxn).handleResps(0x32a941518c60, {{0xee57f0, 0x32a941746460}, 0x4, 0x1, {0xeee970, 0x32a94166a840}, 0x32a941672d00, 0x5d21dba00, 0x77, ...})
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:1776 +0x145
+created by github.com/twmb/franz-go/pkg/kgo.(*brokerCxn).waitResp in goroutine 1607
+	/home/numan/go/pkg/mod/github.com/twmb/franz-go@v1.21.5/pkg/kgo/broker.go:1625 +0x269
+FAIL	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	600.007s
+FAIL
+make: *** [Makefile:177: test-integration] Error 1

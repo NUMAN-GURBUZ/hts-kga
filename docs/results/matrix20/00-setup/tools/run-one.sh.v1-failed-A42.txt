@@ -1,0 +1,220 @@
+#!/usr/bin/env bash
+# HTS-KGA matrix20 — TEK koşu yürütücüsü (senaryo × seed).
+#
+#   run-one.sh <A|B|C|D> <seed>
+#
+# Sıra: ön kontroller → geçici config → run-scenario.sh → pilot-calibrate →
+# pilot-evaluate → verify_integrity (6/6 OK) → bilimsel doğrulamalar →
+# dışa aktarma + SHA-256 → gzip + doğrulama → run_id'ye sınırlı temizlik
+# (hts_records, ground_truth, estimates) → VACUUM (FULL değil) → son sayımlar.
+#
+# İlk hatada durur, durumu FAILED yazar, ham veriyi SİLMEZ ve yeniden denemez.
+# Repo dışında durur (CodeIdentity kaynak ağacına girmez).
+set -uo pipefail
+
+SCEN="${1:?senaryo (A|B|C|D)}"; SEED="${2:?seed}"
+case "$SCEN" in A) LBL=urban_ta;; B) LBL=urban_no_ta;; C) LBL=rural_ta;; D) LBL=rural_no_ta;; *) echo "geçersiz senaryo"; exit 2;; esac
+case "$SEED" in ''|*[!0-9]*) echo "geçersiz seed"; exit 2;; esac
+
+REPO=/home/numan/Desktop/HTS
+M=/home/numan/hts-matrix20
+EXPECT_CODEID=dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597
+PREFIX=hts.matrix20.
+MIN_FREE_MB=1024
+KEY="${SCEN}-s${SEED}"
+RD=$REPO/docs/results/matrix20/runs/$KEY
+STATE_LOG=$REPO/docs/results/matrix20/state-log.tsv
+CFG=$M/configs/${LBL}-s${SEED}.yaml
+
+cd "$REPO"
+set -a; . ./.env; set +a
+export PGPASSWORD="$POSTGRES_PASSWORD"
+q(){ psql -h localhost -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -tAX -c "$1"; }
+k(){ docker exec hts-kafka /opt/kafka/bin/$1 "${@:2}"; }
+now(){ date -Is; }
+freemb(){ df --output=avail -BM / | tail -1 | tr -dc 0-9; }
+mask(){ for f in "$@"; do [ -f "$f" ] || continue
+    for v in $(env | grep -E '^[A-Z_]*(PASSWORD|_PW_[A-Z]*|_PW|SALT|SECRET)[A-Z_]*=' | cut -d= -f2- | awk 'length>=6' | sort -u); do
+      sed -i "s|$(printf '%s' "$v" | sed 's/[|&\\/.*^$[]/\\&/g')|***|g" "$f"; done; done; }
+RUN_ID=""
+state(){ printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(now)" "$SCEN" "$SEED" "${RUN_ID:--}" "$1" "${2:-}" | tee -a "$STATE_LOG"; echo "$1" > "$RD/STATE"; }
+fail(){ state FAILED "$1"; echo "HATA: $1"; exit 1; }
+sizes(){ echo "$(now) $1 free_mb=$(freemb) pg_db_mb=$(q "SELECT pg_database_size(current_database())/1048576") kafka_all_kb=$(docker exec hts-kafka du -sk /tmp/kafka-logs | cut -f1) kafka_m20_kb=$(docker exec hts-kafka du -sck /tmp/kafka-logs/hts.matrix20.records-0 /tmp/kafka-logs/hts.matrix20.records-1 /tmp/kafka-logs/hts.matrix20.records-2 /tmp/kafka-logs/hts.matrix20.records-3 /tmp/kafka-logs/hts.matrix20.groundtruth-0 /tmp/kafka-logs/hts.matrix20.groundtruth-1 /tmp/kafka-logs/hts.matrix20.groundtruth-2 /tmp/kafka-logs/hts.matrix20.groundtruth-3 | tail -1 | cut -f1) outdir_kb=$(du -sk "$RD" | cut -f1)" >> "$RD/storage.txt"; }
+
+mkdir -p "$RD"/{sim,exp,verify}
+if [ -f "$RD/STATE" ]; then echo "Bu koşunun durumu zaten var: $(cat "$RD/STATE") — tekrar çalıştırılmaz"; exit 3; fi
+[ -f "$STATE_LOG" ] || printf 'time\tscenario\tseed\trun_id\tstate\tnote\n' > "$STATE_LOG"
+state PENDING "preflight"
+
+# ── 0. Ön kontroller ─────────────────────────────────────────────────────────
+{
+  echo "time=$(now)"
+  timedatectl | grep -E "synchronized|NTP service"
+  echo "free_mb=$(freemb)"
+  echo "kafka_heartbeat_errors_4h=$(docker logs --since 4h hts-kafka 2>&1 | grep -c 'Unable to send a heartbeat')"
+  k kafka-metadata-quorum.sh --bootstrap-server localhost:9094 describe --status 2>&1 | grep -E "LeaderId|HighWatermark|MaxFollowerLag"
+  k kafka-topics.sh --bootstrap-server localhost:9094 --describe --topic ${PREFIX}records 2>&1 | head -1
+  k kafka-topics.sh --bootstrap-server localhost:9094 --describe --topic ${PREFIX}groundtruth 2>&1 | head -1
+} > "$RD/preflight.txt" 2>&1
+grep -q "System clock synchronized: yes" "$RD/preflight.txt" || fail "saat senkron değil"
+grep -q "kafka_heartbeat_errors_4h=0" "$RD/preflight.txt" || fail "Kafka heartbeat hatası"
+grep -q "LeaderId" "$RD/preflight.txt" || fail "Kafka metadata quorum yanıt vermedi"
+[ "$(grep -c "PartitionCount: 4" "$RD/preflight.txt")" = 2 ] || fail "deney topic'leri erişilemedi"
+[ "$(freemb)" -ge "$MIN_FREE_MB" ] || fail "boş disk < ${MIN_FREE_MB} MB"
+CID=$(/tmp/claude-1000/s/015757130415/scratchpad/codeidprobe/probe 2>/dev/null | grep -oP '"source_tree_sha256": "\K[0-9a-f]+')
+[ "$CID" = "$EXPECT_CODEID" ] || fail "CodeIdentity değişti: ${CID:-okunamadı}"
+echo "codeid_source_tree=$CID" >> "$RD/preflight.txt"
+
+# ── 1. Geçici config (configs/ değişmez) ─────────────────────────────────────
+sed -E "s/^(  seed: )42( .*)?$/\1${SEED}\2/" "configs/$LBL.yaml" > "$CFG"
+[ "$(grep -cE "^  seed: ${SEED}( |$)" "$CFG")" = 1 ] || fail "geçici config seed satırı yazılamadı"
+[ "$(diff "configs/$LBL.yaml" "$CFG" | grep -c '^[<>]')" -le 2 ] || fail "geçici config seed dışında farklı"
+CFG_SHA=$(sha256sum "$CFG" | cut -d' ' -f1)
+cp "$CFG" "$RD/config.yaml"
+echo "config=$CFG sha256=$CFG_SHA base=configs/$LBL.yaml base_sha256=$(sha256sum configs/$LBL.yaml | cut -d' ' -f1)" > "$RD/config.txt"
+
+sizes before
+for t in hts_records ground_truth estimates; do echo "$t=$(q "SELECT count(*) FROM $t")"; done > "$RD/counts-before.txt"
+q "SELECT count(*) FROM run_config" > "$RD/run_config-count-before.txt"
+
+# ── 2. run-scenario.sh (deney topic'leri) ────────────────────────────────────
+state RUNNING "run-scenario"
+date -Is > "$RD/sim/started"
+HTS_KAFKA_TOPIC_PREFIX=$PREFIX bash scripts/run-scenario.sh "$CFG" "$RD/sim" > "$RD/sim/console.log" 2>&1; rc=$?
+date -Is > "$RD/sim/finished"
+mask "$RD"/sim/*.log
+RUN_ID=$(cat "$RD/sim/${LBL}-s${SEED}.run_id" 2>/dev/null || grep -oP 'run_id=\K[0-9a-f-]{36}' "$RD"/sim/*.log | head -1)
+echo "$RUN_ID" > "$RD/run_id"
+[ "$rc" = 0 ] || fail "run-scenario.sh exit=$rc"
+grep -q "records=${PREFIX}records" "$RD/sim/${LBL}-s${SEED}.log" || echo "UYARI: topic adı logda görülmedi" >> "$RD/notes.txt"
+k kafka-get-offsets.sh --bootstrap-server localhost:9094 --topic ${PREFIX}records,${PREFIX}groundtruth > "$RD/verify/matrix-topic-offsets-after-sim.txt" 2>&1
+
+# Köken: seed, config_hash, CodeIdentity
+q "SELECT row_to_json(r) FROM (SELECT run_id, scenario, morphology, seed, git_sha, config_hash, code_identity, published_events, analyzed_events, inspected_records, started_at, finished_at FROM run_config WHERE run_id='$RUN_ID') r" > "$RD/verify/run_config.json"
+DBSEED=$(q "SELECT seed FROM run_config WHERE run_id='$RUN_ID'")
+DBSC=$(q "SELECT scenario FROM run_config WHERE run_id='$RUN_ID'")
+DBCID=$(q "SELECT code_identity->>'source_tree_sha256' FROM run_config WHERE run_id='$RUN_ID'")
+[ "$DBSEED" = "$SEED" ] || fail "run_config.seed=$DBSEED ≠ $SEED"
+[ "$DBSC" = "$SCEN" ] || fail "run_config.scenario=$DBSC ≠ $SCEN"
+[ "$DBCID" = "$EXPECT_CODEID" ] || fail "run_config CodeIdentity=$DBCID ≠ beklenen"
+state COMPLETED "simulation+persist+analysis"
+
+# ── 3. pilot-calibrate (kendi CAL kümesi) ────────────────────────────────────
+state RUNNING "pilot-calibrate"
+make pilot-calibrate CONFIG="$CFG" RUN_ID="$RUN_ID" OUT="$RD/exp/$SCEN" > "$RD/exp/$SCEN-calibrate.log" 2>&1; rc=$?
+mask "$RD/exp/$SCEN-calibrate.log"
+[ "$rc" = 0 ] || fail "pilot-calibrate exit=$rc"
+[ -s "$RD/exp/$SCEN-calibration.json" ] || fail "kalibrasyon manifesti yok"
+
+# ── 4. pilot-evaluate (kilitli manifest) ─────────────────────────────────────
+state RUNNING "pilot-evaluate"
+sha256sum "$RD/exp/$SCEN-calibration.json" > "$RD/exp/$SCEN-calibration.json.sha256"
+make pilot-evaluate CONFIG="$CFG" RUN_ID="$RUN_ID" OUT="$RD/exp/$SCEN" CALIBRATION_FILE="$RD/exp/$SCEN-calibration.json" > "$RD/exp/$SCEN-evaluate.log" 2>&1; rc=$?
+mask "$RD/exp/$SCEN-evaluate.log"
+[ "$rc" = 0 ] || fail "pilot-evaluate exit=$rc"
+sha256sum -c "$RD/exp/$SCEN-calibration.json.sha256" >/dev/null || fail "manifest değerlendirme sırasında değişti"
+for f in meta.json events.csv summary.csv baselines.csv; do [ -s "$RD/exp/$SCEN-$f" ] || fail "çıktı eksik: $SCEN-$f"; done
+
+# ── 5. verify_integrity: 6/6 OK ──────────────────────────────────────────────
+q "SELECT check_name||'|'||status||'|'||count FROM verify_integrity('$RUN_ID')" > "$RD/verify/verify_integrity.txt" || fail "verify_integrity çalışmadı"
+[ "$(wc -l < "$RD/verify/verify_integrity.txt")" = 6 ] || fail "verify_integrity 6 satır değil"
+[ "$(grep -c '|OK|' "$RD/verify/verify_integrity.txt")" = 6 ] || fail "verify_integrity 6/6 OK değil"
+
+# ── 6. Bilimsel doğrulamalar ─────────────────────────────────────────────────
+# CAL/VAL ayrımı (ajan ve takma ad düzeyinde)
+q "WITH x AS (SELECT g.partition_key p, g.agent_id a, h.pseudo_msisdn s FROM ground_truth g JOIN hts_records h ON h.run_id=g.run_id AND h.event_id=g.event_id WHERE g.run_id='$RUN_ID')
+   SELECT (SELECT count(DISTINCT a) FROM x WHERE p='C')||'|'||(SELECT count(DISTINCT a) FROM x WHERE p='V')||'|'||
+          (SELECT count(*) FROM (SELECT a FROM x WHERE p='C' INTERSECT SELECT a FROM x WHERE p='V') i)||'|'||
+          (SELECT count(*) FROM (SELECT s FROM x WHERE p='C' INTERSECT SELECT s FROM x WHERE p='V') j)||'|'||
+          (SELECT count(*) FROM x WHERE p='C')||'|'||(SELECT count(*) FROM x WHERE p='V')" > "$RD/verify/cal-val-split.txt"
+echo "# cal_agents|val_agents|agent_overlap|pseudo_overlap|cal_records|val_records" >> "$RD/verify/cal-val-split.txt"
+IFS='|' read -r CA VA AO PO CR VR < "$RD/verify/cal-val-split.txt"
+[ "$AO" = 0 ] && [ "$PO" = 0 ] || fail "CAL/VAL kesişimi var (ajan=$AO takma ad=$PO)"
+[ "$VA" -ge 100 ] || fail "VAL abone sayısı < 100 ($VA)"
+
+# Meta sözleşmesi
+python3 - "$RD/exp/$SCEN-meta.json" "$RD/exp/$SCEN-calibration.json" "$RUN_ID" "$SEED" "$EXPECT_CODEID" > "$RD/verify/meta-contract.txt" 2>&1 <<'PY' || fail "meta sözleşmesi ihlali (verify/meta-contract.txt)"
+import json, sys, hashlib
+meta, cal, rid, seed, cid = sys.argv[1:6]
+m = json.load(open(meta)); c = json.load(open(cal))
+sha = hashlib.sha256(open(cal,'rb').read()).hexdigest()
+checks = {
+ "experiment_run_id": m.get("experiment_run_id") == rid,
+ "calibration_run_id_same_run": m.get("calibration_run_id") == rid,
+ "seed": str(m.get("seed")) == seed and str(m.get("experiment_seed")) == seed,
+ "cross_seed_evaluation_false": m.get("cross_seed_evaluation") is False,
+ "equal_evaluated_event_sets": m.get("equal_evaluated_event_sets") is True,
+ "include_angular_false": m.get("include_angular") is False,
+ "strict_model_validity": m.get("strict_model_validity") is True,
+ "validation_subscribers_sufficient": m.get("validation_subscribers_sufficient") is True,
+ "calibration_manifest_sha256": m.get("calibration_manifest_sha256") == sha,
+ "lambda_source_calibration_file": str(m.get("lambda_source","")).startswith("calibration_file"),
+ "code_identity": (m.get("code_identity") or {}).get("source_tree_sha256") == cid,
+ "lambdas_M2_M3": sorted((m.get("model_lambdas") or {}).keys()) == ["M2","M3"],
+ "models_M0_M3_present": all(f'"{x}"' in json.dumps(m.get("models")) for x in ["M0","M1","M2","M3"]),
+}
+for k, v in checks.items(): print(f"{k}={'OK' if v else 'FAIL'}")
+print("evaluated_event_count=", m.get("evaluated_event_count"), " subscriber_count=", m.get("subscriber_count"))
+print("model_lambdas=", json.dumps(m.get("model_lambdas")))
+print("config_hash=", m.get("config_hash"))
+sys.exit(0 if all(checks.values()) else 1)
+PY
+
+# Hücre olasılık vektörü değişmezleri (B/D: M1=M0, M3=M2) ve M0 tie-inclusive
+"$M/bin/m20verify" "$CFG" "$RUN_ID" "$RD/exp/$SCEN-calibration.json" > "$RD/verify/invariants.txt" 2>&1 || fail "değişmez doğrulayıcı hata verdi"
+EV=$(grep -oP 'evaluated=\K[0-9]+' "$RD/verify/invariants.txt")
+grep -q "uniform_mass=$EV/$EV contours50_90_95_equal_full_support_mass1=$EV/$EV" "$RD/verify/invariants.txt" || fail "M0 tie-inclusive ihlali"
+if [ "$SCEN" = B ] || [ "$SCEN" = D ]; then
+  grep -q "M1_vs_M0: identical_events=$EV/$EV max_abs_cell_diff=0.000e+00" "$RD/verify/invariants.txt" || fail "B/D: M1≠M0"
+  grep -q "M3_vs_M2: identical_events=$EV/$EV max_abs_cell_diff=0.000e+00" "$RD/verify/invariants.txt" || fail "B/D: M3≠M2"
+fi
+MEV=$(python3 -c "import json;print(json.load(open('$RD/exp/$SCEN-meta.json'))['evaluated_event_count'])")
+[ "$MEV" = "$EV" ] || fail "doğrulayıcı olay sayısı ($EV) ≠ meta ($MEV)"
+state VERIFIED "integrity 6/6 + scientific checks"
+
+# ── 7. Dışa aktarma + SHA-256 + gzip ─────────────────────────────────────────
+for t in hts_records ground_truth estimates cells integrity_findings integrity_metrics metrics audit_log; do
+  echo "$t=$(q "SELECT count(*) FROM $t WHERE run_id='$RUN_ID'")"; done > "$RD/verify/run-db-counts.txt"
+echo "redis_db0_run_keys=$(docker exec hts-redis redis-cli -n 0 --scan --pattern "*$RUN_ID*" | wc -l) redis_db1_run_keys=$(docker exec hts-redis redis-cli -n 1 --scan --pattern "*$RUN_ID*" | wc -l)" >> "$RD/verify/run-db-counts.txt"
+( cd "$RD" && find . -type f ! -name 'SHA256SUMS*' ! -name STATE ! -name storage.txt -print0 | sort -z | xargs -0 sha256sum ) > "$RD/SHA256SUMS.raw"
+for f in meta.json events.csv; do
+  src="$RD/exp/$SCEN-$f"
+  gzip -9 -k "$src" || fail "gzip $f"
+  gzip -t "$src.gz" || fail "gzip -t $f"
+  [ "$(zcat "$src.gz" | sha256sum | cut -d' ' -f1)" = "$(sha256sum "$src" | cut -d' ' -f1)" ] || fail "gzip içeriği farklı: $f"
+done
+sizes peak_before_cleanup
+# Ham (sıkıştırılmamış) kopyalar ancak gz doğrulandıktan ve SHA256SUMS.raw yazıldıktan sonra kaldırılır
+rm -f "$RD/exp/$SCEN-meta.json" "$RD/exp/$SCEN-events.csv"
+( cd "$RD" && find . -type f ! -name 'SHA256SUMS*' ! -name STATE ! -name storage.txt -print0 | sort -z | xargs -0 sha256sum ) > "$RD/SHA256SUMS"
+( cd "$RD" && sha256sum -c --quiet SHA256SUMS ) || fail "SHA256SUMS doğrulanamadı"
+
+# ── 8. run_id'ye sınırlı temizlik + VACUUM ───────────────────────────────────
+N_REC=$(q "SELECT count(*) FROM hts_records WHERE run_id='$RUN_ID'")
+N_GT=$(q "SELECT count(*) FROM ground_truth WHERE run_id='$RUN_ID'")
+N_EST=$(q "SELECT count(*) FROM estimates WHERE run_id='$RUN_ID'")
+T_REC=$(q "SELECT count(*) FROM hts_records"); T_GT=$(q "SELECT count(*) FROM ground_truth"); T_EST=$(q "SELECT count(*) FROM estimates")
+{
+  echo "before run: rec=$N_REC gt=$N_GT est=$N_EST | totals rec=$T_REC gt=$T_GT est=$T_EST"
+  psql -h localhost -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -X <<SQL
+BEGIN;
+DELETE FROM hts_records  WHERE run_id = '$RUN_ID';
+DELETE FROM ground_truth WHERE run_id = '$RUN_ID';
+DELETE FROM estimates    WHERE run_id = '$RUN_ID';
+COMMIT;
+SQL
+} > "$RD/cleanup.log" 2>&1 || fail "temizlik başarısız (cleanup.log)"
+A_REC=$(q "SELECT count(*) FROM hts_records"); A_GT=$(q "SELECT count(*) FROM ground_truth"); A_EST=$(q "SELECT count(*) FROM estimates")
+R_LEFT=$(q "SELECT (SELECT count(*) FROM hts_records WHERE run_id='$RUN_ID')+(SELECT count(*) FROM ground_truth WHERE run_id='$RUN_ID')+(SELECT count(*) FROM estimates WHERE run_id='$RUN_ID')")
+echo "after: run_left=$R_LEFT totals rec=$A_REC gt=$A_GT est=$A_EST | expected rec=$((T_REC-N_REC)) gt=$((T_GT-N_GT)) est=$((T_EST-N_EST))" >> "$RD/cleanup.log"
+[ "$R_LEFT" = 0 ] && [ "$A_REC" = $((T_REC-N_REC)) ] && [ "$A_GT" = $((T_GT-N_GT)) ] && [ "$A_EST" = $((T_EST-N_EST)) ] || fail "temizlik sayımları beklenenle uyuşmuyor"
+state CLEANED "run_id rows deleted"
+{ echo "VACUUM start $(now)"; q "VACUUM (ANALYZE) hts_records"; q "VACUUM (ANALYZE) ground_truth"; q "VACUUM (ANALYZE) estimates"; echo "VACUUM end $(now)"; } >> "$RD/cleanup.log" 2>&1 || fail "VACUUM başarısız"
+
+# ── 9. Son sayımlar ──────────────────────────────────────────────────────────
+sizes after_cleanup_vacuum
+for t in hts_records ground_truth estimates; do echo "$t=$(q "SELECT count(*) FROM $t")"; done > "$RD/counts-after.txt"
+q "SELECT count(*) FROM run_config" > "$RD/run_config-count-after.txt"
+{ echo "$(now) latest:"; k kafka-get-offsets.sh --bootstrap-server localhost:9094 --topic ${PREFIX}records,${PREFIX}groundtruth --time -1; echo "earliest (log-start; >0 ⇒ retention sildi):"; k kafka-get-offsets.sh --bootstrap-server localhost:9094 --topic ${PREFIX}records,${PREFIX}groundtruth --time -2; } > "$RD/verify/matrix-topic-offsets-end.txt" 2>&1
+state VERIFIED_AND_CLEANED "ok"
+echo "✅ $KEY tamamlandı run_id=$RUN_ID"

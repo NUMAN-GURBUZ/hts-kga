@@ -1,0 +1,12 @@
+{"time":"2026-12-12T17:15:29.447611217+03:00","level":"INFO","msg":"metrics sunucusu başlatılıyor","addr":":2115"}
+{"time":"2026-12-12T17:15:29.447633013+03:00","level":"INFO","msg":"health server başlatılıyor","addr":":8085"}
+{"time":"2026-12-12T17:15:29.462412618+03:00","level":"INFO","msg":"bütünlük denetimi başlatıldı","mod":"stream","run_id":"19ac9440-0e61-4855-9c7e-26afec810071","senaryo":"A","margin_cap":1000000}
+{"time":"2026-12-12T17:15:29.472595125+03:00","level":"INFO","msg":"kafka topic adları çözüldü (yalnız kayıt akışı tüketilir)","records_topic":"hts.test.integ.4d3c1962880e.records","test_topic":true}
+{"time":"2026-12-12T17:15:35.508829015+03:00","level":"INFO","msg":"traces export: max retry time elapsed: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:4317: connect: connection refused\""}
+{"time":"2026-12-12T17:15:38.509467571+03:00","level":"INFO","msg":"traces export: max retry time elapsed: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:4317: connect: connection refused\""}
+{"time":"2026-12-12T17:15:41.510047996+03:00","level":"INFO","msg":"traces export: max retry time elapsed: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:4317: connect: connection refused\""}
+{"time":"2026-12-12T17:15:42.543395337+03:00","level":"INFO","msg":"akış boşta, bütünlük tüketicisi duruyor","boşta":10000000000,"incelenen":3060,"kanonik":13,"bastırılmış":0}
+{"time":"2026-12-12T17:15:42.54625067+03:00","level":"INFO","msg":"akış fazı tamamlandı","incelenen":3060,"kanonik":13,"bastırılmış":0,"geçersiz":0,"yabancı_koşu":1,"çözümlenemeyen":0,"izlenen_abone":100}
+{"time":"2026-12-12T17:15:42.554386581+03:00","level":"INFO","msg":"bütünlük denetimi tamamlandı","mod":"stream","bulgu_toplam":13,"bulgu_kanonik":13}
+{"time":"2026-12-12T17:15:44.51079018+03:00","level":"INFO","msg":"traces export: max retry time elapsed: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:4317: connect: connection refused\""}
+{"time":"2026-12-12T17:15:47.512308963+03:00","level":"INFO","msg":"traces export: max retry time elapsed: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:4317: connect: connection refused\""}

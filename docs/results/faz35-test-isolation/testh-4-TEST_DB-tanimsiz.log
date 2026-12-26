@@ -1,0 +1,8 @@
+=== RUN   TestH_MissingGroundTruthTableRejected
+    k6_runtime_role_test.go:253: TEST_POSTGRES_DB tanımlı değil; izole test DB'si gerektiren test atlandı (make test / make test-adr41-integration bunu verir)
+--- SKIP: TestH_MissingGroundTruthTableRejected (0.00s)
+=== RUN   TestH_CleanupAfterForcedFailure
+    k6_runtime_role_test.go:326: TEST_POSTGRES_DB tanımlı değil; izole test DB'si gerektiren test atlandı (make test / make test-adr41-integration bunu verir)
+--- SKIP: TestH_CleanupAfterForcedFailure (0.00s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	0.005s

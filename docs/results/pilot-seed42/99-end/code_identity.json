@@ -1,0 +1,7 @@
+{
+  "git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+  "worktree_dirty": true,
+  "tracked_diff_sha256": "b23351af2dcf4f95153e58e937877c018a42a157ccc3cc117f34723914ee911b",
+  "source_tree_sha256": "ef1462f0551b1d0b4d17fca2c05e771eebcabd699f969efddea935eaabfe28d6",
+  "go_version": "go1.26.5"
+}

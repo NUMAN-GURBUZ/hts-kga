@@ -1,0 +1,199 @@
+// Pilot doğrulayıcı (salt-okuma, repo dışı; go run -overlay ile derlenir).
+//
+// Bir senaryonun VAL olaylarında, ablation ile AYNI seçeneklerle (ablation.go:478-520)
+// core.EstimateVariant çağırır ve:
+//   - TA değişmezi: M1 vs M0, M3 vs M2 kütle vektörlerini hücre hücre karşılaştırır;
+//   - M0 tie-inclusive: M0 kütlesinin tekbiçimli olduğunu ve 50/90/95 konturlarının
+//     tam desteği kapsadığını (kütle = 1) doğrular.
+//
+// Kullanım: verify <config.yaml> <run_id> <calibration.json> [maxEvents]
+package main
+
+import (
+	"context"
+	"fmt"
+	"math"
+	"net/url"
+	"os"
+	"strconv"
+
+	"github.com/google/uuid"
+
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/core"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/params"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/config"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/rf"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/storage/redis"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/validation/ablation"
+	"github.com/NUMAN-GURBUZ/hts-kga/internal/validation/calibration"
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/geo"
+	"github.com/NUMAN-GURBUZ/hts-kga/pkg/ta"
+)
+
+func main() {
+	if err := run(); err != nil {
+		fmt.Fprintln(os.Stderr, "HATA:", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	ctx := context.Background()
+	scn, err := config.Load(os.Args[1])
+	if err != nil {
+		return err
+	}
+	runID := uuid.MustParse(os.Args[2])
+	man, err := calibration.LoadManifest(os.Args[3])
+	if err != nil {
+		return err
+	}
+	maxEv := 0
+	if len(os.Args) > 4 {
+		maxEv, _ = strconv.Atoi(os.Args[4])
+	}
+
+	u := &url.URL{Scheme: "postgres", User: url.UserPassword(os.Getenv("POSTGRES_USER"), os.Getenv("POSTGRES_PASSWORD")),
+		Host: "localhost:5432", Path: "/" + os.Getenv("POSTGRES_DB"), RawQuery: "sslmode=disable"}
+	pool, err := postgres.NewPool(ctx, u.String())
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	rdb, err := redis.NewClient(ctx, "localhost:6379")
+	if err != nil {
+		return err
+	}
+	inv, err := params.Load(ctx, rdb, runID, scn.Area.OriginLat, scn.Area.OriginLon)
+	if err != nil {
+		return err
+	}
+	samples, err := ablation.LoadValidationSet(ctx, pool.Querier(), runID, 0, scn.Run.Seed)
+	if err != nil {
+		return err
+	}
+
+	grid, err := density.NewGrid(scn.Analysis.GridResolutionM)
+	if err != nil {
+		return err
+	}
+	dom, err := density.NewStrictDominance(inv, grid, rf.UTHeightM, scn.Analysis.NeighborMaxCount)
+	if err != nil {
+		return err
+	}
+	sw := scn.Analysis.SearchWidthDeg
+	if sw <= 0 {
+		sw = config.DefaultSearchWidthDeg
+	}
+	lam := map[core.ModelVariant]float64{
+		core.ModelM0: 1.0, core.ModelM1: 1.0,
+		core.ModelM2: man.Models[core.ModelM2].Lambda, core.ModelM3: man.Models[core.ModelM3].Lambda,
+	}
+	opts := map[core.ModelVariant]core.Options{}
+	for m, l := range lam {
+		opts[m] = core.Options{
+			Config: density.Config{
+				RxSensitivityDBm: scn.Network.EffectiveRxThresholdDBm(), SigmaNominalDB: scn.Radio.ShadowingSigmaDB,
+				Lambda: l, UTHeightM: rf.UTHeightM, StrictModelValidity: scn.Radio.StrictModelValidity,
+			},
+			NeighbourMaxCount: scn.Analysis.NeighborMaxCount, IncludeAngular: scn.Analysis.EffectiveIncludeAngular(),
+			SearchWidthDeg: sw, Dominance: dom, Model: m,
+		}
+	}
+	var tech ta.Technology
+	if scn.TimingAdvance.Enabled {
+		if tech, err = ta.Parse(scn.TimingAdvance.Technology); err != nil {
+			return err
+		}
+	}
+
+	levels := []float64{0.50, 0.90, 0.95}
+	var nEval, nSkip, m1eq, m3eq, m0uniform, m0fullContours int
+	maxD10, maxD32 := 0.0, 0.0
+	minFullMass := 2.0
+	for i, s := range samples {
+		if maxEv > 0 && i >= maxEv {
+			break
+		}
+		rec := core.Record{EventID: s.EventID, CellID: s.CellID, Technology: tech}
+		if scn.TimingAdvance.Enabled {
+			rec.TAValue = s.TAValue
+		}
+		res := map[core.ModelVariant]core.Result{}
+		ok := true
+		for _, m := range []core.ModelVariant{core.ModelM0, core.ModelM1, core.ModelM2, core.ModelM3} {
+			r, e := core.EstimateVariant(rec, inv, grid, opts[m], m)
+			if e != nil {
+				ok = false
+				break
+			}
+			res[m] = r
+		}
+		if !ok {
+			nSkip++
+			continue
+		}
+		nEval++
+		d10, eq10 := cmpMass(res[core.ModelM1].Mass, res[core.ModelM0].Mass)
+		d32, eq32 := cmpMass(res[core.ModelM3].Mass, res[core.ModelM2].Mass)
+		if eq10 {
+			m1eq++
+		}
+		if eq32 {
+			m3eq++
+		}
+		maxD10, maxD32 = math.Max(maxD10, d10), math.Max(maxD32, d32)
+
+		// M0 tie-inclusive
+		m0 := res[core.ModelM0].Mass
+		lo, hi := math.Inf(1), math.Inf(-1)
+		for _, v := range m0 {
+			lo, hi = math.Min(lo, v), math.Max(hi, v)
+		}
+		if hi-lo <= 1e-12*hi {
+			m0uniform++
+		}
+		cs, e := core.Contours(m0, grid, levels)
+		if e == nil {
+			full := true
+			for _, c := range cs {
+				if len(c.Cells) != len(m0) || math.Abs(c.Mass-1) > 1e-9 {
+					full = false
+				}
+				minFullMass = math.Min(minFullMass, c.Mass)
+			}
+			if full {
+				m0fullContours++
+			}
+		}
+	}
+	fmt.Printf("scenario=%s ta_enabled=%t val_samples=%d evaluated=%d skipped_all_models=%d\n",
+		scn.Run.Scenario, scn.TimingAdvance.Enabled, len(samples), nEval, nSkip)
+	fmt.Printf("M1_vs_M0: identical_events=%d/%d max_abs_cell_diff=%.3e\n", m1eq, nEval, maxD10)
+	fmt.Printf("M3_vs_M2: identical_events=%d/%d max_abs_cell_diff=%.3e\n", m3eq, nEval, maxD32)
+	fmt.Printf("M0_tie_inclusive: uniform_mass=%d/%d contours50_90_95_equal_full_support_mass1=%d/%d min_contour_mass=%.12f\n",
+		m0uniform, nEval, m0fullContours, nEval, minFullMass)
+	return nil
+}
+
+// cmpMass: aynı hücre kümesi ve hücre başına |Δ|; tam eşitlik bayrağı.
+func cmpMass(a, b map[geo.Axial]float64) (float64, bool) {
+	maxD := 0.0
+	eq := len(a) == len(b)
+	for k, va := range a {
+		vb, ok := b[k]
+		if !ok {
+			return math.Inf(1), false
+		}
+		d := math.Abs(va - vb)
+		if d > maxD {
+			maxD = d
+		}
+		if va != vb {
+			eq = false
+		}
+	}
+	return maxD, eq
+}

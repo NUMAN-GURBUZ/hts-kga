@@ -1,0 +1,8 @@
+=== RUN   TestB_AnalysisWrongRoleRejected
+    k6_runtime_role_test.go:138: POSTGRES_PASSWORD tanımlı değil (.env); canlı DB testi atlandı — kaynakta varsayılan parola yok
+--- SKIP: TestB_AnalysisWrongRoleRejected (0.00s)
+=== RUN   TestG_SuperuserAlwaysRejected
+    k6_runtime_role_test.go:204: POSTGRES_PASSWORD tanımlı değil (.env); canlı DB testi atlandı — kaynakta varsayılan parola yok
+--- SKIP: TestG_SuperuserAlwaysRejected (0.00s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	0.005s

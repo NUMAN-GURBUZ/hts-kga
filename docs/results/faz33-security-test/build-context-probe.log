@@ -1,0 +1,82 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from ctxprobe.Dockerfile
+#1 transferring dockerfile: 667B done
+#1 DONE 0.0s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 3.0s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#3 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0B / 15.19MB 0.2s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 1.05MB / 15.19MB 0.6s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 3.15MB / 15.19MB 0.9s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 4.19MB / 15.19MB 1.2s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 5.24MB / 15.19MB 1.4s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 7.34MB / 15.19MB 1.5s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 9.44MB / 15.19MB 1.8s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 10.49MB / 15.19MB 2.0s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 11.53MB / 15.19MB 2.1s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 12.58MB / 15.19MB 2.3s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 13.63MB / 15.19MB 2.4s
+#3 sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 15.19MB / 15.19MB 2.4s done
+#3 extracting sha256:03f648a05b5780c2a0e4b43c93eb1838c6b9b32131b25f4199f42a788d106315 0.1s done
+#3 DONE 2.6s
+
+#4 [internal] load metadata for docker.io/library/golang:1.26-alpine
+#4 DONE 2.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 1.13kB done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 1.21MB 0.0s done
+#6 DONE 0.1s
+
+#7 [stage-0 1/2] FROM docker.io/library/golang:1.26-alpine@sha256:426fae1bef2c468880e78a07e6d4ebf66488d516850a135b8fa2e8abdf45f3dd
+#7 resolve docker.io/library/golang:1.26-alpine@sha256:426fae1bef2c468880e78a07e6d4ebf66488d516850a135b8fa2e8abdf45f3dd 0.1s done
+#7 sha256:bafea23e65354b905b9525c475d3f2bc7b7ca878875cb19f1da66973ead13aee 0B / 126B 0.2s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 0B / 67.53MB 0.2s
+#7 sha256:b4af416520b6a5b613ef975e7395c2a23fc65b68f0181e122b0449f7337534c4 0B / 244.47kB 0.2s
+#7 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 0B / 3.87MB 0.2s
+#7 sha256:bafea23e65354b905b9525c475d3f2bc7b7ca878875cb19f1da66973ead13aee 126B / 126B 0.7s done
+#7 sha256:b4af416520b6a5b613ef975e7395c2a23fc65b68f0181e122b0449f7337534c4 244.47kB / 244.47kB 1.0s done
+#7 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 3.87MB / 3.87MB 1.3s done
+#7 extracting sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 0.1s done
+#7 extracting sha256:b4af416520b6a5b613ef975e7395c2a23fc65b68f0181e122b0449f7337534c4 0.0s done
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 5.24MB / 67.53MB 2.3s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 9.44MB / 67.53MB 3.5s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 13.63MB / 67.53MB 4.2s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 17.83MB / 67.53MB 7.5s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 22.02MB / 67.53MB 11.4s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 26.21MB / 67.53MB 13.2s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 30.41MB / 67.53MB 14.1s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 34.60MB / 67.53MB 14.9s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 38.80MB / 67.53MB 15.5s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 42.99MB / 67.53MB 16.4s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 47.19MB / 67.53MB 16.8s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 52.43MB / 67.53MB 17.4s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 56.62MB / 67.53MB 17.9s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 60.82MB / 67.53MB 18.5s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 66.06MB / 67.53MB 18.9s
+#7 sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 67.53MB / 67.53MB 19.0s done
+#7 extracting sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c
+#7 extracting sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c 1.8s done
+#7 DONE 20.9s
+
+#7 [stage-0 1/2] FROM docker.io/library/golang:1.26-alpine@sha256:426fae1bef2c468880e78a07e6d4ebf66488d516850a135b8fa2e8abdf45f3dd
+#7 extracting sha256:bafea23e65354b905b9525c475d3f2bc7b7ca878875cb19f1da66973ead13aee 0.0s done
+#7 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 done
+#7 DONE 21.0s
+
+#8 [stage-0 2/2] RUN --mount=type=bind,target=/ctx sh -c ' echo "ust_duzey: $(ls -A /ctx | tr "\n" " ")";  echo "env_benzeri_dosya_sayisi: $(find /ctx -name ".env*" | wc -l)";  echo "git_dizini: $(test -e /ctx/.git && echo VAR || echo YOK)";  echo "log_dosyasi: $(find /ctx -name "*.log" | wc -l)";  echo "docs_dizini: $(test -e /ctx/docs && echo VAR || echo YOK)";  echo "go_mod: $(test -f /ctx/go.mod && echo VAR || echo YOK)  proto: $(test -d /ctx/proto && echo VAR || echo YOK)";  echo "toplam_dosya: $(find /ctx -type f | wc -l)  boyut: $(du -sh /ctx | cut -f1)"'
+#8 0.129 ust_duzey: LICENSE Makefile README.md cmd configs deployments go.mod go.sum implementation_plan_v3.0.md internal pkg proto scripts web 
+#8 0.132 env_benzeri_dosya_sayisi: 0
+#8 0.132 git_dizini: YOK
+#8 0.134 log_dosyasi: 0
+#8 0.134 docs_dizini: YOK
+#8 0.135 go_mod: VAR  proto: VAR
+#8 0.139 toplam_dosya: 281  boyut: 3.2M
+#8 DONE 0.3s

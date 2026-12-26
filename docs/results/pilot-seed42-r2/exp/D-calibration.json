@@ -1,0 +1,405 @@
+{
+  "manifest_sha256": "65a949d71f7a32e500de5069f81118460cf862a8d4d963e950362f3458edb712",
+  "calibration_run_id": "df390f89-62a7-4a2b-a98b-d8d028b9fc58",
+  "run_id": "df390f89-62a7-4a2b-a98b-d8d028b9fc58",
+  "calibration_seed": 42,
+  "seed": 42,
+  "scenario": "D",
+  "morphology": "rural",
+  "radio_model": "RMa",
+  "split_version": "subscriber-sha256-v2",
+  "split_mode": "subscriber_pseudo_msisdn",
+  "hmac_key_version": "v1",
+  "model_validity_standard": "3GPP-TR-38.901-V19.5.0-Release-19",
+  "strict_model_validity": true,
+  "max_support_km": 5,
+  "d_max_los_km": 10,
+  "d_max_nlos_km": 5,
+  "ta_enabled": false,
+  "search_width_deg": 180,
+  "include_angular": false,
+  "epsilon_lambda": 0.01,
+  "selection_rule": "smallest_lambda_at_least_target",
+  "config_hash": "369a7529a7d304d18fa27cef65b36d1a36270acdb4f12681c8cc15d60b8b361b",
+  "git_sha": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+  "code_identity": {
+    "git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+    "worktree_dirty": true,
+    "tracked_diff_sha256": "b23351af2dcf4f95153e58e937877c018a42a157ccc3cc117f34723914ee911b",
+    "source_tree_sha256": "acc576449c8a3df9319963cf18f3f8ec216e44ca351077231377958d123f86c3",
+    "go_version": "go1.26.5"
+  },
+  "generated_at": "2026-12-12T15:01:18.037184279Z",
+  "models": {
+    "M2": {
+      "calibration_run_id": "df390f89-62a7-4a2b-a98b-d8d028b9fc58",
+      "run_id": "df390f89-62a7-4a2b-a98b-d8d028b9fc58",
+      "calibration_seed": 42,
+      "seed": 42,
+      "model": "M2",
+      "scenario": "D",
+      "morphology": "rural",
+      "radio_model": "RMa",
+      "selected_lambda": 1.2291666666666665,
+      "lambda": 1.2291666666666665,
+      "target_coverage": 0.9,
+      "coverage_tolerance": 0.005,
+      "epsilon_lambda": 0.01,
+      "selection_rule": "smallest_lambda_at_least_target",
+      "coverage_lo": 0.899197592778335,
+      "coverage_at_selected_lambda": 0.9007021063189569,
+      "actual_calibration_coverage": 0.9007021063189569,
+      "coverage_overshoot": 0.0007021063189568411,
+      "bracket_jump": 0.0015045135406218657,
+      "cal_event_micro_coverage": 0.9007021063189569,
+      "cal_subscriber_macro_coverage": 0.8941865916549459,
+      "cal_subscriber_macro": {
+        "mean": 0.8941865916549459,
+        "median": 1,
+        "q25": 1,
+        "q75": 1,
+        "iqr": 0,
+        "subscriber_count": 711
+      },
+      "cal_bootstrap": {
+        "confidence_level": 0.95,
+        "event_micro_ci95": {
+          "lower": 0.8813643104300544,
+          "upper": 0.9189763079960513
+        },
+        "subscriber_macro_ci95": {
+          "lower": 0.8726781528363808,
+          "upper": 0.9127874472573838
+        },
+        "event_micro_se": 0.00950831199607142,
+        "requested_replicates": 2000,
+        "valid_replicates": 2000,
+        "independent_subscribers": 711,
+        "evaluated_events": 1994,
+        "bootstrap_seed": 6696431219368865888
+      },
+      "initial_range": {
+        "min": 0.5,
+        "max": 3
+      },
+      "bracket_range": {
+        "min": 0.9166666666666666,
+        "max": 1.3333333333333333
+      },
+      "final_range": {
+        "min": 1.22265625,
+        "max": 1.2291666666666665
+      },
+      "bisection_iterations": 6,
+      "total_evaluations": 13,
+      "bracketed": true,
+      "local_monotone": true,
+      "search_converged": true,
+      "target_met": true,
+      "discrete_straddle": false,
+      "acceptable_for_experiment": true,
+      "acceptance_reason": "target_met_within_tolerance",
+      "monotonicity_warning": false,
+      "converged": true,
+      "target_crossings": [
+        {
+          "lo": 0.9166666666666666,
+          "hi": 1.3333333333333333,
+          "coverage_lo": 0.8329989969909729,
+          "coverage_hi": 0.9187562688064193,
+          "direction": "upward",
+          "local_monotone": true
+        }
+      ],
+      "subscriber_count": 712,
+      "sample_size": 2000,
+      "split_version": "subscriber-sha256-v2",
+      "split_mode": "subscriber_pseudo_msisdn",
+      "hmac_key_version": "v1",
+      "model_validity_standard": "3GPP-TR-38.901-V19.5.0-Release-19",
+      "strict_model_validity": true,
+      "max_support_km": 5,
+      "d_max_los_km": 10,
+      "d_max_nlos_km": 5,
+      "ta_enabled": false,
+      "search_width_deg": 180,
+      "include_angular": false,
+      "config_hash": "369a7529a7d304d18fa27cef65b36d1a36270acdb4f12681c8cc15d60b8b361b",
+      "git_sha": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+      "code_identity": {
+        "git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+        "worktree_dirty": true,
+        "tracked_diff_sha256": "b23351af2dcf4f95153e58e937877c018a42a157ccc3cc117f34723914ee911b",
+        "source_tree_sha256": "acc576449c8a3df9319963cf18f3f8ec216e44ca351077231377958d123f86c3",
+        "go_version": "go1.26.5"
+      },
+      "generated_at": "2026-12-12T14:58:58.546628544Z",
+      "trace": [
+        {
+          "iteration": 1,
+          "phase": "coarse",
+          "lambda": 0.5,
+          "coverage": 0.7221664994984955
+        },
+        {
+          "iteration": 2,
+          "phase": "coarse",
+          "lambda": 0.9166666666666666,
+          "coverage": 0.8329989969909729
+        },
+        {
+          "iteration": 3,
+          "phase": "coarse",
+          "lambda": 1.3333333333333333,
+          "coverage": 0.9187562688064193
+        },
+        {
+          "iteration": 4,
+          "phase": "coarse",
+          "lambda": 1.75,
+          "coverage": 0.9643931795386158
+        },
+        {
+          "iteration": 5,
+          "phase": "coarse",
+          "lambda": 2.1666666666666665,
+          "coverage": 0.9764292878635907
+        },
+        {
+          "iteration": 6,
+          "phase": "coarse",
+          "lambda": 2.5833333333333335,
+          "coverage": 0.9854563691073219
+        },
+        {
+          "iteration": 7,
+          "phase": "coarse",
+          "lambda": 3,
+          "coverage": 0.9924774322968907
+        },
+        {
+          "iteration": 8,
+          "phase": "bisect",
+          "lambda": 1.125,
+          "coverage": 0.8756268806419257
+        },
+        {
+          "iteration": 9,
+          "phase": "bisect",
+          "lambda": 1.2291666666666665,
+          "coverage": 0.9007021063189569
+        },
+        {
+          "iteration": 10,
+          "phase": "bisect",
+          "lambda": 1.1770833333333333,
+          "coverage": 0.8866599799398195
+        },
+        {
+          "iteration": 11,
+          "phase": "bisect",
+          "lambda": 1.203125,
+          "coverage": 0.8941825476429288
+        },
+        {
+          "iteration": 12,
+          "phase": "bisect",
+          "lambda": 1.2161458333333333,
+          "coverage": 0.8981945837512537
+        },
+        {
+          "iteration": 13,
+          "phase": "bisect",
+          "lambda": 1.22265625,
+          "coverage": 0.899197592778335
+        }
+      ],
+      "duration_ns": 135083900007
+    },
+    "M3": {
+      "calibration_run_id": "df390f89-62a7-4a2b-a98b-d8d028b9fc58",
+      "run_id": "df390f89-62a7-4a2b-a98b-d8d028b9fc58",
+      "calibration_seed": 42,
+      "seed": 42,
+      "model": "M3",
+      "scenario": "D",
+      "morphology": "rural",
+      "radio_model": "RMa",
+      "selected_lambda": 1.2291666666666665,
+      "lambda": 1.2291666666666665,
+      "target_coverage": 0.9,
+      "coverage_tolerance": 0.005,
+      "epsilon_lambda": 0.01,
+      "selection_rule": "smallest_lambda_at_least_target",
+      "coverage_lo": 0.899197592778335,
+      "coverage_at_selected_lambda": 0.9007021063189569,
+      "actual_calibration_coverage": 0.9007021063189569,
+      "coverage_overshoot": 0.0007021063189568411,
+      "bracket_jump": 0.0015045135406218657,
+      "cal_event_micro_coverage": 0.9007021063189569,
+      "cal_subscriber_macro_coverage": 0.8941865916549459,
+      "cal_subscriber_macro": {
+        "mean": 0.8941865916549459,
+        "median": 1,
+        "q25": 1,
+        "q75": 1,
+        "iqr": 0,
+        "subscriber_count": 711
+      },
+      "cal_bootstrap": {
+        "confidence_level": 0.95,
+        "event_micro_ci95": {
+          "lower": 0.8813643104300544,
+          "upper": 0.9189763079960513
+        },
+        "subscriber_macro_ci95": {
+          "lower": 0.8726781528363808,
+          "upper": 0.9127874472573838
+        },
+        "event_micro_se": 0.00950831199607142,
+        "requested_replicates": 2000,
+        "valid_replicates": 2000,
+        "independent_subscribers": 711,
+        "evaluated_events": 1994,
+        "bootstrap_seed": 6696431219368865888
+      },
+      "initial_range": {
+        "min": 0.5,
+        "max": 3
+      },
+      "bracket_range": {
+        "min": 0.9166666666666666,
+        "max": 1.3333333333333333
+      },
+      "final_range": {
+        "min": 1.22265625,
+        "max": 1.2291666666666665
+      },
+      "bisection_iterations": 6,
+      "total_evaluations": 13,
+      "bracketed": true,
+      "local_monotone": true,
+      "search_converged": true,
+      "target_met": true,
+      "discrete_straddle": false,
+      "acceptable_for_experiment": true,
+      "acceptance_reason": "target_met_within_tolerance",
+      "monotonicity_warning": false,
+      "converged": true,
+      "target_crossings": [
+        {
+          "lo": 0.9166666666666666,
+          "hi": 1.3333333333333333,
+          "coverage_lo": 0.8329989969909729,
+          "coverage_hi": 0.9187562688064193,
+          "direction": "upward",
+          "local_monotone": true
+        }
+      ],
+      "subscriber_count": 712,
+      "sample_size": 2000,
+      "split_version": "subscriber-sha256-v2",
+      "split_mode": "subscriber_pseudo_msisdn",
+      "hmac_key_version": "v1",
+      "model_validity_standard": "3GPP-TR-38.901-V19.5.0-Release-19",
+      "strict_model_validity": true,
+      "max_support_km": 5,
+      "d_max_los_km": 10,
+      "d_max_nlos_km": 5,
+      "ta_enabled": false,
+      "search_width_deg": 180,
+      "include_angular": false,
+      "config_hash": "369a7529a7d304d18fa27cef65b36d1a36270acdb4f12681c8cc15d60b8b361b",
+      "git_sha": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+      "code_identity": {
+        "git_head": "9fd90d67c023de58f4beb3cc002fac3934c7165d",
+        "worktree_dirty": true,
+        "tracked_diff_sha256": "b23351af2dcf4f95153e58e937877c018a42a157ccc3cc117f34723914ee911b",
+        "source_tree_sha256": "acc576449c8a3df9319963cf18f3f8ec216e44ca351077231377958d123f86c3",
+        "go_version": "go1.26.5"
+      },
+      "generated_at": "2026-12-12T15:01:09.275876105Z",
+      "trace": [
+        {
+          "iteration": 1,
+          "phase": "coarse",
+          "lambda": 0.5,
+          "coverage": 0.7221664994984955
+        },
+        {
+          "iteration": 2,
+          "phase": "coarse",
+          "lambda": 0.9166666666666666,
+          "coverage": 0.8329989969909729
+        },
+        {
+          "iteration": 3,
+          "phase": "coarse",
+          "lambda": 1.3333333333333333,
+          "coverage": 0.9187562688064193
+        },
+        {
+          "iteration": 4,
+          "phase": "coarse",
+          "lambda": 1.75,
+          "coverage": 0.9643931795386158
+        },
+        {
+          "iteration": 5,
+          "phase": "coarse",
+          "lambda": 2.1666666666666665,
+          "coverage": 0.9764292878635907
+        },
+        {
+          "iteration": 6,
+          "phase": "coarse",
+          "lambda": 2.5833333333333335,
+          "coverage": 0.9854563691073219
+        },
+        {
+          "iteration": 7,
+          "phase": "coarse",
+          "lambda": 3,
+          "coverage": 0.9924774322968907
+        },
+        {
+          "iteration": 8,
+          "phase": "bisect",
+          "lambda": 1.125,
+          "coverage": 0.8756268806419257
+        },
+        {
+          "iteration": 9,
+          "phase": "bisect",
+          "lambda": 1.2291666666666665,
+          "coverage": 0.9007021063189569
+        },
+        {
+          "iteration": 10,
+          "phase": "bisect",
+          "lambda": 1.1770833333333333,
+          "coverage": 0.8866599799398195
+        },
+        {
+          "iteration": 11,
+          "phase": "bisect",
+          "lambda": 1.203125,
+          "coverage": 0.8941825476429288
+        },
+        {
+          "iteration": 12,
+          "phase": "bisect",
+          "lambda": 1.2161458333333333,
+          "coverage": 0.8981945837512537
+        },
+        {
+          "iteration": 13,
+          "phase": "bisect",
+          "lambda": 1.22265625,
+          "coverage": 0.899197592778335
+        }
+      ],
+      "duration_ns": 129698469598
+    }
+  }
+}

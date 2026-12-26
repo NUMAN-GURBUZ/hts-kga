@@ -1,0 +1,14 @@
+{"time":"2026-12-12T17:15:25.426908972+03:00","level":"INFO","msg":"health server başlatılıyor","addr":":8081"}
+{"time":"2026-12-12T17:15:25.426981436+03:00","level":"INFO","msg":"metrics sunucusu başlatılıyor","addr":":2112"}
+{"time":"2026-12-12T17:15:25.439490685+03:00","level":"INFO","msg":"r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1)","morphology":"urban","model":"UMa","effective_rx_threshold_dbm":-110,"max_support_km":5,"strict_model_validity":true,"domain_capped_cells":327,"r_max_min_m":5000,"r_max_max_m":5000,"hücre":327}
+{"time":"2026-12-12T17:15:25.487780167+03:00","level":"INFO","msg":"envanter yüklendi","run_id":"19ac9440-0e61-4855-9c7e-26afec810071","scenario":"A","morphology":"urban","sites":109,"cells":327,"effective_isd_m":912.1502381670321,"r_max_m":5000}
+{"time":"2026-12-12T17:15:25.487871077+03:00","level":"INFO","msg":"yayılım modeli geçerlilik denetimi","sonuç":"327 hücre TR 38.901 geçerlilik aralığında"}
+{"time":"2026-12-12T17:15:25.490362357+03:00","level":"INFO","msg":"koşu kökeni yazıldı (Faz 2.3, migration 009)","config_hash":"ecfe7ab59403bf224d9a476141a2de156664fcb612ee2848978c8692369075d9","git_sha":"9fd90d67c023de58f4beb3cc002fac3934c7165d","git_head":"9fd90d67c023de58f4beb3cc002fac3934c7165d","worktree_dirty":true,"source_tree_sha256":"acc576449c8a3df9319963cf18f3f8ec216e44ca351077231377958d123f86c3","go_version":"go1.26.5"}
+{"time":"2026-12-12T17:15:25.49063402+03:00","level":"INFO","msg":"kafka topic adları çözüldü","topics":"records=hts.test.integ.4d3c1962880e.records groundtruth=hts.test.integ.4d3c1962880e.groundtruth","test_topic":true}
+{"time":"2026-12-12T17:15:25.499455828+03:00","level":"INFO","msg":"simülasyon başlıyor","run_id":"19ac9440-0e61-4855-9c7e-26afec810071","senaryo":"A","seed":42,"ajan":100,"tick":864,"site":109,"hücre":327}
+HTS_RUN_ID=19ac9440-0e61-4855-9c7e-26afec810071
+{"time":"2026-12-12T17:15:25.807985902+03:00","level":"INFO","msg":"koşu ilerliyor","tick":288,"toplam_tick":864,"gün":1,"olay":1001,"geçen":0}
+{"time":"2026-12-12T17:15:26.107423815+03:00","level":"INFO","msg":"koşu ilerliyor","tick":576,"toplam_tick":864,"gün":2,"olay":2024,"geçen":1000000000}
+{"time":"2026-12-12T17:15:26.404095112+03:00","level":"INFO","msg":"koşu ilerliyor","tick":864,"toplam_tick":864,"gün":3,"olay":3073,"geçen":1000000000}
+{"time":"2026-12-12T17:15:26.408158093+03:00","level":"INFO","msg":"simülasyon tamamlandı","run_id":"19ac9440-0e61-4855-9c7e-26afec810071","olay":3073,"kayıt":3060,"ground_truth":3073,"enjeksiyon":50,"kapsama_dışı_olay":0,"kapsama_dışı_oran":0,"süre":1000000000}
+{"time":"2026-12-12T17:15:29.409112598+03:00","level":"INFO","msg":"traces export: max retry time elapsed: rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:4317: connect: connection refused\""}

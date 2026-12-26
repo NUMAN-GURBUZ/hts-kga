@@ -1,0 +1,12 @@
+# Ölçüm: 2026-12-16 ~21:30-21:35 (temizlik öncesi), T0 = 20:02:35 (koşu başlangıcı)
+free_mb T0=2976  rapor anı(21:25)=2217  ölçüm anı=2333
+pg_database_size hts_kga: T0=4037 MB  şimdi=4306 MB  (+269)
+PGDATA=5226 MB (base 4489, pg_wal 737 MB / 46 segment; 45 segment 17:04-17:06 UTC = 20:04-20:06 yerel yazıldı; max_wal_size=1GB)
+docker: containers 491.6 MB (hts-kafka 492 MB katman), volumes 5.514 GB, build cache 3.007 GB, images 10.33 GB
+kafka /tmp/kafka-logs: T0=463332 KB  şimdi=454 MB; matrix20 topic'leri 128 KB (retention sildi)
+docs/results/matrix20: 131 MB
+~/.cache/go-build: toplam 2087 MB, T0'dan beri yazılan 230.0 MB (go run: simulator 31.5 MB, analysis-engine 31.5 MB, validation 26.7 MB ...)
+~/.cache/BraveSoftware: T0'dan beri yazılan 379.2 MB (tarayıcı; koşuyla ilgisiz)
+~/.cache/google-chrome: 11.9 MB (tarayıcı)
+~/go/pkg: 0 MB yeni · /tmp: 0 MB yeni · ~/hts-matrix20: 17 MB (m20verify ikilisi)
+journald: T0'dan beri ~0.4 MB

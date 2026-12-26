@@ -1,0 +1,13 @@
+before run: rec=298117 gt=299296 est=28115 | totals rec=4317354 gt=4332030 est=384995
+BEGIN
+DELETE 298117
+DELETE 299296
+DELETE 28115
+COMMIT
+after: run_left=0 totals rec=4019237 gt=4032734 est=356880 | expected rec=4019237 gt=4032734 est=356880
+redis db0: run_keys before=328 after=0 deleted=328 | dbsize before=328 after=0
+VACUUM start 2026-12-16T22:11:49+03:00
+VACUUM
+VACUUM
+VACUUM
+VACUUM end 2026-12-16T22:12:37+03:00

@@ -1,0 +1,61 @@
+go test  -race -count=1 ./...
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/analysis-engine	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/cmd/experiment	1.285s
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/gateway	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/integrity	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/persister	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/simulator	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/sweep	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/validation	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/baseline	1.061s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/core	201.528s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density	1.648s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/driver	1.157s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/geometry	1.940s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/params	1.022s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/sampling	7.189s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/config	1.156s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/audit	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/grpcsrv	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/query	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/rest	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/integrity/detector	1.210s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/integrity/source	1.030s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/observability	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/observability/health	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/persist	1.027s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/rf	1.064s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/runmeta	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/agent	34.034s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/event	1.929s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/event/injector	1.716s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/inventory	3.023s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/radio	2.793s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/run	24.219s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres	1.026s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/storage/redis	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/ablation	1.268s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/calibration	12.346s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/comparison	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/integrity	1.046s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/metrics	1.030s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/pipeline	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/sweep	42.075s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/codeid	1.235s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/geo	1.120s
+?   	github.com/NUMAN-GURBUZ/hts-kga/pkg/htswire	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/integrityrule	1.055s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka	1.031s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/split	6.252s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/ta	1.045s
+?   	github.com/NUMAN-GURBUZ/hts-kga/proto/hts/v1	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/consistency	370.497s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/golden	2.039s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	1.085s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	3.872s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/makefile	1.090s
+
+NOT: tests/integration bu kusakta 'ok' yazar ama HTS_TEST_* tanimli
+     olmadigi icin TESTLERI ATLAR — yesil satiri PASS sayma.
+     Canli dogrulama:  make test-integration   (ayri hts_kga_test DB'sinde)
+     Bilimsel sweep'ler: make test-long        (> 20 dk, kanit uretir)

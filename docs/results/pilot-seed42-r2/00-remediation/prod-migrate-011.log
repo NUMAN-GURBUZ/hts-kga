@@ -1,0 +1,6 @@
+GRANT
+ current_database | tbl_update | col_update | n_upd_cols | ins | del | gt_sel | gt_col 
+------------------+------------+------------+------------+-----+-----+--------+--------
+ hts_kga          | f          | t          |          1 | f   | f   | f      | f
+(1 row)
+

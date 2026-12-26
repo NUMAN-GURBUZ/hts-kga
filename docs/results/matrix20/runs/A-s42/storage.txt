@@ -1,0 +1,3 @@
+2026-12-16T20:02:39+03:00 before free_mb=2976 pg_db_mb=4037 kafka_all_kb=463332 kafka_m20_kb=96 outdir_kb=32
+2026-12-16T22:11:47+03:00 peak_before_cleanup free_mb=2289 pg_db_mb=4306 kafka_all_kb=464512 kafka_m20_kb=128 outdir_kb=149752
+2026-12-16T22:12:37+03:00 after_cleanup_vacuum free_mb=2542 pg_db_mb=4183 kafka_all_kb=464520 kafka_m20_kb=128 outdir_kb=16936

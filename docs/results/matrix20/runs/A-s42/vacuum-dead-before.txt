@@ -1,0 +1,5 @@
+_hyper_2_46_chunk n_dead_tup=10228
+_hyper_1_17_chunk n_dead_tup=10193
+_hyper_2_68_chunk n_dead_tup=10134
+_hyper_2_50_chunk n_dead_tup=10130
+_hyper_1_39_chunk n_dead_tup=10097

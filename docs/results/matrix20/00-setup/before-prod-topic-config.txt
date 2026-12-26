@@ -1,0 +1,4 @@
+Dynamic configs for topic hts.records are:
+  retention.ms=604800000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=604800000}
+Dynamic configs for topic hts.groundtruth are:
+  retention.ms=604800000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=604800000}

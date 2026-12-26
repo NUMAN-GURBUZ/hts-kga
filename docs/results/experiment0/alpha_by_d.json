@@ -1,0 +1,139 @@
+{
+  "alpha_range": [
+    0.02,
+    1
+  ],
+  "calibration_seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215
+  ],
+  "experiment": "3A-2 alpha calibration",
+  "generated_at": "2026-09-02T17:03:04.606531437Z",
+  "lambda_star": 1.046875,
+  "min_groups": 25,
+  "partition": "C",
+  "results": [
+    {
+      "d": 1,
+      "alpha": 0.99988037109375,
+      "groups": 359,
+      "converged": false,
+      "iterations": 12,
+      "coverage_at_alpha": 0.9100877192982456,
+      "coverage_at_alpha_1_dedup": 0.9100877192982456,
+      "median_n": 2,
+      "median_c90_km2": 0.0649519052838329,
+      "measurable": true
+    },
+    {
+      "d": 2,
+      "alpha": 0.265,
+      "groups": 660,
+      "converged": true,
+      "iterations": 2,
+      "coverage_at_alpha": 0.891213389121339,
+      "coverage_at_alpha_1_dedup": 0.7510460251046025,
+      "median_n": 2,
+      "median_c90_km2": 0.03031088913245536,
+      "measurable": true
+    },
+    {
+      "d": 3,
+      "alpha": 0.02011962890625,
+      "groups": 275,
+      "converged": false,
+      "iterations": 12,
+      "coverage_at_alpha": 0.777027027027027,
+      "coverage_at_alpha_1_dedup": 0.5641891891891891,
+      "median_n": 4,
+      "median_c90_km2": 0.01515544456622768,
+      "measurable": true
+    },
+    {
+      "d": 4,
+      "alpha": 0.02011962890625,
+      "groups": 148,
+      "converged": false,
+      "iterations": 12,
+      "coverage_at_alpha": 0.6125,
+      "coverage_at_alpha_1_dedup": 0.5375,
+      "median_n": 8,
+      "median_c90_km2": 0.008660254037844388,
+      "measurable": true
+    },
+    {
+      "d": 5,
+      "alpha": 0.02011962890625,
+      "groups": 55,
+      "converged": false,
+      "iterations": 12,
+      "coverage_at_alpha": 0,
+      "coverage_at_alpha_1_dedup": 0,
+      "median_n": 8,
+      "median_c90_km2": 0,
+      "measurable": true
+    },
+    {
+      "d": 6,
+      "alpha": 0,
+      "groups": 17,
+      "converged": false,
+      "iterations": 0,
+      "coverage_at_alpha": 0,
+      "coverage_at_alpha_1_dedup": 0,
+      "median_n": 8,
+      "median_c90_km2": 0,
+      "measurable": false
+    },
+    {
+      "d": 7,
+      "alpha": 0,
+      "groups": 9,
+      "converged": false,
+      "iterations": 0,
+      "coverage_at_alpha": 0,
+      "coverage_at_alpha_1_dedup": 0,
+      "median_n": 16,
+      "median_c90_km2": 0,
+      "measurable": false
+    },
+    {
+      "d": 8,
+      "alpha": 0,
+      "groups": 2,
+      "converged": false,
+      "iterations": 0,
+      "coverage_at_alpha": 0,
+      "coverage_at_alpha_1_dedup": 0,
+      "median_n": 12,
+      "median_c90_km2": 0,
+      "measurable": false
+    },
+    {
+      "d": 9,
+      "alpha": 0,
+      "groups": 1,
+      "converged": false,
+      "iterations": 0,
+      "coverage_at_alpha": 0,
+      "coverage_at_alpha_1_dedup": 0,
+      "median_n": 16,
+      "median_c90_km2": 0,
+      "measurable": false
+    }
+  ],
+  "target": 0.9
+}

@@ -1,0 +1,20 @@
+== 1. broker API sürümleri (bağlantı)
+localhost:9094 (id: 1 rack: null) -> (
+== 2. metadata (hts.records tanımı)
+Topic: hts.records	TopicId: 5MOIISaISYeC5SlbV8Rs6g	PartitionCount: 4	ReplicationFactor: 1	Configs: retention.ms=604800000
+== 3. topic listesi
+__consumer_offsets hts.groundtruth hts.records 
+== 4. izole test topic oluşturma: hts.test.faz34.5e4e48b6.probe
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic hts.test.faz34.5e4e48b6.probe.
+süre=1285 ms
+== 5. mesaj gönderme (3 mesaj)
+producer çıkış=0
+== 6. mesaj alma (grup yok, bölüm ataması)
+faz34-probe-1
+faz34-probe-2
+faz34-probe-3
+Processed a total of 3 messages
+== 7. offset
+hts.test.faz34.5e4e48b6.probe:0:3
+probe topic silindi: hts.test.faz34.5e4e48b6.probe

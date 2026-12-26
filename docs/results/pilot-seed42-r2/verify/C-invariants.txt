@@ -1,0 +1,5 @@
+scenario=C ta_enabled=true val_samples=67131 evaluated=66869 skipped_all_models=262
+M1_vs_M0: identical_events=0/66869 max_abs_cell_diff=6.341e-01
+M3_vs_M2: identical_events=0/66869 max_abs_cell_diff=6.822e-01
+M0_tie_inclusive: uniform_mass=66869/66869 contours50_90_95_equal_full_support_mass1=66869/66869 min_contour_mass=1.000000000000
+exit=0

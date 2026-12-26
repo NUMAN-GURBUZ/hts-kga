@@ -1,0 +1,15 @@
+time	scenario	seed	run_id	state	note
+2026-12-16T20:02:35+03:00	A	42	-	PENDING	preflight
+2026-12-16T20:02:40+03:00	A	42	-	RUNNING	run-scenario
+2026-12-16T20:07:40+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	COMPLETED	simulation+persist+analysis
+2026-12-16T20:07:40+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	RUNNING	pilot-calibrate
+2026-12-16T20:39:53+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	RUNNING	pilot-evaluate
+2026-12-16T21:22:27+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	FAILED	meta sözleşmesi ihlali (verify/meta-contract.txt)
+2026-12-16T21:34:49+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	RECOVERY	post-run steps on same run_id; no re-simulation, no re-calibration
+2026-12-16T22:11:41+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	VERIFIED	integrity 6/6 + scientific checks
+2026-12-16T22:11:49+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	CLEANED	run_id rows + redis keys deleted
+2026-12-16T22:12:40+03:00	A	42	a89ba749-1cda-4f71-8c56-a41f593e9594	VERIFIED_AND_CLEANED	ok
+2026-12-16T22:44:03+03:00	A	43	-	PENDING	preflight
+2026-12-16T22:44:07+03:00	A	43	-	RUNNING	run-scenario
+2026-12-16T22:48:43+03:00	A	43	37d63815-d3bd-4b7c-8e9e-12b6f065584e	COMPLETED	simulation+persist+analysis
+2026-12-16T22:48:43+03:00	A	43	37d63815-d3bd-4b7c-8e9e-12b6f065584e	RUNNING	pilot-calibrate

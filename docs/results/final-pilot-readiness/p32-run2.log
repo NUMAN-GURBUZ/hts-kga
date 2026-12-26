@@ -1,0 +1,27 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+✅ kafka test topic oneki: hts.test.integ.
+HTS_TEST_PG_DSN="postgres://hts_admin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}@localhost:5432/hts_kga_test?sslmode=disable" \
+HTS_TEST_REDIS_ADDR="localhost:6379" \
+HTS_TEST_KAFKA_BROKERS="localhost:9092" \
+HTS_TEST_GATEWAY_DSN="postgres://svc_gateway:gateway_dev_pw@localhost:5432/hts_kga_test?sslmode=disable" \
+POSTGRES_DB="hts_kga_test" \
+HTS_KAFKA_TEST_MODE=1 \
+HTS_KAFKA_TOPIC_PREFIX="hts.test.integ." \
+HTS_REDIS_DB=1 \
+KAFKA_SASL_USER=svc_test \
+KAFKA_SASL_PASSWORD="***" \
+go test -run=TestP32_ -timeout=60m -v -count=1 -v ./tests/integration/...
+=== RUN   TestP32_ExperimentCalibrationAndValidation_EndToEnd
+    p32_experiment_e2e_test.go:66: test topic'leri: records=hts.test.integ.5296e61b8416.records groundtruth=hts.test.integ.5296e61b8416.groundtruth
+    p32_experiment_e2e_test.go:114: run_id=8e090c64-8b85-498c-8709-c90692b5e975
+    p32_experiment_e2e_test.go:160: CAL: 2204 olay / 73 abone · VAL: 856 olay / 27 abone · kesişim=0
+    p32_experiment_e2e_test.go:208: ret yolu: çıkış=exit status 1, mesaj yetersiz VAL'ı (27 abone) adlandırıyor, çıktı yazılmadı
+    p32_experiment_e2e_test.go:244: CAL M2: λ=0.975260 kapsama=0.9009 hedef=0.90±0.005 kural=smallest_lambda_at_least_target kabul=true (target_met_within_tolerance) örneklem=2204/2204 olay, 73/73 abone
+    p32_experiment_e2e_test.go:244: CAL M3: λ=1.014323 kapsama=0.9036 hedef=0.90±0.005 kural=smallest_lambda_at_least_target kabul=true (target_met_within_tolerance) örneklem=2204/2204 olay, 73/73 abone
+    p32_experiment_e2e_test.go:344: VAL M0: olay=854/856 M@50=0.9988 M@90=0.9988 M@95=0.9988 mikro CI=[0.9964, 1.0000] makro=0.9989 CI=[0.9967, 1.0000] alan90=39.255 km²
+    p32_experiment_e2e_test.go:344: VAL M1: olay=854/856 M@50=0.5129 M@90=0.9204 M@95=0.9660 mikro CI=[0.8925, 0.9461] makro=0.9147 CI=[0.8839, 0.9436] alan90=0.115 km²
+    p32_experiment_e2e_test.go:344: VAL M2: olay=854/856 M@50=0.7810 M@90=0.8946 M@95=0.9227 mikro CI=[0.8300, 0.9552] makro=0.8885 CI=[0.8284, 0.9509] alan90=8.266 km²
+    p32_experiment_e2e_test.go:344: VAL M3: olay=854/856 M@50=0.4801 M@90=0.8946 M@95=0.9344 mikro CI=[0.8418, 0.9338] makro=0.8912 CI=[0.8367, 0.9331] alan90=0.100 km²
+--- PASS: TestP32_ExperimentCalibrationAndValidation_EndToEnd (1066.23s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	1066.235s

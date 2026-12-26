@@ -1,0 +1,5 @@
+=== RUN   TestDiagnoseMissingEvents
+    ablation_diagnose_test.go:88: POSTGRES_PASSWORD tanımlı değil (.env); canlı DB testi atlandı — kaynakta varsayılan parola yok (Faz 3.3)
+--- SKIP: TestDiagnoseMissingEvents (0.00s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/experiment	0.005s

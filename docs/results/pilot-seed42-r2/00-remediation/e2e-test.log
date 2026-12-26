@@ -1,0 +1,45 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+✅ kafka test topic oneki: hts.test.integ.
+HTS_TEST_PG_DSN="postgres://hts_admin:***@localhost:5432/hts_kga_test?sslmode=disable" \
+HTS_TEST_REDIS_ADDR="localhost:6379" \
+HTS_TEST_KAFKA_BROKERS="localhost:9092" \
+HTS_TEST_GATEWAY_DSN="postgres://svc_gateway:gateway_dev_pw@localhost:5432/hts_kga_test?sslmode=disable" \
+POSTGRES_DB="hts_kga_test" \
+HTS_KAFKA_TEST_MODE=1 \
+HTS_KAFKA_TOPIC_PREFIX="hts.test.integ." \
+HTS_REDIS_DB=1 \
+KAFKA_SASL_USER=svc_test \
+KAFKA_SASL_PASSWORD="***" \
+go test -run=TestP1_ProductionPipeline -count=1 -v ./tests/integration/...
+=== RUN   TestP1_ProductionPipeline_AnalysisRoleEndToEnd
+    p1_pipeline_e2e_test.go:63: test topic'leri: records=hts.test.integ.d52d4771245c.records groundtruth=hts.test.integ.d52d4771245c.groundtruth
+    p1_pipeline_e2e_test.go:64: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_pipeline_e2e_test.go:102: run_id=c1c860f5-d45c-4c5b-a9f2-6f030ac2df1e (yabancı süzgeç sınaması için foreign=afd8be1d-9a73-47fa-82f8-f10fac7b0b04)
+    p1_pipeline_e2e_test.go:149: persister: records yazılan=3060 yabancı=1 · gt yazılan=3073 yabancı=1 · foreign DB satırı=0
+    p1_pipeline_e2e_test.go:190: analiz: işlenen=270 analyzed_events=270 estimates=1350 (=5×)
+    p1_pipeline_e2e_test.go:198: önkoşul simülasyon_tamamlandı    passed=true 2026-12-12 14:04:22Z
+    p1_pipeline_e2e_test.go:198: önkoşul kayıtlar_yazıldı         passed=true 3060 kayıt
+    p1_pipeline_e2e_test.go:198: önkoşul ground_truth_yazıldı     passed=true 3073 satır (13 kayıtsız: kural 4 + kapsama dışı)
+    p1_pipeline_e2e_test.go:198: önkoşul analiz_tamamlandı        passed=true 270 olay, 1350 tahmin satırı
+    p1_pipeline_e2e_test.go:208:   hts_records_without_ground_truth   OK    (0)
+    p1_pipeline_e2e_test.go:208:   ground_truth_without_hts_records   OK    (0)
+    p1_pipeline_e2e_test.go:208:   published_vs_stored_records        OK    (3060)
+    p1_pipeline_e2e_test.go:208:   estimates_per_analyzed_event       OK    (1350)
+    p1_pipeline_e2e_test.go:208:   inspected_vs_published_records     OK    (3060)
+    p1_pipeline_e2e_test.go:208:   model_validity_recorded            OK    (0)
+    p1_pipeline_e2e_test.go:210: verify_integrity inspected_vs_published_records     OK 3060
+    p1_pipeline_e2e_test.go:210: verify_integrity model_validity_recorded            OK 0
+    p1_pipeline_e2e_test.go:210: verify_integrity hts_records_without_ground_truth   OK 0
+    p1_pipeline_e2e_test.go:210: verify_integrity ground_truth_without_hts_records   OK 0
+    p1_pipeline_e2e_test.go:210: verify_integrity published_vs_stored_records        OK 3060
+    p1_pipeline_e2e_test.go:210: verify_integrity estimates_per_analyzed_event       OK 1350
+    p1_pipeline_e2e_test.go:222: oturum: current_user=svc_analysis session_user=svc_analysis db=hts_kga_test superuser=false
+    p1_pipeline_e2e_test.go:224: RED (beklenen) SELECT ground_truth (e2e sonrası)             permission denied for table ground_truth
+    p1_pipeline_e2e_test.go:101: temizlik reddedildi: veritabanı "" (err=closed pool)
+    p1_pipeline_e2e_test.go:101: temizlik reddedildi: veritabanı "" (err=closed pool)
+--- FAIL: TestP1_ProductionPipeline_AnalysisRoleEndToEnd (70.73s)
+FAIL
+FAIL	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	70.741s
+FAIL
+make: *** [Makefile:173: test-integration] Error 1
+exit=2

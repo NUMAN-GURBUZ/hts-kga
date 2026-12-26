@@ -1,0 +1,60 @@
+{
+  "lambda_star": 1.046875,
+  "coverage_at_lambda_star": 0.9,
+  "target": 0.9,
+  "converged": true,
+  "iterations": 5,
+  "calibration_seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215
+  ],
+  "calibration_partition": "C",
+  "calibration_events": 3000,
+  "include_angular": false,
+  "trace": [
+    {
+      "coverage": 0.934448160535117,
+      "delta": 0.03444816053511701,
+      "iteration": 1,
+      "lambda": 1.75
+    },
+    {
+      "coverage": 0.9070234113712374,
+      "delta": 0.007023411371237409,
+      "iteration": 2,
+      "lambda": 1.125
+    },
+    {
+      "coverage": 0.8678929765886287,
+      "delta": -0.03210702341137128,
+      "iteration": 3,
+      "lambda": 0.8125
+    },
+    {
+      "coverage": 0.8919732441471572,
+      "delta": -0.008026755852842848,
+      "iteration": 4,
+      "lambda": 0.96875
+    },
+    {
+      "coverage": 0.9,
+      "delta": 0,
+      "iteration": 5,
+      "lambda": 1.046875
+    }
+  ],
+  "generated_at": "2026-09-02T16:59:36.667005153Z"
+}

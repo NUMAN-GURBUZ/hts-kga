@@ -1,0 +1,7 @@
+--- raw ALLOW sample (svc_analysis -> records) ---
+[2026-12-16 16:58:00,501] ERROR Error processing message, terminating consumer process:  (org.apache.kafka.tools.consumer.ConsoleConsumer)
+org.apache.kafka.common.errors.TimeoutException
+Processed a total of 0 messages
+--- raw DENY sample (svc_analysis -> groundtruth) ---
+[2026-12-16 16:58:03,480] WARN [Consumer clientId=console-consumer, groupId=console-consumer-89756] The metadata response from the cluster reported a recoverable issue with correlation id 1 : {hts.matrix20.groundtruth=TOPIC_AUTHORIZATION_FAILED} (org.apache.kafka.clients.NetworkClient)
+[2026-12-16 16:58:03,484] ERROR [Consumer clientId=console-consumer, groupId=console-consumer-89756] Topic authorization failed for topics [hts.matrix20.groundtruth] (org.apache.kafka.clients.Metadata)

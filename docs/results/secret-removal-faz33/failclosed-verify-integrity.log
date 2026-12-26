@@ -1,0 +1,3 @@
+=== verify-integrity ===
+/bin/sh: 1: POSTGRES_PASSWORD: POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin
+make: *** [Makefile:510: verify-integrity] Error 2

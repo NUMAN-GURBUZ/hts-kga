@@ -1,0 +1,16 @@
+time=2026-12-16T22:43:55+03:00
+System clock synchronized: yes
+              NTP service: active
+       Server: 185.125.190.58 (ntp.ubuntu.com)
+       Offset: -1.866ms
+heartbeat_err_4h=0
+LeaderId:               1
+MaxFollowerLag:         0
+MaxFollowerLagTimeMs:   0
+free_mb=2275
+pg_db_mb=4183
+pg_wal_mb=737
+go_build_mb=2088
+kafka_kb=464796
+redis_db0=0
+A-s42

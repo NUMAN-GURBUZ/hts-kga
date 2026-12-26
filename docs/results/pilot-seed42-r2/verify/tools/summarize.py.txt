@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Pilot özetleyici (salt-okuma). Kullanım: summarize.py <exp_dir> <L>...  → JSON + insan-okur tablo."""
+import csv, json, math, random, sys, statistics as st, subprocess, os
+from collections import defaultdict
+
+Z = 1.959963984540054
+def wilson(k, n):
+    if n == 0: return (float('nan'),)*2
+    p = k/n; z2 = Z*Z; d = 1+z2/n
+    c = (p+z2/(2*n))/d; h = Z*math.sqrt(p*(1-p)/n+z2/(4*n*n))/d
+    return (c-h, c+h)
+
+def cluster_boot(per_sub, B=2000, seed=20261212):
+    """per_sub: list of (hits, n). Aboneleri yerine koyarak örnekle; olay ağırlıklı oran."""
+    rng = random.Random(seed); S = len(per_sub); vals = []
+    for _ in range(B):
+        h = n = 0
+        for _ in range(S):
+            a, b = per_sub[rng.randrange(S)]; h += a; n += b
+        vals.append(h/n)
+    vals.sort()
+    return (vals[int(0.025*B)], vals[int(math.ceil(0.975*B))-1])
+
+def pct(xs, q):
+    xs = sorted(xs); i = q*(len(xs)-1); lo = int(math.floor(i)); hi = int(math.ceil(i))
+    return xs[lo] + (xs[hi]-xs[lo])*(i-lo)
+
+def main():
+    d = sys.argv[1]; out = {}
+    for L in sys.argv[2:]:
+        summ = {r['model']: r for r in csv.DictReader(open(f'{d}/{L}-summary.csv'))}
+        base = {r['baseline']: r for r in csv.DictReader(open(f'{d}/{L}-baselines.csv'))}
+        cal = json.load(open(f'{d}/{L}-calibration.json'))
+        ev = defaultdict(list)  # model -> rows
+        for r in csv.DictReader(open(f'{d}/{L}-events.csv')):
+            ev[r['model']].append(r)
+        ids = {m: [r['event_id'] for r in rows] for m, rows in ev.items()}
+        equal_sets = all(ids[m] == ids['M0'] for m in ids)
+        res = {'equal_event_lists_from_csv': equal_sets, 'models': {}, 'baselines': base,
+               'calibration': {m: {k: v[k] for k in ('lambda','coverage_at_selected_lambda','coverage_lo','target_met','search_converged','bracketed','discrete_straddle','acceptable_for_experiment','acceptance_reason','subscriber_count','sample_size','total_evaluations','bisection_iterations','local_monotone','monotonicity_warning','cal_event_micro_coverage','cal_subscriber_macro_coverage','coverage_overshoot','bracket_jump')} for m, v in cal['models'].items()},
+               'manifest_sha256': cal['manifest_sha256']}
+        for m in ('M0','M1','M2','M3'):
+            rows = ev[m]; n = len(rows); s = summ[m]
+            subs = defaultdict(lambda: [0,0,0,0])
+            for r in rows:
+                t = subs[r['subscriber_key']]
+                t[0] += r['covered_50']=='true'; t[1] += r['covered_90']=='true'; t[2] += r['covered_95']=='true'; t[3] += 1
+            mm = {'N_total': int(s['total_events']), 'N_evaluated': n, 'subscribers': len(subs), 'lambda': s['lambda']}
+            for i, lvl in enumerate(('50','90','95')):
+                k = sum(t[i] for t in subs.values())
+                mm[f'cov{lvl}'] = k/n
+                mm[f'wilson{lvl}'] = wilson(k, n)
+                mm[f'boot{lvl}'] = cluster_boot([(t[i], t[3]) for t in subs.values()])
+            errs = [float(r['error_m']) for r in rows]; a90 = [float(r['area_km2_90']) for r in rows]
+            mm.update({'sys_micro90': float(s['event_micro_coverage']), 'sys_boot90': (float(s['event_micro_ci95_lo']), float(s['event_micro_ci95_hi'])),
+                       'macro90': float(s['subscriber_macro_coverage']), 'macro_ci': (float(s['subscriber_macro_ci95_lo']), float(s['subscriber_macro_ci95_hi'])),
+                       'macro_median': float(s['subscriber_macro_median']), 'macro_iqr': float(s['subscriber_macro_iqr']), 'skew_warn': s['heavy_caller_skew_warning'],
+                       'boot_valid': s['bootstrap_valid_replicates'], 'boot_failed': s['bootstrap_failed_replicates'],
+                       'med_area50': float(s['median_area_km2_50']), 'med_area90': float(s['median_area_km2_90']), 'med_area95': float(s['median_area_km2_95']),
+                       'mean_area90': float(s['mean_area_km2_90']), 'mean_mass90': float(s['mean_contour_mass_90']),
+                       'full_support_area': s['full_support_area_km2'], 'full_support_cov': s['full_support_coverage'],
+                       'exp_rand_area90': s['expected_randomized_area_90'], 'centroid_semantics': s['centroid_semantics'],
+                       'err_median': st.median(errs), 'err_mean': st.mean(errs), 'err_p90': pct(errs, .9), 'err_p95': pct(errs, .95),
+                       'csv_med_area90': st.median(a90), 'sys_med_err': float(s['median_error_m']), 'sys_p90_err': float(s['p90_error_m'])})
+            res['models'][m] = mm
+        out[L] = res
+    json.dump(out, open(f'{d}/pilot-summary.json', 'w'), indent=1, default=str)
+    for L, r in out.items():
+        print(f"\n=== {L}  equal_event_lists={r['equal_event_lists_from_csv']}")
+        for m, x in r['models'].items():
+            print(f"{m} λ={x['lambda']:>9} N={x['N_evaluated']}/{x['N_total']} subs={x['subscribers']} "
+                  f"@50={x['cov50']:.4f} W[{x['wilson50'][0]:.4f},{x['wilson50'][1]:.4f}] B[{x['boot50'][0]:.4f},{x['boot50'][1]:.4f}] | "
+                  f"@90={x['cov90']:.4f} W[{x['wilson90'][0]:.4f},{x['wilson90'][1]:.4f}] B[{x['boot90'][0]:.4f},{x['boot90'][1]:.4f}] sysB[{x['sys_boot90'][0]:.4f},{x['sys_boot90'][1]:.4f}] | "
+                  f"@95={x['cov95']:.4f} W[{x['wilson95'][0]:.4f},{x['wilson95'][1]:.4f}] B[{x['boot95'][0]:.4f},{x['boot95'][1]:.4f}] | "
+                  f"A50/90/95={x['med_area50']:.4f}/{x['med_area90']:.4f}/{x['med_area95']:.4f} err med/mean/p90={x['err_median']:.0f}/{x['err_mean']:.0f}/{x['err_p90']:.0f} "
+                  f"macro={x['macro90']:.4f} skew={x['skew_warn']} fullsupp={x['full_support_area']}")
+main()

@@ -1,0 +1,132 @@
+ M .env.example
+ M .gitignore
+ M Makefile
+ M cmd/analysis-engine/main.go
+ M cmd/integrity/main.go
+ M cmd/persister/main.go
+ M cmd/simulator/main.go
+ M cmd/validation/main.go
+ M configs/k9_scale.yaml
+ M configs/rural_no_ta.yaml
+ M configs/rural_ta.yaml
+ M configs/smoke.yaml
+ M configs/urban_no_ta.yaml
+ M configs/urban_ta.yaml
+ M deployments/compose/docker-compose.yml
+ M docs/architecture/adr/ADR-18-radial-weight-ta-window.md
+ M docs/results/final-project-review.md
+ M docs/results/smoke.run_id
+ M docs/results/sprint5-report.md
+ M internal/analysis/core/benchmark_test.go
+ M internal/analysis/core/contour.go
+ M internal/analysis/core/contour_test.go
+ M internal/analysis/core/estimate.go
+ M internal/analysis/core/estimate_test.go
+ M internal/analysis/core/golden_test.go
+ M internal/analysis/density/neighbor.go
+ M internal/analysis/density/pathloss.go
+ M internal/analysis/density/radial.go
+ M internal/analysis/driver/consumer.go
+ M internal/analysis/driver/engine.go
+ M internal/analysis/sampling/exact.go
+ M internal/analysis/sampling/policy.go
+ M internal/analysis/sampling/sampling_test.go
+ M internal/config/profile.go
+ M internal/config/scenario.go
+ M internal/integrity/source/stream.go
+ M internal/persist/consumer.go
+ M internal/persist/persist_test.go
+ M internal/rf/propagation.go
+ M internal/rf/propagation_test.go
+ M internal/rf/rma.go
+ M internal/rf/uma.go
+ M internal/rf/umi.go
+ M internal/simulator/event/pseudonym.go
+ M internal/simulator/event/publisher.go
+ M internal/simulator/event/record.go
+ M internal/simulator/event/record_test.go
+ M internal/simulator/inventory/inventory.go
+ M internal/simulator/inventory/rmax.go
+ M internal/simulator/inventory/rmax_test.go
+ M internal/simulator/run/run.go
+ M internal/storage/postgres/postgres.go
+ M internal/storage/postgres/runs.go
+ M internal/storage/redis/client.go
+ M internal/validation/calibration/bisection.go
+ M internal/validation/calibration/bisection_test.go
+ M internal/validation/calibration/coverage.go
+ M internal/validation/calibration/diagnostics.go
+ M internal/validation/pipeline/pipeline.go
+ M pkg/kafka/producer.go
+ M pkg/split/split.go
+ M pkg/split/split_test.go
+ M scripts/kafka-setup.sh
+ M scripts/run-scenario.sh
+ M tests/integration/analysis_pipeline_test.go
+ M tests/integration/gateway_test.go
+ M tests/integration/integrity_test.go
+ M tests/integration/persist_test.go
+ M tests/integration/validation_test.go
+?? cmd/experiment/
+?? cmd/sweep/
+?? configs/sensitivity_rural_gsm_ta.yaml
+?? configs/sensitivity_rural_no_ta_out_of_domain.yaml
+?? configs/sensitivity_rural_ta_out_of_domain.yaml
+?? configs/sensitivity_urban_ta_out_of_domain.yaml
+?? deployments/compose/integrity.Dockerfile
+?? docs/architecture/adr/ADR-36-search-region-width.md
+?? docs/architecture/adr/ADR-37-dominance-map.md
+?? docs/architecture/adr/ADR-38-model-validity-check.md
+?? docs/architecture/adr/ADR-39-angular-double-counting-blocks-calibration.md
+?? docs/architecture/adr/ADR-40-multi-event-posterior-fusion.md
+?? docs/architecture/adr/ADR-41-runtime-role-assertion.md
+?? docs/architecture/adr/ADR-42-model-ablation-variants.md
+?? docs/presentation/
+?? docs/reports/
+?? docs/results/ablation-A-events.csv
+?? docs/results/ablation-A-meta.json
+?? docs/results/ablation-A-summary.csv
+?? docs/results/delivery-report.md
+?? docs/results/experiment0/
+?? docs/results/faz23-report.md
+?? docs/results/faz24-report.md
+?? docs/results/faz25-prepilot-report.md
+?? docs/results/pilot-seed42/
+?? docs/results/sprint5-addendum-adr36-diagnostics.md
+?? docs/thesis_visuals/
+?? internal/analysis/core/estimate_variant_test.go
+?? internal/analysis/core/fuse.go
+?? internal/analysis/core/fuse_golden_test.go
+?? internal/analysis/core/fuse_observability.go
+?? internal/analysis/core/fuse_observability_test.go
+?? internal/analysis/core/fuse_test.go
+?? internal/analysis/density/dominance.go
+?? internal/analysis/density/dominance_test.go
+?? internal/analysis/driver/consumer_sampling_test.go
+?? internal/analysis/driver/fusion.go
+?? internal/analysis/driver/fusion_test.go
+?? internal/runmeta/
+?? internal/simulator/inventory/validity.go
+?? internal/simulator/inventory/validity_test.go
+?? internal/storage/migrations/008_model_validity.sql
+?? internal/storage/migrations/009_run_provenance.sql
+?? internal/storage/migrations/010_verify_integrity_null_issues.sql
+?? internal/storage/postgres/assert_role.go
+?? internal/storage/postgres/assert_role_test.go
+?? internal/validation/ablation/
+?? internal/validation/calibration/diagnostics_test.go
+?? internal/validation/calibration/manifest.go
+?? internal/validation/calibration/variant_calibration_test.go
+?? internal/validation/sweep/
+?? pkg/codeid/
+?? pkg/kafka/topics.go
+?? scripts/dump-pilot-env.sh
+?? tests/consistency/
+?? tests/experiment/
+?? tests/integration/kafka_topics_test.go
+?? tests/integration/redis_namespace_test.go
+?? tests/integration/runsetup_test.go
+?? tests/integration/verify_integrity_test.go
+?? tests/isolation/k6_runtime_role_test.go
+?? tests/makefile/
+?? tubitak_2209a_gorseller/

@@ -1,0 +1,16 @@
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic hts.matrix20.records.
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic hts.matrix20.groundtruth.
+ACL+ svc_simulator Write hts.matrix20.records
+ACL+ svc_simulator Describe hts.matrix20.records
+ACL+ svc_simulator Write hts.matrix20.groundtruth
+ACL+ svc_simulator Describe hts.matrix20.groundtruth
+ACL+ svc_records_persister Read hts.matrix20.records
+ACL+ svc_records_persister Describe hts.matrix20.records
+ACL+ svc_gt_persister Read hts.matrix20.groundtruth
+ACL+ svc_gt_persister Describe hts.matrix20.groundtruth
+ACL+ svc_analysis Read hts.matrix20.records
+ACL+ svc_analysis Describe hts.matrix20.records
+ACL+ svc_integrity Read hts.matrix20.records
+ACL+ svc_integrity Describe hts.matrix20.records

@@ -1,0 +1,1 @@
+460124	/tmp/kafka-logs

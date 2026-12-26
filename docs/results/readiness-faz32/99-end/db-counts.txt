@@ -1,0 +1,6 @@
+run_config 80
+hts_records 4019237
+ground_truth 4032734
+estimates 356880
+cells 26160
+db_size 4037 MB

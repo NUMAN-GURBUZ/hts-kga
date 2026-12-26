@@ -1,0 +1,10 @@
+=== RUN   TestH_MissingGroundTruthTableRejected
+    k6_runtime_role_test.go:289: scratch_db=hts_test_nogt_9bc1a84c9ac2 (izole test sunucusu, bağlantı DB'si hts_kga_test)
+    k6_runtime_role_test.go:313: Test H (OK): ground_truth tablosu eksik olduğunda bağlantı beklendiği gibi fail-closed reddedildi: postgres ping başarısız: postgres kör test hatası: public.ground_truth tablosu bulunamadı, yetki doğrulanamıyor (fail-closed, ADR-41)
+    k6_runtime_role_test.go:288: temizlik: hts_test_nogt_9bc1a84c9ac2 silindi (pg_database'de 0 satır)
+--- PASS: TestH_MissingGroundTruthTableRejected (0.13s)
+=== RUN   TestH_CleanupAfterForcedFailure
+    k6_runtime_role_test.go:360: başarısız TestH (çıkış: <nil>) sonrası hts_test_nogt_8f15798be5cb silinmiş: pg_database'de 0 satır
+--- PASS: TestH_CleanupAfterForcedFailure (0.10s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	0.233s

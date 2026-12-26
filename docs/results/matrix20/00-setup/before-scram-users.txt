@@ -1,0 +1,6 @@
+SCRAM credential configs for user-principal 'svc_simulator' are SCRAM-SHA-256=iterations=4096
+SCRAM credential configs for user-principal 'svc_test' are SCRAM-SHA-256=iterations=4096
+SCRAM credential configs for user-principal 'svc_analysis' are SCRAM-SHA-256=iterations=4096
+SCRAM credential configs for user-principal 'svc_records_persister' are SCRAM-SHA-256=iterations=4096
+SCRAM credential configs for user-principal 'svc_gt_persister' are SCRAM-SHA-256=iterations=4096
+SCRAM credential configs for user-principal 'svc_integrity' are SCRAM-SHA-256=iterations=4096

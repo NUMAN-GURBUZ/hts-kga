@@ -1,0 +1,9 @@
+=== RUN   TestH_MissingGroundTruthTableRejected
+    k6_runtime_role_test.go:253: TEST_POSTGRES_DB tanımlı değil; izole test DB'si olmadan çalışılmaz (üretime geri düşüş yok)
+--- FAIL: TestH_MissingGroundTruthTableRejected (0.00s)
+=== RUN   TestH_CleanupAfterForcedFailure
+    k6_runtime_role_test.go:326: TEST_POSTGRES_DB tanımlı değil; izole test DB'si olmadan çalışılmaz (üretime geri düşüş yok)
+--- FAIL: TestH_CleanupAfterForcedFailure (0.00s)
+FAIL
+FAIL	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	0.003s
+FAIL

@@ -1,0 +1,22 @@
+Dynamic configs for topic hts.matrix20.records are:
+  retention.ms=3600000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=3600000}
+  segment.ms=600000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:segment.ms=600000}
+Current ACLs for resource `ResourcePattern(resourceType=TOPIC, name=hts.matrix20.records, patternType=LITERAL)`: 
+ 	(principal=User:svc_analysis, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_records_persister, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_integrity, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=WRITE, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_integrity, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_analysis, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_records_persister, host=*, operation=DESCRIBE, permissionType=ALLOW) 
+
+Dynamic configs for topic hts.matrix20.groundtruth are:
+  retention.ms=3600000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:retention.ms=3600000}
+  segment.ms=600000 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:segment.ms=600000}
+Current ACLs for resource `ResourcePattern(resourceType=TOPIC, name=hts.matrix20.groundtruth, patternType=LITERAL)`: 
+ 	(principal=User:svc_gt_persister, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=WRITE, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_gt_persister, host=*, operation=DESCRIBE, permissionType=ALLOW) 
+

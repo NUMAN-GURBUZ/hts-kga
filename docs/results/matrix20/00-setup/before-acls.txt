@@ -1,0 +1,32 @@
+Current ACLs for resource `ResourcePattern(resourceType=TOPIC, name=hts.test., patternType=PREFIXED)`: 
+ 	(principal=User:svc_test, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_test, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_test, host=*, operation=CREATE, permissionType=ALLOW)
+	(principal=User:svc_test, host=*, operation=DELETE, permissionType=ALLOW)
+	(principal=User:svc_test, host=*, operation=WRITE, permissionType=ALLOW) 
+
+Current ACLs for resource `ResourcePattern(resourceType=GROUP, name=*, patternType=LITERAL)`: 
+ 	(principal=User:svc_test, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_gt_persister, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_analysis, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_records_persister, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_integrity, host=*, operation=READ, permissionType=ALLOW) 
+
+Current ACLs for resource `ResourcePattern(resourceType=TOPIC, name=hts.groundtruth, patternType=LITERAL)`: 
+ 	(principal=User:svc_gt_persister, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_test, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=WRITE, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_gt_persister, host=*, operation=DESCRIBE, permissionType=ALLOW) 
+
+Current ACLs for resource `ResourcePattern(resourceType=TOPIC, name=hts.records, patternType=LITERAL)`: 
+ 	(principal=User:svc_analysis, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_integrity, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=WRITE, permissionType=ALLOW)
+	(principal=User:svc_simulator, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_integrity, host=*, operation=READ, permissionType=ALLOW)
+	(principal=User:svc_analysis, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_records_persister, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_test, host=*, operation=DESCRIBE, permissionType=ALLOW)
+	(principal=User:svc_records_persister, host=*, operation=READ, permissionType=ALLOW) 
+

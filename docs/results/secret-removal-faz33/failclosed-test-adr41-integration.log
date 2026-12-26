@@ -1,0 +1,14 @@
+=== ADR-41 Gerçek PostgreSQL Entegrasyon Doğrulaması ===
+HTS_REQUIRE_LIVE_DB=1 \
+POSTGRES_HOST=${POSTGRES_HOST:-localhost} \
+POSTGRES_PORT=${POSTGRES_PORT:-5432} \
+POSTGRES_DB=${POSTGRES_DB:-hts_kga} \
+POSTGRES_USER=${POSTGRES_USER:-hts_admin} \
+POSTGRES_PASSWORD="${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}" \
+HTS_ANALYSIS_DB_USER=${HTS_ANALYSIS_DB_USER:-svc_analysis} \
+HTS_ANALYSIS_DB_PASSWORD=${HTS_ANALYSIS_DB_PASSWORD:-analysis_dev_pw} \
+HTS_INTEGRITY_DB_USER=${HTS_INTEGRITY_DB_USER:-svc_integrity} \
+HTS_INTEGRITY_DB_PASSWORD=${HTS_INTEGRITY_DB_PASSWORD:-integrity_dev_pw} \
+go test  -count=1 -v ./tests/isolation/ -run "Test[A-K]_.*"
+/bin/sh: 1: POSTGRES_PASSWORD: POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin
+make: *** [Makefile:524: test-adr41-integration] Error 2

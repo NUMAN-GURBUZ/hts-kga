@@ -1,0 +1,69 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+  → internal/storage/migrations/001_schema.sql
+psql:internal/storage/migrations/001_schema.sql:10: NOTICE:  extension "postgis" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:11: NOTICE:  extension "timescaledb" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:12: NOTICE:  extension "uuid-ossp" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:28: NOTICE:  relation "run_config" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:51: NOTICE:  relation "cells" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:56: NOTICE:  relation "cells_location_gist" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:57: NOTICE:  relation "cells_run_site" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:83: NOTICE:  relation "metrics" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:88: NOTICE:  relation "metrics_run_method" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:104: NOTICE:  relation "integrity_findings" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:110: NOTICE:  relation "integrity_findings_run_rule" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:111: NOTICE:  relation "integrity_findings_run_event" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:125: NOTICE:  relation "audit_log" already exists, skipping
+psql:internal/storage/migrations/001_schema.sql:130: NOTICE:  relation "audit_log_run_time" already exists, skipping
+  → internal/storage/migrations/002_hypertables.sql
+psql:internal/storage/migrations/002_hypertables.sql:22: NOTICE:  relation "hts_records" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:30: NOTICE:  table "hts_records" is already a hypertable, skipping
+    create_hypertable     
+--------------------------
+ (1,public,hts_records,f)
+(1 row)
+
+psql:internal/storage/migrations/002_hypertables.sql:34: NOTICE:  relation "hts_records_unique" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:38: NOTICE:  relation "hts_records_msisdn_time" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:40: NOTICE:  relation "hts_records_scenario_time" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:56: NOTICE:  relation "ground_truth" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:63: NOTICE:  table "ground_truth" is already a hypertable, skipping
+     create_hypertable     
+---------------------------
+ (2,public,ground_truth,f)
+(1 row)
+
+psql:internal/storage/migrations/002_hypertables.sql:67: NOTICE:  relation "ground_truth_unique" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:70: NOTICE:  relation "ground_truth_partition_time" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:72: NOTICE:  relation "ground_truth_location_gist" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:93: NOTICE:  relation "estimates" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:100: NOTICE:  table "estimates" is already a hypertable, skipping
+   create_hypertable    
+------------------------
+ (3,public,estimates,f)
+(1 row)
+
+psql:internal/storage/migrations/002_hypertables.sql:104: NOTICE:  relation "estimates_unique" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:107: NOTICE:  relation "estimates_geometry_gist" already exists, skipping
+psql:internal/storage/migrations/002_hypertables.sql:109: NOTICE:  relation "estimates_run_method" already exists, skipping
+  → internal/storage/migrations/003_integrity_fn.sql
+  → internal/storage/migrations/004_roles.sql
+  → internal/storage/migrations/005_run_counters.sql
+psql:internal/storage/migrations/005_run_counters.sql:27: NOTICE:  column "published_events" of relation "run_config" already exists, skipping
+psql:internal/storage/migrations/005_run_counters.sql:27: NOTICE:  column "analyzed_events" of relation "run_config" already exists, skipping
+  → internal/storage/migrations/006_integrity_detection.sql
+psql:internal/storage/migrations/006_integrity_detection.sql:51: NOTICE:  column "detected_in" of relation "integrity_findings" already exists, skipping
+psql:internal/storage/migrations/006_integrity_detection.sql:51: NOTICE:  column "suppressed_by" of relation "integrity_findings" already exists, skipping
+psql:internal/storage/migrations/006_integrity_detection.sql:128: NOTICE:  relation "integrity_findings_canonical" already exists, skipping
+psql:internal/storage/migrations/006_integrity_detection.sql:134: NOTICE:  column "inspected_records" of relation "run_config" already exists, skipping
+psql:internal/storage/migrations/006_integrity_detection.sql:173: NOTICE:  relation "integrity_metrics" already exists, skipping
+psql:internal/storage/migrations/006_integrity_detection.sql:179: NOTICE:  relation "integrity_metrics_run" already exists, skipping
+  → internal/storage/migrations/007_gateway_role.sql
+  → internal/storage/migrations/008_model_validity.sql
+psql:internal/storage/migrations/008_model_validity.sql:30: NOTICE:  column "model_validity" of relation "run_config" already exists, skipping
+  → internal/storage/migrations/009_run_provenance.sql
+psql:internal/storage/migrations/009_run_provenance.sql:30: NOTICE:  column "config_hash" of relation "run_config" already exists, skipping
+psql:internal/storage/migrations/009_run_provenance.sql:30: NOTICE:  column "code_identity" of relation "run_config" already exists, skipping
+psql:internal/storage/migrations/009_run_provenance.sql:47: NOTICE:  relation "run_config_provenance_idx" already exists, skipping
+  → internal/storage/migrations/010_verify_integrity_null_issues.sql
+  → internal/storage/migrations/011_analysis_counter_grant.sql
+✅ hts_kga_test hazir.

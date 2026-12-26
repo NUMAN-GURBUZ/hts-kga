@@ -1,0 +1,2 @@
+/bin/sh: 1: POSTGRES_PASSWORD: POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin
+make: *** [Makefile:336: migrate-status] Error 2

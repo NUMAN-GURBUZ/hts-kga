@@ -1,0 +1,29 @@
+# common.sh — run-one.sh ve post-run.sh ortak tanımları (source edilir; $SCEN $SEED gerekir)
+case "$SCEN" in A) LBL=urban_ta;; B) LBL=urban_no_ta;; C) LBL=rural_ta;; D) LBL=rural_no_ta;; *) echo "geçersiz senaryo"; exit 2;; esac
+case "$SEED" in ''|*[!0-9]*) echo "geçersiz seed"; exit 2;; esac
+
+REPO=/home/numan/Desktop/HTS
+M=/home/numan/hts-matrix20
+EXPECT_CODEID=dd1adc998e4e06b5684db56790cefc427790378852ba43da3c62bb231ce76597
+PREFIX=hts.matrix20.
+MIN_FREE_MB=1024
+KEY="${SCEN}-s${SEED}"
+RD=$REPO/docs/results/matrix20/runs/$KEY
+STATE_LOG=$REPO/docs/results/matrix20/state-log.tsv
+CFG=$M/configs/${LBL}-s${SEED}.yaml
+
+cd "$REPO"
+set -a; . ./.env; set +a
+export PGPASSWORD="$POSTGRES_PASSWORD"
+q(){ psql -h localhost -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -tAX -c "$1"; }
+k(){ docker exec hts-kafka /opt/kafka/bin/$1 "${@:2}"; }
+now(){ date -Is; }
+freemb(){ df --output=avail -BM / | tail -1 | tr -dc 0-9; }
+mask(){ for f in "$@"; do [ -f "$f" ] || continue
+    for v in $(env | grep -E '^[A-Z_]*(PASSWORD|_PW_[A-Z]*|_PW|SALT|SECRET)[A-Z_]*=' | cut -d= -f2- | awk 'length>=6' | sort -u); do
+      sed -i "s|$(printf '%s' "$v" | sed 's/[|&\\/.*^$[]/\\&/g')|***|g" "$f"; done; done; }
+RUN_ID=""
+state(){ printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$(now)" "$SCEN" "$SEED" "${RUN_ID:--}" "$1" "${2:-}" | tee -a "$STATE_LOG"; echo "$1" > "$RD/STATE"; }
+fail(){ state FAILED "$1"; echo "HATA: $1"; exit 1; }
+sizes(){ echo "$(now) $1 free_mb=$(freemb) pg_db_mb=$(q "SELECT pg_database_size(current_database())/1048576") kafka_all_kb=$(docker exec hts-kafka du -sk /tmp/kafka-logs | cut -f1) kafka_m20_kb=$(docker exec hts-kafka du -sck /tmp/kafka-logs/hts.matrix20.records-0 /tmp/kafka-logs/hts.matrix20.records-1 /tmp/kafka-logs/hts.matrix20.records-2 /tmp/kafka-logs/hts.matrix20.records-3 /tmp/kafka-logs/hts.matrix20.groundtruth-0 /tmp/kafka-logs/hts.matrix20.groundtruth-1 /tmp/kafka-logs/hts.matrix20.groundtruth-2 /tmp/kafka-logs/hts.matrix20.groundtruth-3 | tail -1 | cut -f1) outdir_kb=$(du -sk "$RD" | cut -f1)" >> "$RD/storage.txt"; }
+

@@ -1,0 +1,40 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from analysis-engine.Dockerfile
+#1 transferring dockerfile: 757B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/golang:1.26-alpine
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 1.13kB done
+#3 DONE 0.0s
+
+#4 [build 1/6] FROM docker.io/library/golang:1.26-alpine@sha256:0178a641fbb4858c5f1b48e34bdaabe0350a330a1b1149aabd498d0699ff5fb2
+#4 resolve docker.io/library/golang:1.26-alpine@sha256:0178a641fbb4858c5f1b48e34bdaabe0350a330a1b1149aabd498d0699ff5fb2 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 18.93kB 0.0s done
+#5 DONE 0.0s
+
+#6 [build 3/6] COPY go.mod go.sum ./
+#6 CACHED
+
+#7 [build 2/6] WORKDIR /src
+#7 CACHED
+
+#8 [build 4/6] RUN go mod download
+#8 CACHED
+
+#9 [build 5/6] COPY . .
+#9 CACHED
+
+#10 [build 6/6] RUN CGO_ENABLED=0 go build -o /out/analysis-engine ./cmd/analysis-engine
+#10 CACHED
+
+#11 exporting to client tarball
+#11 sending tarball
+#11 sending tarball 6.2s done
+#11 DONE 6.3s

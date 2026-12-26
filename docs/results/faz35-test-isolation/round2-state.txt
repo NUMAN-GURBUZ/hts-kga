@@ -1,0 +1,3 @@
+önce: run_config=72 hts_records=88330 gt=85237 redis_db1_kosu=7 redis_db1_anahtar=2296
+integration sonrası: run_config=72 hts_records=88330 gt=85237 redis_db1_kosu=7 redis_db1_anahtar=2296
+P32 sonrası: run_config=72 hts_records=88330 gt=85237 redis_db1_kosu=7 redis_db1_anahtar=2296

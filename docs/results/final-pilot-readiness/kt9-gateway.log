@@ -1,0 +1,68 @@
+✅ test veritabani: hts_kga_test (gelistirme: hts_kga)
+✅ kafka test topic oneki: hts.test.integ.
+HTS_TEST_PG_DSN="postgres://hts_admin:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD tanimli degil - .env dosyasina ekleyin}@localhost:5432/hts_kga_test?sslmode=disable" \
+HTS_TEST_REDIS_ADDR="localhost:6379" \
+HTS_TEST_KAFKA_BROKERS="localhost:9092" \
+HTS_TEST_GATEWAY_DSN="postgres://svc_gateway:gateway_dev_pw@localhost:5432/hts_kga_test?sslmode=disable" \
+POSTGRES_DB="hts_kga_test" \
+HTS_KAFKA_TEST_MODE=1 \
+HTS_KAFKA_TOPIC_PREFIX="hts.test.integ." \
+HTS_REDIS_DB=1 \
+KAFKA_SASL_USER=svc_test \
+KAFKA_SASL_PASSWORD="***" \
+go test -run=TestKT9_ -v -count=1 -v ./tests/integration/...
+=== RUN   TestKT9_1_RunIDRequired
+2026/12/16 17:56:16 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:16 INFO envanter yüklendi run_id=2202787f-eb00-403c-bfad-da4cfcb3e51d scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+=== RUN   TestKT9_1_RunIDRequired//api/v1/cells
+=== RUN   TestKT9_1_RunIDRequired//api/v1/estimates?subscriber=x
+=== RUN   TestKT9_1_RunIDRequired//api/v1/findings
+=== RUN   TestKT9_1_RunIDRequired//api/v1/metrics
+=== RUN   TestKT9_1_RunIDRequired//api/v1/integrity-metrics
+=== RUN   TestKT9_1_RunIDRequired//api/v1/aggregate/cell-activity
+--- PASS: TestKT9_1_RunIDRequired (0.16s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/cells (0.02s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/estimates?subscriber=x (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/findings (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/metrics (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/integrity-metrics (0.00s)
+    --- PASS: TestKT9_1_RunIDRequired//api/v1/aggregate/cell-activity (0.00s)
+=== RUN   TestKT9_2_GeometryLimit
+=== RUN   TestKT9_2_GeometryLimit/sınır_aşıldı_(501)_→_400_+_açıklama
+=== RUN   TestKT9_2_GeometryLimit/tam_sınırda_(500)_→_200
+=== RUN   TestKT9_2_GeometryLimit/süzgeçle_daraltma_sınırı_aşmayı_çözer
+--- PASS: TestKT9_2_GeometryLimit (0.57s)
+    --- PASS: TestKT9_2_GeometryLimit/sınır_aşıldı_(501)_→_400_+_açıklama (0.18s)
+    --- PASS: TestKT9_2_GeometryLimit/tam_sınırda_(500)_→_200 (0.24s)
+    --- PASS: TestKT9_2_GeometryLimit/süzgeçle_daraltma_sınırı_aşmayı_çözer (0.15s)
+=== RUN   TestKT9_3_ValidGeoJSON
+2026/12/16 17:56:17 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:17 INFO envanter yüklendi run_id=63e4f350-68b6-4b02-bd50-0e644ee49ef8 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/cells
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/findings
+=== RUN   TestKT9_3_ValidGeoJSON//api/v1/estimates
+--- PASS: TestKT9_3_ValidGeoJSON (0.23s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/cells (0.06s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/findings (0.01s)
+    --- PASS: TestKT9_3_ValidGeoJSON//api/v1/estimates (0.01s)
+=== RUN   TestKT9_4_BBoxNarrowsResult
+2026/12/16 17:56:17 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:17 INFO envanter yüklendi run_id=7a009cb6-718c-4782-9611-288568058e66 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    gateway_test.go:568: bbox süzgeci: 327 → 15 hücre
+--- PASS: TestKT9_4_BBoxNarrowsResult (0.17s)
+=== RUN   TestKT9_5_KAnonymity
+2026/12/16 17:56:17 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:17 INFO envanter yüklendi run_id=177e240e-9361-4577-ba9e-29f1a0a9188a scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    gateway_test.go:636: k=5 · döndürülen 1 hücre · bastırılan 1
+--- PASS: TestKT9_5_KAnonymity (0.13s)
+=== RUN   TestKT9_6_AuditTrail
+2026/12/16 17:56:17 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:17 INFO envanter yüklendi run_id=8cabe4be-d603-4746-8954-a0899e3b2fed scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+--- PASS: TestKT9_6_AuditTrail (0.16s)
+=== RUN   TestKT9_7_BlindTestHoldsAtAPI
+2026/12/16 17:56:18 INFO r_max link budget'tan çözüldü (T-E02-05 / Faz 2.1) morphology=urban model=UMa effective_rx_threshold_dbm=-110 max_support_km=5 strict_model_validity=true domain_capped_cells=327 r_max_min_m=5000 r_max_max_m=5000 hücre=327
+2026/12/16 17:56:18 INFO envanter yüklendi run_id=ed15d75f-6ae6-4388-81c8-49d7f8b14af3 scenario=A morphology=urban sites=109 cells=327 effective_isd_m=912.1502381670321 r_max_m=5000
+    gateway_test.go:708: kör test korunuyor: ERROR: permission denied for table ground_truth (SQLSTATE 42501)
+--- PASS: TestKT9_7_BlindTestHoldsAtAPI (0.19s)
+PASS
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	1.604s

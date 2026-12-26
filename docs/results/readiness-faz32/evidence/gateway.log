@@ -1,0 +1,16 @@
+{"time":"2026-12-12T22:12:23.49873025+03:00","level":"INFO","msg":"health server başlatılıyor","addr":"127.0.0.1:18086"}
+{"time":"2026-12-12T22:12:23.499319219+03:00","level":"INFO","msg":"REST dinleniyor","addr":"127.0.0.1:18080","static":"./web"}
+{"time":"2026-12-12T22:12:23.499668331+03:00","level":"INFO","msg":"metrics sunucusu başlatılıyor","addr":":2116"}
+{"time":"2026-12-12T22:12:23.499051724+03:00","level":"INFO","msg":"gateway başlatıldı","rest":"127.0.0.1:18080","grpc":"127.0.0.1:15051","rol":"svc_gateway","not":"ground_truth erişimi YOK (ADR-33/2)"}
+{"time":"2026-12-12T22:12:23.499869343+03:00","level":"INFO","msg":"gRPC dinleniyor","addr":"127.0.0.1:15051"}
+{"time":"2026-12-12T22:13:47.096997282+03:00","level":"ERROR","msg":"istek başarısız","action":"api_subscribers","hata":"context canceled"}
+{"time":"2026-12-12T22:13:47.504156433+03:00","level":"INFO","msg":"gateway kapatıldı","denetim_yazılan":8,"denetim_düşen":0}
+{"time":"2026-12-12T22:13:54.037309182+03:00","level":"INFO","msg":"gateway başlatıldı","rest":"127.0.0.1:18080","grpc":"127.0.0.1:15051","rol":"svc_gateway","not":"ground_truth erişimi YOK (ADR-33/2)"}
+{"time":"2026-12-12T22:13:54.037421804+03:00","level":"INFO","msg":"health server başlatılıyor","addr":"127.0.0.1:18086"}
+{"time":"2026-12-12T22:13:54.037529118+03:00","level":"INFO","msg":"REST dinleniyor","addr":"127.0.0.1:18080","static":"./web"}
+{"time":"2026-12-12T22:13:54.037627398+03:00","level":"INFO","msg":"metrics sunucusu başlatılıyor","addr":":2116"}
+{"time":"2026-12-12T22:13:54.038307504+03:00","level":"INFO","msg":"gRPC dinleniyor","addr":"127.0.0.1:15051"}
+{"time":"2026-12-12T22:14:07.023909902+03:00","level":"ERROR","msg":"istek başarısız","action":"api_subscribers","hata":"context canceled"}
+{"time":"2026-12-12T22:14:22.700286592+03:00","level":"ERROR","msg":"istek başarısız","action":"api_subscribers","hata":"context canceled"}
+{"time":"2026-12-12T22:14:45.814757411+03:00","level":"ERROR","msg":"istek başarısız","action":"api_subscribers","hata":"timeout: context deadline exceeded"}
+{"time":"2026-12-12T22:15:54.003168697+03:00","level":"INFO","msg":"gateway kapatıldı","denetim_yazılan":8,"denetim_düşen":0}

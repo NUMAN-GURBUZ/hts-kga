@@ -1,0 +1,12 @@
+build exit=0 sure=6s
+vet exit=0 sure=0s
+vet-all exit=0 sure=1s
+gotest exit=0 sure=185s
+race exit=2 sure=612s
+integration exit=2 sure=602s
+DONE
+--- 2. tur (P32 isteğe bağlı yapıldıktan sonra) ---
+integration-r2 exit=0 sure=478s
+p32-e2e exit=0 sure=172s
+race-consistency exit=0 sure=384s
+DONE2

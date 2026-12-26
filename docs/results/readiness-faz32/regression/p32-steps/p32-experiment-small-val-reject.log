@@ -1,0 +1,1 @@
+{"time":"2026-12-12T22:43:44.667802968+03:00","level":"ERROR","msg":"ablation deneyi başarısız","hata":"ablation kabul kontrolü reddedildi: doğrulama ('V') kümesinde 27 bağımsız abone var, güvenilir abone-kümeli bootstrap için en az 100 VAL abonesi gereklidir (80/20 bölme için başlangıç hedefi >= 500 toplam abone)"}

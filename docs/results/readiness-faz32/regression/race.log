@@ -1,0 +1,103 @@
+go test  -race -count=1 ./...
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/analysis-engine	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/cmd/experiment	1.435s
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/gateway	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/integrity	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/persister	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/simulator	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/sweep	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/validation	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/baseline	1.060s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/core	328.045s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density	1.902s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/driver	1.275s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/geometry	2.563s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/params	1.032s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/sampling	12.154s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/config	1.286s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/audit	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/grpcsrv	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/query	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/rest	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/integrity/detector	1.281s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/integrity/source	1.043s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/observability	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/observability/health	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/persist	1.059s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/rf	1.161s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/runmeta	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/agent	48.691s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/event	2.644s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/event/injector	2.262s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/inventory	3.876s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/radio	4.164s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/run	38.398s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres	1.043s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/storage/redis	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/ablation	1.532s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/calibration	16.969s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/comparison	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/integrity	1.079s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/metrics	1.062s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/pipeline	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/sweep	61.138s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/codeid	1.371s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/geo	1.140s
+?   	github.com/NUMAN-GURBUZ/hts-kga/pkg/htswire	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/integrityrule	1.051s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka	1.040s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/split	8.427s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/ta	1.057s
+?   	github.com/NUMAN-GURBUZ/hts-kga/proto/hts/v1	[no test files]
+panic: test timed out after 10m0s
+	running tests:
+		TestSearchWidthCeiling (15s)
+
+goroutine 23 [running]:
+testing.(*M).startAlarm.func1()
+	/usr/local/go/src/testing/testing.go:2802 +0x605
+created by time.goFunc
+	/usr/local/go/src/time/sleep.go:215 +0x45
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0xc00026e008, {0xa2a34a, 0x16}, 0xa40880)
+	/usr/local/go/src/testing/testing.go:2109 +0xb3e
+testing.runTests.func1(0xc00026e008)
+	/usr/local/go/src/testing/testing.go:2585 +0x85
+testing.tRunner(0xc00026e008, 0xc00003fad0)
+	/usr/local/go/src/testing/testing.go:2036 +0x21d
+testing.runTests({0xa2f2ac, 0x1f}, {0xa3847f, 0x31}, 0xc000202228, {0xd9df00, 0x8, 0x8}, {0xc2bf85ac52b9230c, 0x8bb3ed7344, ...})
+	/usr/local/go/src/testing/testing.go:2583 +0x9ea
+testing.(*M).Run(0xc0002103c0)
+	/usr/local/go/src/testing/testing.go:2443 +0xf4c
+main.main()
+	_testmain.go:60 +0x165
+
+goroutine 10 [runnable]:
+github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density.insertRanked({0xc000ca8000, 0x8, 0x9}, {{0x45, 0xd5, 0xa9, 0x84, 0x30, 0xd1, 0x52, ...}, ...}, ...)
+	/home/numan/Desktop/HTS/internal/analysis/density/dominance.go:294 +0x35f
+github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density.(*Dominance).computeAt(0xc0003e8060, {0xc0000c0960?, 0xc00003e9a8?})
+	/home/numan/Desktop/HTS/internal/analysis/density/dominance.go:274 +0x69a
+github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density.(*Dominance).TopAt(0xc0003e8060, {0x8, 0xffffffffffffffa2})
+	/home/numan/Desktop/HTS/internal/analysis/density/dominance.go:228 +0xfb
+github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density.(*Dominance).MarginDB(0xc0003e8060, {0xaa, 0xd8, 0xea, 0x69, 0x33, 0x53, 0x55, 0x17, 0x9f, ...}, ...)
+	/home/numan/Desktop/HTS/internal/analysis/density/dominance.go:313 +0x4e
+github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/core.EstimateVariant({{0x13, 0xd1, 0xd2, 0x3, 0x83, 0x3b, 0x45, 0xe2, 0xb0, 0x2b, ...}, ...}, ...)
+	/home/numan/Desktop/HTS/internal/analysis/core/estimate.go:435 +0x4772
+github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/core.Estimate({{0x13, 0xd1, 0xd2, 0x3, 0x83, 0x3b, 0x45, 0xe2, 0xb0, 0x2b, ...}, ...}, ...)
+	/home/numan/Desktop/HTS/internal/analysis/core/estimate.go:210 +0x1e5
+github.com/NUMAN-GURBUZ/hts-kga/tests/consistency.auditRegion({0xa53818, 0xc00033e248}, 0xc0003bcd00, 0x4050400000000000, {0xc00085c000, 0x1f4, 0x4039000000000000?})
+	/home/numan/Desktop/HTS/tests/consistency/region_test.go:85 +0x82f
+github.com/NUMAN-GURBUZ/hts-kga/tests/consistency.TestSearchWidthCeiling(0xc00033e248)
+	/home/numan/Desktop/HTS/tests/consistency/region_test.go:269 +0x61c
+testing.tRunner(0xc00033e248, 0xa40880)
+	/usr/local/go/src/testing/testing.go:2036 +0x21d
+created by testing.(*T).Run in goroutine 1
+	/usr/local/go/src/testing/testing.go:2101 +0xb13
+FAIL	github.com/NUMAN-GURBUZ/hts-kga/tests/consistency	600.068s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/golden	2.518s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	1.197s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	6.082s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/makefile	1.187s
+FAIL
+make: *** [Makefile:49: test] Error 1

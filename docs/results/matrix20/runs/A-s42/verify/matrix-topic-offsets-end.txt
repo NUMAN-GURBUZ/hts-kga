@@ -1,0 +1,18 @@
+2026-12-16T22:12:38+03:00 latest:
+hts.matrix20.groundtruth:0:79664
+hts.matrix20.groundtruth:1:69335
+hts.matrix20.groundtruth:2:70513
+hts.matrix20.groundtruth:3:79784
+hts.matrix20.records:0:77901
+hts.matrix20.records:1:70136
+hts.matrix20.records:2:74100
+hts.matrix20.records:3:75980
+earliest (log-start; >0 ⇒ retention sildi):
+hts.matrix20.groundtruth:0:79664
+hts.matrix20.groundtruth:1:69335
+hts.matrix20.groundtruth:2:70513
+hts.matrix20.groundtruth:3:79784
+hts.matrix20.records:0:77901
+hts.matrix20.records:1:70136
+hts.matrix20.records:2:74100
+hts.matrix20.records:3:75980

@@ -1,0 +1,9 @@
+audit_log=196
+cells=22890
+estimates=0
+ground_truth=60060
+hts_records=59920
+integrity_findings=416
+integrity_metrics=70
+metrics=0
+run_config=70

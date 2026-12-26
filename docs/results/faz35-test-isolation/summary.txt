@@ -1,0 +1,10 @@
+vet exit=0 sure=1s PASS=0 FAIL=0 SKIP=0 paket_ok=0 paket_FAIL=0
+vet-all exit=0 sure=0s PASS=0 FAIL=0 SKIP=0 paket_ok=0 paket_FAIL=0
+gotest-plain exit=0 sure=55s PASS=1097 FAIL=0 SKIP=54 paket_ok=36 paket_FAIL=0
+make-test exit=0 sure=277s PASS=1101 FAIL=0 SKIP=50 paket_ok=36 paket_FAIL=0
+make-test-adr41 exit=0 sure=0s PASS=12 FAIL=0 SKIP=0 paket_ok=1 paket_FAIL=0
+make-test-integration exit=0 sure=404s PASS=70 FAIL=0 SKIP=1 paket_ok=1 paket_FAIL=0
+DONE
+make-test-integration-r2 exit=0 sure=387s PASS=70 FAIL=0 SKIP=1
+p32-e2e exit=2 sure=89s PASS=0 FAIL=1 SKIP=0
+DONE2

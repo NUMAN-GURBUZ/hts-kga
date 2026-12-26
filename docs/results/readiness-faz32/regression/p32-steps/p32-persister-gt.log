@@ -1,0 +1,6 @@
+{"time":"2026-12-12T22:43:30.88013393+03:00","level":"INFO","msg":"health server başlatılıyor","addr":":18094"}
+{"time":"2026-12-12T22:43:30.887815122+03:00","level":"INFO","msg":"persister başlatıldı","mod":"groundtruth","grup":"run-gt-97a436b7-4440-4a11-ab69-9c9d5f8a6d3d","health":":18094"}
+{"time":"2026-12-12T22:43:30.887857047+03:00","level":"INFO","msg":"kafka topic adları çözüldü","topics":"records=hts.test.integ.92ad69efe910.records groundtruth=hts.test.integ.92ad69efe910.groundtruth","test_topic":true}
+{"time":"2026-12-12T22:43:30.88787022+03:00","level":"INFO","msg":"yabancı koşu süzgeci etkin","run_id":"97a436b7-4440-4a11-ab69-9c9d5f8a6d3d"}
+{"time":"2026-12-12T22:43:44.094301855+03:00","level":"INFO","msg":"akış boşta, tüketici duruyor","boşta":10000000000,"yazılan":3073}
+{"time":"2026-12-12T22:43:44.094340312+03:00","level":"INFO","msg":"persister kapatıldı","mod":"groundtruth","yazılan":3073,"çözümlenemeyen":0,"yabancı_koşu":0}

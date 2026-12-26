@@ -1,0 +1,5 @@
+hts-grafana 9dc5c36578a0 grafana/grafana:11.6.1 Up
+hts-kafka 230309bb85c9 apache/kafka:3.9.0 Up
+hts-postgres cf47ff966186 timescale/timescaledb-ha:pg15-latest Up
+hts-prometheus f40f4742ad79 prom/prometheus:v3.4.1 Up
+hts-redis 8709e023bbce redis:7-alpine Up

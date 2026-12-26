@@ -1,0 +1,7 @@
+{"time":"2026-12-12T17:15:47.534210652+03:00","level":"INFO","msg":"health server başlatılıyor","addr":":8085"}
+{"time":"2026-12-12T17:15:47.534486242+03:00","level":"INFO","msg":"metrics sunucusu başlatılıyor","addr":":2115"}
+{"time":"2026-12-12T17:15:47.544932729+03:00","level":"INFO","msg":"bütünlük denetimi başlatıldı","mod":"batch","run_id":"19ac9440-0e61-4855-9c7e-26afec810071","senaryo":"A","margin_cap":1000000}
+{"time":"2026-12-12T17:15:47.546838714+03:00","level":"INFO","msg":"talep defteri yüklendi","talep":13}
+{"time":"2026-12-12T17:15:47.573123657+03:00","level":"INFO","msg":"toplu faz tamamlandı","abone":100,"kayıt":3060,"kanonik":15,"bastırılmış":0,"yazılan":15}
+{"time":"2026-12-12T17:15:47.573159309+03:00","level":"INFO","msg":"toplu faz kuralları","kurallar":[5,2]}
+{"time":"2026-12-12T17:15:47.573704326+03:00","level":"INFO","msg":"bütünlük denetimi tamamlandı","mod":"batch","bulgu_toplam":28,"bulgu_kanonik":28}

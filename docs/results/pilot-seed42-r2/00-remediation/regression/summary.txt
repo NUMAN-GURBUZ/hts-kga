@@ -1,0 +1,7 @@
+build exit=0 3s
+vet exit=0 1s
+vet-all exit=0 0s
+gotest exit=0 8s
+race exit=0 381s
+integration exit=0 417s
+ALL_DONE

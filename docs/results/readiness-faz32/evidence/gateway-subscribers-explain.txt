@@ -1,0 +1,172 @@
+SET
+Limit  (cost=3776950.08..3776950.14 rows=25 width=81) (actual rows=25 loops=1)
+  ->  Sort  (cost=3776950.08..3776950.25 rows=67 width=81) (actual rows=25 loops=1)
+        Sort Key: (count(DISTINCT e_1.event_id) FILTER (WHERE (e_1.method = 'M'::bpchar))) DESC, h_1.pseudo_msisdn
+        Sort Method: top-N heapsort  Memory: 31kB
+        ->  GroupAggregate  (cost=13.59..3776948.19 rows=67 width=81) (actual rows=225 loops=1)
+              Group Key: h_1.pseudo_msisdn
+              Filter: (count(DISTINCT e_1.event_id) FILTER (WHERE (e_1.method = 'M'::bpchar)) > 0)
+              Rows Removed by Filter: 775
+              ->  Nested Loop Left Join  (cost=13.59..3354125.33 rows=42282036 width=100) (actual rows=320577 loops=1)
+                    ->  Merge Append  (cost=13.59..144878.72 rows=317707 width=97) (actual rows=298117 loops=1)
+                          Sort Key: h_1.pseudo_msisdn
+                          ->  Index Scan using _hyper_1_2_chunk_hts_records_msisdn_time on _hyper_1_2_chunk h_1  (cost=0.28..2.47 rows=1 width=44) (actual rows=0 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_8_chunk_hts_records_msisdn_time on _hyper_1_8_chunk h_2  (cost=0.42..6238.52 rows=10527 width=97) (actual rows=9969 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_11_chunk_hts_records_msisdn_time on _hyper_1_11_chunk h_3  (cost=0.42..5758.98 rows=9996 width=97) (actual rows=9945 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_12_chunk_hts_records_msisdn_time on _hyper_1_12_chunk h_4  (cost=0.42..5403.35 rows=9853 width=97) (actual rows=9880 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_13_chunk_hts_records_msisdn_time on _hyper_1_13_chunk h_5  (cost=0.42..4374.05 rows=10727 width=97) (actual rows=9903 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_14_chunk_hts_records_msisdn_time on _hyper_1_14_chunk h_6  (cost=0.42..4369.62 rows=10722 width=97) (actual rows=9898 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_15_chunk_hts_records_msisdn_time on _hyper_1_15_chunk h_7  (cost=0.42..4371.86 rows=10731 width=97) (actual rows=9908 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_16_chunk_hts_records_msisdn_time on _hyper_1_16_chunk h_8  (cost=0.42..4376.33 rows=10738 width=97) (actual rows=9914 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_17_chunk_hts_records_msisdn_time on _hyper_1_17_chunk h_9  (cost=0.42..4501.03 rows=11042 width=97) (actual rows=10193 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_18_chunk_hts_records_msisdn_time on _hyper_1_18_chunk h_10  (cost=0.42..4341.58 rows=10655 width=97) (actual rows=9835 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_19_chunk_hts_records_msisdn_time on _hyper_1_19_chunk h_11  (cost=0.42..4421.26 rows=10844 width=97) (actual rows=10010 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_20_chunk_hts_records_msisdn_time on _hyper_1_20_chunk h_12  (cost=0.42..4371.79 rows=10719 width=97) (actual rows=9895 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_21_chunk_hts_records_msisdn_time on _hyper_1_21_chunk h_13  (cost=0.42..4452.75 rows=10925 width=97) (actual rows=10085 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_22_chunk_hts_records_msisdn_time on _hyper_1_22_chunk h_14  (cost=0.42..4307.76 rows=10018 width=97) (actual rows=10018 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_23_chunk_hts_records_msisdn_time on _hyper_1_23_chunk h_15  (cost=0.42..4306.67 rows=10564 width=97) (actual rows=9752 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_24_chunk_hts_records_msisdn_time on _hyper_1_24_chunk h_16  (cost=0.42..4348.25 rows=10669 width=97) (actual rows=9850 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_25_chunk_hts_records_msisdn_time on _hyper_1_25_chunk h_17  (cost=0.42..4423.54 rows=10854 width=97) (actual rows=10020 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_26_chunk_hts_records_msisdn_time on _hyper_1_26_chunk h_18  (cost=0.42..4428.02 rows=10865 width=97) (actual rows=10031 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_27_chunk_hts_records_msisdn_time on _hyper_1_27_chunk h_19  (cost=0.42..4423.42 rows=10842 width=97) (actual rows=10009 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_28_chunk_hts_records_msisdn_time on _hyper_1_28_chunk h_20  (cost=0.42..4298.87 rows=10550 width=97) (actual rows=9740 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_29_chunk_hts_records_msisdn_time on _hyper_1_29_chunk h_21  (cost=0.42..4305.59 rows=10565 width=97) (actual rows=9754 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_30_chunk_hts_records_msisdn_time on _hyper_1_30_chunk h_22  (cost=0.42..4405.54 rows=10808 width=97) (actual rows=9977 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_31_chunk_hts_records_msisdn_time on _hyper_1_31_chunk h_23  (cost=0.42..4368.43 rows=10709 width=97) (actual rows=9886 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_32_chunk_hts_records_msisdn_time on _hyper_1_32_chunk h_24  (cost=0.42..4397.69 rows=10791 width=97) (actual rows=9962 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_33_chunk_hts_records_msisdn_time on _hyper_1_33_chunk h_25  (cost=0.42..4373.00 rows=10733 width=97) (actual rows=9909 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_34_chunk_hts_records_msisdn_time on _hyper_1_34_chunk h_26  (cost=0.42..4399.88 rows=10789 width=97) (actual rows=9961 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_35_chunk_hts_records_msisdn_time on _hyper_1_35_chunk h_27  (cost=0.42..4390.92 rows=10773 width=97) (actual rows=9946 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_36_chunk_hts_records_msisdn_time on _hyper_1_36_chunk h_28  (cost=0.42..4405.53 rows=10809 width=97) (actual rows=9979 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_37_chunk_hts_records_msisdn_time on _hyper_1_37_chunk h_29  (cost=0.42..4283.52 rows=9962 width=97) (actual rows=9962 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_38_chunk_hts_records_msisdn_time on _hyper_1_38_chunk h_30  (cost=0.42..4227.51 rows=9829 width=97) (actual rows=9829 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                          ->  Index Scan using _hyper_1_39_chunk_hts_records_msisdn_time on _hyper_1_39_chunk h_31  (cost=0.42..4341.78 rows=10097 width=97) (actual rows=10097 loops=1)
+                                Index Cond: (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid)
+                    ->  Append  (cost=0.00..9.79 rows=31 width=35) (actual rows=0 loops=298117)
+                          ->  Seq Scan on _hyper_3_1_chunk e_1  (cost=0.00..0.00 rows=1 width=44) (actual rows=0 loops=298117)
+                                Filter: ((run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (run_id = h_1.run_id) AND (event_id = h_1.event_id))
+                          ->  Index Only Scan using _hyper_3_10_chunk_estimates_unique on _hyper_3_10_chunk e_2  (cost=0.41..0.44 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 970
+                          ->  Index Only Scan using _hyper_3_69_chunk_estimates_unique on _hyper_3_69_chunk e_3  (cost=0.41..0.45 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 930
+                          ->  Index Only Scan using _hyper_3_70_chunk_estimates_unique on _hyper_3_70_chunk e_4  (cost=0.41..0.45 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 985
+                          ->  Index Only Scan using _hyper_3_71_chunk_estimates_unique on _hyper_3_71_chunk e_5  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 4
+                          ->  Index Only Scan using _hyper_3_72_chunk_estimates_unique on _hyper_3_72_chunk e_6  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_73_chunk_estimates_unique on _hyper_3_73_chunk e_7  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 3
+                          ->  Index Only Scan using _hyper_3_74_chunk_estimates_unique on _hyper_3_74_chunk e_8  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 13
+                          ->  Index Only Scan using _hyper_3_75_chunk_estimates_unique on _hyper_3_75_chunk e_9  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_76_chunk_estimates_unique on _hyper_3_76_chunk e_10  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 4
+                          ->  Index Only Scan using _hyper_3_77_chunk_estimates_unique on _hyper_3_77_chunk e_11  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_78_chunk_estimates_unique on _hyper_3_78_chunk e_12  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 4
+                          ->  Index Only Scan using _hyper_3_79_chunk_estimates_unique on _hyper_3_79_chunk e_13  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 4
+                          ->  Index Only Scan using _hyper_3_80_chunk_estimates_unique on _hyper_3_80_chunk e_14  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 154
+                          ->  Index Only Scan using _hyper_3_81_chunk_estimates_unique on _hyper_3_81_chunk e_15  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_82_chunk_estimates_unique on _hyper_3_82_chunk e_16  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 5
+                          ->  Index Only Scan using _hyper_3_83_chunk_estimates_unique on _hyper_3_83_chunk e_17  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_84_chunk_estimates_unique on _hyper_3_84_chunk e_18  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_85_chunk_estimates_unique on _hyper_3_85_chunk e_19  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 6
+                          ->  Index Only Scan using _hyper_3_86_chunk_estimates_unique on _hyper_3_86_chunk e_20  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 3
+                          ->  Index Only Scan using _hyper_3_87_chunk_estimates_unique on _hyper_3_87_chunk e_21  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_88_chunk_estimates_unique on _hyper_3_88_chunk e_22  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_89_chunk_estimates_unique on _hyper_3_89_chunk e_23  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_90_chunk_estimates_unique on _hyper_3_90_chunk e_24  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 1
+                          ->  Index Only Scan using _hyper_3_91_chunk_estimates_unique on _hyper_3_91_chunk e_25  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 4
+                          ->  Index Only Scan using _hyper_3_92_chunk_estimates_unique on _hyper_3_92_chunk e_26  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 5
+                          ->  Index Only Scan using _hyper_3_93_chunk_estimates_unique on _hyper_3_93_chunk e_27  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 4
+                          ->  Index Only Scan using _hyper_3_94_chunk_estimates_unique on _hyper_3_94_chunk e_28  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_95_chunk_estimates_unique on _hyper_3_95_chunk e_29  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 185
+                          ->  Index Only Scan using _hyper_3_96_chunk_estimates_unique on _hyper_3_96_chunk e_30  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+                          ->  Index Only Scan using _hyper_3_97_chunk_estimates_unique on _hyper_3_97_chunk e_31  (cost=0.28..0.31 rows=1 width=35) (actual rows=0 loops=298117)
+                                Index Cond: ((run_id = h_1.run_id) AND (run_id = '66382706-812d-4059-b70c-2b40bc4ba536'::uuid) AND (event_id = h_1.event_id))
+                                Heap Fetches: 0
+Planning Time: 55.531 ms
+JIT:
+  Functions: 254
+  Options: Inlining true, Optimization true, Expressions true, Deforming true
+Execution Time: 31300.179 ms

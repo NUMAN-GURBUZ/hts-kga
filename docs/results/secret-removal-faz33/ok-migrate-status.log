@@ -1,0 +1,14 @@
+                List of relations
+ Schema |        Name        | Type  |   Owner   
+--------+--------------------+-------+-----------
+ public | audit_log          | table | hts_admin
+ public | cells              | table | hts_admin
+ public | estimates          | table | hts_admin
+ public | ground_truth       | table | hts_admin
+ public | hts_records        | table | hts_admin
+ public | integrity_findings | table | hts_admin
+ public | integrity_metrics  | table | hts_admin
+ public | metrics            | table | hts_admin
+ public | run_config         | table | hts_admin
+ public | spatial_ref_sys    | table | hts_admin
+(10 rows)

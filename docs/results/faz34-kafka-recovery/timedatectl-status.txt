@@ -1,0 +1,15 @@
+               Local time: Wed 2026-12-16 11:01:16 +03
+           Universal time: Wed 2026-12-16 08:01:16 UTC
+                 RTC time: Wed 2026-12-16 08:01:16
+                Time zone: Europe/Istanbul (+03, +0300)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+       Server: 91.189.91.157 (ntp.ubuntu.com)
+Poll interval: 34min 8s (min: 32s; max 34min 8s)
+         Leap: normal
+       Offset: -5.405ms
+        Delay: 152.858ms
+       Jitter: 29.341ms
+ Packet count: 8
+Dec 16 09:34:56 numan-EXCALIBUR-G770 systemd-resolved[598]: Clock change detected. Flushing caches.

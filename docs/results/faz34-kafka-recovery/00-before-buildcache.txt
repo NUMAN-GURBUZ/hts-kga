@@ -1,0 +1,4 @@
+Shared:		2.962GB
+Private:	598.4MB
+Reclaimable:	3.56GB
+Total:		3.56GB

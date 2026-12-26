@@ -1,0 +1,7 @@
+run_config_md5 910d3d0eabcf2f1efce73afa0a4711d8
+analyzed_events NULL
+hts_records 298117
+ground_truth 299296
+estimates 28005
+cells 327
+integrity_findings 3153

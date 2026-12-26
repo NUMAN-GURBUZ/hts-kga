@@ -1,0 +1,55 @@
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/analysis-engine	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/cmd/experiment	0.090s
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/gateway	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/integrity	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/persister	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/simulator	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/sweep	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/cmd/validation	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/baseline	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/core	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/density	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/driver	0.043s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/geometry	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/params	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/analysis/sampling	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/config	(cached)
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/audit	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/grpcsrv	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/query	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/gateway/rest	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/integrity/detector	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/integrity/source	0.025s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/observability	[no test files]
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/observability/health	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/persist	0.022s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/rf	0.048s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/runmeta	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/agent	6.012s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/event	0.541s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/event/injector	0.265s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/inventory	0.668s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/radio	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/simulator/run	3.659s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/storage/postgres	(cached)
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/storage/redis	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/ablation	0.187s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/calibration	1.675s
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/comparison	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/integrity	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/metrics	(cached)
+?   	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/pipeline	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/internal/validation/sweep	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/codeid	0.132s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/geo	(cached)
+?   	github.com/NUMAN-GURBUZ/hts-kga/pkg/htswire	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/integrityrule	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/kafka	0.006s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/split	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/pkg/ta	(cached)
+?   	github.com/NUMAN-GURBUZ/hts-kga/proto/hts/v1	[no test files]
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/consistency	(cached)
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/golden	0.147s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/integration	0.018s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/isolation	1.398s
+ok  	github.com/NUMAN-GURBUZ/hts-kga/tests/makefile	0.048s
