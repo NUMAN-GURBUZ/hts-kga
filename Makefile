@@ -214,16 +214,18 @@ clean: ## Derlenmiş ikileri temizle
 
 .PHONY: env-init check-psql
 
-env-init: ## .env'i .env.example'dan oluşturur, HMAC_SALT'ı otomatik üretir
+env-init: ## .env'i .env.example'dan oluşturur; tuzu, PostgreSQL ve Grafana parolalarını üretir
 	@if [ -f .env ]; then \
 		echo "ℹ️  .env zaten var, dokunulmadı."; \
 	else \
-		cp .env.example .env; \
-		SALT=$$(openssl rand -hex 32 2>/dev/null || head -c32 /dev/urandom | xxd -p | tr -d '\n'); \
-		sed -i.bak "s/^HMAC_SALT=.*/HMAC_SALT=$$SALT/" .env && rm -f .env.bak; \
-		echo "✅ .env oluşturuldu, HMAC_SALT otomatik üretildi (32 bayt, rastgele)."; \
-		echo "   Not: POSTGRES_PASSWORD varsayılan değerle de çalışır ama gerçek bir"; \
-		echo "   dağıtımda değiştirilmelidir. .env asla commit edilmez (.gitignore)."; \
+		rnd() { openssl rand -hex $$1 2>/dev/null || head -c$$1 /dev/urandom | od -An -tx1 | tr -d ' \n'; }; \
+		umask 077; \
+		sed -e "s/^HMAC_SALT=.*/HMAC_SALT=$$(rnd 32)/" \
+			-e "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$$(rnd 16)/" \
+			-e "s/^GRAFANA_ADMIN_PASSWORD=.*/GRAFANA_ADMIN_PASSWORD=$$(rnd 12)/" \
+			.env.example > .env; \
+		echo "✅ .env oluşturuldu; HMAC_SALT, POSTGRES_PASSWORD ve GRAFANA_ADMIN_PASSWORD rastgele üretildi."; \
+		echo "   *_dev_pw servis parolaları yalnız yerel geliştirme içindir. .env commit edilmez."; \
 	fi
 
 check-psql: ## psql (PostgreSQL istemcisi) kurulu mu diye denetler
@@ -286,7 +288,7 @@ demo: ## TEK KOMUT: .env yoksa oluştur + altyapıyı kur + örnek senaryo koşt
 	@echo "     make gateway"
 	@echo ""
 	@echo "   çalıştırın (ayrı bir terminalde) ve http://localhost:8080/ adresini açın."
-	@echo "   Grafana   : http://localhost:3000 (admin/admin)"
+	@echo "   Grafana   : http://localhost:3000 (kullanıcı admin, parola .env: GRAFANA_ADMIN_PASSWORD)"
 	@echo "   Prometheus: http://localhost:9090/targets"
 
 .PHONY: up down

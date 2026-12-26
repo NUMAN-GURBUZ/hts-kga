@@ -2,6 +2,10 @@
 # HTS-KGA — Docker Compose
 # T-E01-02 (Compose + healthcheck) · T-E01-03 (PostgreSQL/PostGIS/TimescaleDB)
 # T-E01-04 (Kafka KRaft + Redis 7)
+#
+# YALNIZ YEREL GELİŞTİRME İÇİNDİR. Portlar 127.0.0.1'e bağlanır; Redis'te
+# parola yoktur ve buradaki varsayılan parolalar herkese açıktır.
+# Kafka istisnası için kafka servisindeki `ports` notuna bakın.
 # ==============================================================================
 
 name: hts-kga
@@ -39,7 +43,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hts_dev_password_2024}
       POSTGRES_DB:       ${POSTGRES_DB:-hts_kga}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/home/postgres/pgdata/data
     healthcheck:
@@ -101,7 +105,12 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR:    1
     ports:
-      - "9092:9092"
+      # DİKKAT: bu satırın varsayılanını DEĞİŞTİRMEYİN. Kafka verisi volume'da
+      # değil konteyner katmanındadır (/tmp/kafka-logs). Port ayarı değişirse
+      # Compose konteyneri yeniden oluşturur ve bütün topic/offset'ler silinir.
+      # Yeni kurulumda `.env.example` bunu `127.0.0.1:` yapar; değişkeni olmayan
+      # eski kurulumda yapılandırma özeti aynı kalır ve konteyner korunur.
+      - "${HTS_KAFKA_BIND:-}9092:9092"
     volumes:
       - kafka_data:/var/lib/kafka/data
       - ./kafka:/etc/kafka/jaas:ro
@@ -129,7 +138,7 @@ services:
       --maxmemory 512mb
       --maxmemory-policy allkeys-lru
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -152,7 +161,7 @@ services:
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:
-      - "9090:9090"
+      - "127.0.0.1:9090:9090"
     depends_on:
       postgres:
         condition: service_healthy
@@ -162,10 +171,12 @@ services:
     container_name: hts-grafana
     restart: unless-stopped
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      # Yalnız ilk açılışta uygulanır; sonra grafana_data volume'unda saklanır.
+      # `make env-init` rastgele üretir. Yedek değer yalnız loopback içindir.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP:     "false"
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - grafana_data:/var/lib/grafana
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
