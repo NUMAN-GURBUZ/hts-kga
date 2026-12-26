@@ -457,7 +457,7 @@ Kronolojik gelişim:
 * **Sprint 7:** REST + gRPC Gateway, Leaflet.js web arayüzü, denetim günlüğü
 * **Sprint 8:** OTel entegrasyonu, Prometheus + Grafana, health check, K9/K10
 * **Belgeleme:** GeoJSON metrics, README, LICENSE, demo script, çalıştırılabilirlik analizi
-* **Model karşılaştırması (ADR-42):** M0–M3 deneyi, dört senaryolu pilot, 10 koşuluk nihai set ve bağımsız denetim
+* **Model karşılaştırması (ADR-42):** M0–M3 deneyi, dört senaryolu pilot, 10 koşuluk nihai set ve yapay zekâ destekli iç denetim
 
 ---
 

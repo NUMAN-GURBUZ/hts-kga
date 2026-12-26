@@ -358,7 +358,7 @@ Bu nedenle sonuçlar simülasyon içi bir model karşılaştırmasıdır; gerçe
 
 Tam tablolar, güven aralıkları ve bütün sınırlılıklar:
 [`FINAL_RESULTS.md`](docs/results/small-final/FINAL_RESULTS.md) ·
-bağımsız denetim: [`FINAL_AUDIT.md`](docs/results/small-final/FINAL_AUDIT.md) ·
+yapay zekâ destekli iç denetim (üçüncü taraf denetimi değildir): [`FINAL_AUDIT.md`](docs/results/small-final/FINAL_AUDIT.md) ·
 hangi sonuç güncel, hangisi tarihsel: [`docs/results/README.md`](docs/results/README.md)
 
 ---
@@ -418,7 +418,7 @@ tamamlanmıştır.
 
 Her sprintin ayrıntılı kapanış raporu `docs/results/sprint{5,6,7,8}-report.md`
 altındadır (S0–S4'ün ölçüm kanıtları ilgili ADR'lerin içindedir).
-Bağımsız bir mimari inceleme: [`docs/results/final-project-review.md`](docs/results/final-project-review.md).
+Proje içi mimari inceleme: [`docs/results/final-project-review.md`](docs/results/final-project-review.md).
 
 ---
 

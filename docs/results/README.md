@@ -9,7 +9,7 @@ birleştirilmez ve yerlerine kullanılmaz.
 | Dosya | İçerik |
 |---|---|
 | [`small-final/FINAL_RESULTS.md`](small-final/FINAL_RESULTS.md) | 10 koşu (A ve C × 5 seed), M0–M3 karşılaştırması, sınırlılıklar |
-| [`small-final/FINAL_AUDIT.md`](small-final/FINAL_AUDIT.md) | Bağımsız denetim |
+| [`small-final/FINAL_AUDIT.md`](small-final/FINAL_AUDIT.md) | Yapay zekâ destekli iç denetim; üçüncü taraf bağımsız denetimi değildir |
 | [`demo-script.md`](demo-script.md) | Gösterim metni (A–101 koşusu) |
 
 ## Tarihsel referans

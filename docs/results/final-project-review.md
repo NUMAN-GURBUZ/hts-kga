@@ -1,6 +1,6 @@
 # HTS-KGA — Final Project Review
 
-**Rol:** Senior Software Architect & Technical Reviewer (bağımsız inceleme)
+**Rol:** Senior Software Architect & Technical Reviewer bakış açısıyla proje içi inceleme; üçüncü taraf bağımsız denetimi değildir
 **Tarih:** 2026-07-31
 **Kapsam:** Sprint 0–8, tüm kod tabanı, tüm ADR'ler, tüm ölçüm raporları
 **Yöntem:** Statik inceleme + canlı doğrulama (build/vet/test/verify-isolation komutları bu incelemede yeniden çalıştırıldı)
@@ -10,7 +10,7 @@
 > Sonradan değişenler:
 >
 > - **Güncel bilimsel sonuçlar:** [`small-final/FINAL_RESULTS.md`](small-final/FINAL_RESULTS.md)
->   (10 koşu, A ve C). Bağımsız denetim: [`FINAL_AUDIT.md`](small-final/FINAL_AUDIT.md).
+>   (10 koşu, A ve C). Yapay zekâ destekli iç denetim: [`FINAL_AUDIT.md`](small-final/FINAL_AUDIT.md).
 > - **K1:** Temmuz'da tutmuyordu (%52–58). ADR-36 ve ADR-39 ile düzeltildi.
 >   Nihai deneylerde 10 koşu da kabul bandında, ama kırsalda ortalama kapsama
 >   %88,8 ile %90 hedefinin altında.

@@ -1,4 +1,6 @@
-# HTS-KGA — FAZ 2.1: ADR-42 Bağımsız Bilimsel Doğrulama ve Denetim Raporu
+# HTS-KGA — FAZ 2.1: ADR-42 Bilimsel Doğrulama ve İç Denetim Raporu
+
+> Proje içi denetimdir; üçüncü taraf bağımsız denetimi değildir.
 
 **Proje:** HTS-KGA (Hücresel Trafik Simülatörü ve Konum Tahmin Doğrulama Çatısı)  
 **Tarih:** 1 Kasım 2026  
@@ -9,7 +11,7 @@
 
 ## 1. YÖNETİCİ ÖZETİ (EXECUTIVE SUMMARY)
 
-Bu denetim raporu, ADR-42 kapsamında geliştirilen M0–M3 model varyantlarının (Sektör Geometrisi, Sektör+TA, Sektör+Radyo ve Tam Model) kod mimarisini, deneysel doğrulamalarını, istatistiksel geçerliliğini ve matematiksel tutarlılığını bağımsız bir denetçi bakış açısıyla ele almaktadır.
+Bu denetim raporu, ADR-42 kapsamında geliştirilen M0–M3 model varyantlarının (Sektör Geometrisi, Sektör+TA, Sektör+Radyo ve Tam Model) kod mimarisini, deneysel doğrulamalarını, istatistiksel geçerliliğini ve matematiksel tutarlılığını proje içi bir denetimle ele almaktadır.
 
 Denetim sonucunda elde edilen temel bulgular şunlardır:
 
@@ -278,7 +280,7 @@ Ayrıca `tests/experiment/ablation_test.go` içindeki determinizm (K10), ortogon
 
 ## 10. SONUÇ VE BİR SONRAKİ FAZA GEÇİŞ ONAYI
 
-FAZ 2.1 kapsamındaki tüm bağımsız bilimsel doğrulama, istatistiksel analiz, radyo fiziği incelemeleri ve güvenlik denetimleri eksiksiz tamamlanmıştır:
+FAZ 2.1 kapsamındaki tüm bilimsel doğrulama, istatistiksel analiz, radyo fiziği incelemeleri ve güvenlik denetimleri eksiksiz tamamlanmıştır:
 
 - **ADR-41 Rol ve Ground Truth İzolasyonu:** 11/11 Entegrasyon Testi PASS, Docker Compose eşitlemesi tamam.
 - **ADR-42 M0–M3 Yöntem Varyantları:** Determinizm, ortogonallik ve tablo izolasyonu testleri PASS.

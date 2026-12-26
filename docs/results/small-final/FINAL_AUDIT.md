@@ -1,5 +1,7 @@
 # HTS-KGA Nihai Denetim Raporu
 
+> **Yapay zekâ destekli iç denetim.** Denetimi, projenin geliştirilmesinde de kullanılan yapay zekâ asistanı yaptı. Üçüncü taraf bağımsız denetimi değildir.
+
 **Tarih:** 2026-12-26 · **Yöntem:** Salt okunur inceleme. Sonuçlar olay düzeyindeki dosyalardan ayrı bir betikle yeniden hesaplandı. Yol verilmeyen sonuç dosyaları `docs/results/small-final/` altındadır.
 
 ## 1. Genel değerlendirme

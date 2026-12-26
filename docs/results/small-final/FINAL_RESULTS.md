@@ -289,7 +289,7 @@ Pilot ve A–42, 1000 abone ve 30 günlük, seed 42'li tek koşulardır. Sağdak
 - `combined/seed-variability.csv`: seed istatistikleri
 - `runs/<koşu>/`: config, kalibrasyon, olay düzeyi sonuçlar ve doğrulama kayıtları
 - `state-log.tsv`: C–103'ün ilk hatası dâhil bütün durum geçmişi
-- `FINAL_AUDIT.md`: bağımsız denetim. Bu raporun `0ad84876…` özetli önceki sürümünü inceledi; "raporda yok" dediği maddeler bu sürümde §3, §4 ve §8'e eklendi. Sayısal sonuçlar değişmedi.
+- `FINAL_AUDIT.md`: yapay zekâ destekli iç denetim; üçüncü taraf bağımsız denetimi değildir. Bu raporun `0ad84876…` özetli önceki sürümünü inceledi; "raporda yok" dediği maddeler bu sürümde §3, §4 ve §8'e eklendi. Sayısal sonuçlar değişmedi.
 - `runner/`: koşuları çalıştıran betikler ve config'ler
 - `SHA256SUMS.final`: raporların, birleşik tabloların, durum kaydının, runner'ın ve koşu manifestlerinin özetleri. Denetim: `sha256sum -c SHA256SUMS.final`
 - `SHA256SUMS.report`: yalnız C–101 raporunun yazıldığı andaki tarihsel özet. `state-log.tsv` satırı artık tutmaz, çünkü kayda sonradan satır eklendi.
